@@ -1,5 +1,6 @@
 require "minitest/autorun"
 require "minitest/proveit"
+require "minitest/pride"
 
 require "struggle"
 

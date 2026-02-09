@@ -8,6 +8,7 @@ group :development do
 end
 
 group :test do
+  gem "test-unit"
   gem "minitest"
   gem "minitest-gcstats"
   gem "minitest-profile"

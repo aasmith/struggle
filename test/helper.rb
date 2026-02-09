@@ -77,7 +77,7 @@ module CardEventTests end
 class EmptyMove < Move
   def initialize(**args)
     @label = args.delete(:label)
-    super(args)
+    super(**args)
 
     @executed = false
   end

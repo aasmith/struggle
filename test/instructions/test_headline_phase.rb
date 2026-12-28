@@ -112,16 +112,12 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
     assert_nil @game.original_countries.countries
   end
 
-  # Gives the player a card, which they then choose as their headline.
   def headline(player, card_ref)
-    @game.hands.add(player, @game.cards.find_by_ref(card_ref))
     @game.hint
 
     assert @game.headline_phase.active?
 
-    assert_move_accepted @game, player, Instructions::ChooseHeadline.new(
-      player: player, card_ref: card_ref
-    )
+    choose_headline @game, player, card_ref
   end
 
   # As happens when the game is set up.

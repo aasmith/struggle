@@ -132,6 +132,21 @@ scoring card in their hand that they could no longer have played:
 
 > "The USSR player is correct; the scoring card is not deemed "held" until after action rounds are over, and by then he has already won."
 
+### Ruling #8 - Defectors drawn by Five Year Plan in a USSR Action Round awards the US 1 VP
+
+Defectors awards the US 1 VP if it is played by the USSR during a USSR Action
+Round. If the USSR plays Five Year Plan in their own Action Round, and it draws
+Defectors, then Defectors has been drawn from the hand, and not played as such.
+
+References:
+
+<https://boardgamegeek.com/thread/1348029/defectors-plus-five-year-plan-question-bis>
+
+#### Thus Resolved As:
+
+The US is awarded 1 VP. Five Year Plan causes the US event to occur immediately,
+with the same effect as if the USSR had played Defectors.
+
 ## Pending Rulings
 
 *Items that need a ruling.*

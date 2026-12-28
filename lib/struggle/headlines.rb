@@ -18,7 +18,7 @@ class Headlines
   end
 
   # The card chosen by +player+, or nil if there isn't one. Either they are yet
-  # to choose, or the card has been played.
+  # to choose, or the card has been played or cancelled.
   def get(player)
     @cards[player]
   end

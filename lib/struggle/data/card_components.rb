@@ -1515,7 +1515,7 @@ Modifiers::NorthSeaOil = [
   )
 ]
 
-Defectors = [
+Done::Defectors = [
   If(
     lambda { |game| game.turn.zero? }, # if headline phase?
     CancelEvent(player: USSR, discard: true), # supercedes other headline plays

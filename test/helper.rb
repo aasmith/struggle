@@ -149,6 +149,15 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  # Gives the player a card, which they then choose as their headline.
+  def choose_headline(game, player, card_ref)
+    game.hands.add(player, game.cards.find_by_ref(card_ref))
+
+    assert_move_accepted game, player, Instructions::ChooseHeadline.new(
+      player: player, card_ref: card_ref
+    )
+  end
+
   # Plays a scoring event in a new game, where each player only controls the
   # given countries. Returns the points awarded, which are positive for the US
   # and negative for the USSR.

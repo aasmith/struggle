@@ -48,12 +48,8 @@ class InstructionTests::TurnTest < Struggle::Test
   end
 
   def give_us(*card_refs)
-    give US, *card_refs
-  end
-
-  def give(player, *card_refs)
     card_refs.each do |card_ref|
-      @game.hands.add(player, @game.cards.find_by_ref(card_ref))
+      @game.hands.add(US, @game.cards.find_by_ref(card_ref))
     end
   end
 
@@ -70,13 +66,8 @@ class InstructionTests::TurnTest < Struggle::Test
 
   # Neither of these do anything without other events being in effect.
   def play_headlines
-    { USSR => "Nato", US => "Solidarity" }.each do |player, card_ref|
-      give player, card_ref
-
-      assert_move_accepted @game, player, Instructions::ChooseHeadline.new(
-        player: player, card_ref: card_ref
-      )
-    end
+    choose_headline @game, USSR, "Nato"
+    choose_headline @game, US,   "Solidarity"
   end
 
 end

@@ -2,6 +2,8 @@ module Instructions
 
   # Plays the card chosen by a player for the event. They are the phasing player,
   # even if the event belongs to their opponent.
+  #
+  # Does nothing if the card has been cancelled by the other headline.
 
   class PlayHeadline < Instruction
 
@@ -16,9 +18,11 @@ module Instructions
     end
 
     def action
+      instructions = []
+
       card = headlines.remove(player)
 
-      instructions = []
+      return instructions unless card
 
       instructions << SetPhasingPlayer.new(player: player)
       instructions << SnapshotCountries.new

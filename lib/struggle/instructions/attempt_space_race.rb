@@ -1,21 +1,22 @@
 module Instructions
+
+  # The card is not dealt with here. As with any other operation, that happens at
+  # the end of the action round. See DisposeCurrentCards.
+
   class AttemptSpaceRace < Instruction
 
-    fancy_accessor :player, :card_ref
+    fancy_accessor :player
 
     needs :die, :space_race
 
-    def initialize(player:, card_ref:)
+    def initialize(player:)
       super
 
       self.player = player
-      self.card_ref = card_ref
     end
 
     def action
       instructions = []
-
-      instructions << Discard.new(card_ref: card_ref)
 
       roll = die.roll
       roll_range = space_race.entry_requirement(player).roll_range

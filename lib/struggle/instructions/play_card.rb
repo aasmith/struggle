@@ -83,10 +83,7 @@ module Instructions
       # The guard (Guards::Space), prevents the space race from being
       # attempted if the player doesnt qualify.
 
-      Instructions::AttemptSpaceRace.new(
-          player: player,
-        card_ref: card_ref
-      )
+      Instructions::AttemptSpaceRace.new(player: player)
     end
 
     def card

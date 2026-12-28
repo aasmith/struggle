@@ -3,10 +3,7 @@ require "helper"
 class InstructionTests::AttemptSpaceRaceTest < Struggle::Test
 
   def setup
-    @attempt = Instructions::AttemptSpaceRace.new(
-      player: USSR,
-      card_ref: "SomeCard"
-    )
+    @attempt = Instructions::AttemptSpaceRace.new(player: USSR)
 
     @race = SpaceRace.new
 
@@ -18,15 +15,12 @@ class InstructionTests::AttemptSpaceRaceTest < Struggle::Test
 
     instructions = @attempt.action
 
-    discard, advance = instructions
+    advance = instructions.first
 
     assert_equal 1, @race.attempts(USSR)
-    assert_equal 2, instructions.size
+    assert_equal 1, instructions.size
 
-    assert_instance_of Instructions::Discard, discard
     assert_instance_of Instructions::AdvanceSpaceRace, advance
-
-    assert_equal "SomeCard", discard.card_ref
 
     assert_equal USSR, advance.player
     assert_equal 1, advance.amount
@@ -37,13 +31,41 @@ class InstructionTests::AttemptSpaceRaceTest < Struggle::Test
 
     instructions = @attempt.action
 
-    discard, _ = instructions
-
     assert_equal 1, @race.attempts(USSR)
-    assert_equal 1, instructions.size
+    assert_empty instructions
+  end
 
-    assert_instance_of Instructions::Discard, discard
+  def test_spaced_card_is_discarded
+    game = Game.new(die: OneSidedDie.new(5))
+    game.hands.add(USSR, game.cards.find_by_ref("DuckAndCover"))
 
-    assert_equal "SomeCard", discard.card_ref
+    space_card game, "DuckAndCover"
+
+    assert_equal ["DuckAndCover"], game.discards.map(&:ref)
+  end
+
+  # If it was discarded, then it would end up being dealt into a hand.
+  def test_spaced_china_card_goes_to_the_opponent
+    game = Game.new(die: OneSidedDie.new(5))
+
+    space_card game, "TheChinaCard"
+
+    assert_empty game.discards
+
+    assert_equal US, game.china_card.holder
+    refute game.china_card.playable?
+  end
+
+  # Plays an entire action round for the USSR.
+  def space_card(game, card_ref)
+    game.engine.add_work_item(
+      Instructions::PlayerActionRound.new(player: USSR)
+    )
+
+    assert_move_accepted game, USSR, Instructions::PlayCard.new(
+      player: USSR, card_ref: card_ref, card_action: SPACE
+    )
+
+    assert_nil game.hint
   end
 end

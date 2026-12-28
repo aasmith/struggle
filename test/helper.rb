@@ -111,6 +111,12 @@ class Struggle::Test < Minitest::Test
   # given countries. Returns the points awarded, which are positive for the US
   # and negative for the USSR.
   def score_region(event, us: [], ussr: [])
+    play_with_control(event, us: us, ussr: ussr).victory_track.score
+  end
+
+  # Plays an event in a new game, where each player only controls the given
+  # countries. Returns the game.
+  def play_with_control(event, us: [], ussr: [])
     game = Game.new
 
     us.each   { |name| take_control(game, US,   name) }
@@ -119,7 +125,7 @@ class Struggle::Test < Minitest::Test
     game.engine.add_work_item event.new
     game.hint
 
-    game.victory_track.score
+    game
   end
 
   def take_control(game, player, country_name)

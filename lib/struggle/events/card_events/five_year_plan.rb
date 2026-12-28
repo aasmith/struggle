@@ -8,13 +8,17 @@ module Events
       def action
         instructions = []
 
-        hand = hands.get!(USSR)
-        card = hand.delete hand.sample(random: rng)
+        card = hands.get(USSR).sample(random: rng)
 
         if card
           log "Card '%s' has been randomly picked from the USSR hand." % [
             card.name
           ]
+
+          instructions << Instructions::RemoveCardFromHand.new(
+              player: USSR,
+            card_ref: card.ref
+          )
 
           if card.us?
             log "The card contains a US event."
@@ -23,6 +27,11 @@ module Events
           else
             log "The card does not contain a US event."
           end
+
+          # Does nothing if the event has already disposed of the card.
+          instructions << Instructions::Discard.new(
+            card_ref: card.ref
+          )
         else
 
           log "The USSR has no cards in their hand."

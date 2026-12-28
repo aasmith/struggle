@@ -4,52 +4,67 @@ module CardEventTests
   class FiveYearPlanTest < Struggle::Test
 
     def setup
-      @hands = Hands.new
-
-      @event = Events::CardEvents::FiveYearPlan.new
-      @event.events = FakeEventFinder.new
-      @event.hands  = @hands
-      @event.rng    = Random.new(1)
+      @game = Game.new
     end
 
-    def test_nothing_when_ussr_has_empty_hand
-      instructions = @event.action
+    def test_us_card_is_played_for_the_event
+      play_with_hand "PanamaCanalReturned"
 
-      assert_equal 1, instructions.size
-      assert_equal [Instructions::Discard], instructions.map(&:class)
+      assert_equal 1, @game.countries.find("Panama").influence(US)
+
+      assert_empty @game.hand(USSR)
+      assert_includes @game.removed, card("PanamaCanalReturned")
     end
 
-    def test_nothing_when_card_is_ussr
-      @hands.add(USSR, FakeCard.new(USSR))
-      instructions = @event.action
+    def test_us_card_is_discarded_when_its_event_is_prevented
+      play_with_hand "Nato"
 
-      assert_equal 1, instructions.size
-      assert_equal [Instructions::Discard], instructions.map(&:class)
+      refute_includes @game.events_in_effect, "Nato"
+
+      assert_empty @game.hand(USSR)
+      assert_includes @game.discards, card("Nato")
     end
 
-    def test_nothing_when_card_is_neutral
-      @hands.add(USSR, FakeCard.new(nil))
-      instructions = @event.action
+    def test_ussr_card_is_discarded_without_the_event
+      play_with_hand "Nasser"
 
-      assert_equal 1, instructions.size
-      assert_equal [Instructions::Discard], instructions.map(&:class)
+      assert_equal 0, @game.countries.find("Egypt").influence(USSR)
+
+      assert_empty @game.hand(USSR)
+      assert_includes @game.discards, card("Nasser")
     end
 
-    def test_event_fires_when_card_is_us
-      @hands.add(USSR, FakeCard.new(US))
-      event, discard = @event.action
+    def test_neutral_card_is_discarded_without_the_event
+      play_with_hand "NuclearTestBan"
 
-      assert_instance_of Instructions::Noop, event
-      assert_instance_of Instructions::Discard, discard
+      assert_equal 0, @game.victory_track.score
 
-      assert_equal "SelectedCard:#{EVENT}", event.label
+      assert_empty @game.hand(USSR)
+      assert_includes @game.discards, card("NuclearTestBan")
     end
 
-    class FakeCard < Card
-      def initialize(side)
-        @side = side
-        @ref  = "SelectedCard"
-      end
+    def test_only_one_card_is_taken
+      play_with_hand "Nasser", "NuclearTestBan", "Nato"
+
+      assert_equal 2, @game.hand(USSR).size
+    end
+
+    def test_nothing_is_taken_from_an_empty_hand
+      play_with_hand
+
+      assert_equal [card("FiveYearPlan")], @game.discards.to_a
+    end
+
+    def play_with_hand(*card_refs)
+      card_refs.each { |ref| @game.hands.add(USSR, card(ref)) }
+
+      @game.engine.add_work_item Events::CardEvents::FiveYearPlan.new
+
+      assert_nil @game.hint
+    end
+
+    def card(card_ref)
+      @game.cards.find_by_ref(card_ref)
     end
 
   end

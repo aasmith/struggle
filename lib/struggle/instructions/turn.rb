@@ -22,7 +22,8 @@ module Instructions
         instructions << ActionRound.new(number: n + 1)
       end
 
-      instructions << OptionalActionRound.new(number: num_rounds + 1)
+      instructions << OptionalActionRound.new(player: USSR)
+      instructions << OptionalActionRound.new(player: US)
 
       # for certain events to trigger off of
       instructions << ActionRoundsEnd.new
@@ -38,6 +39,7 @@ module Instructions
 
       instructions << FlipChinaCard.new
       instructions << DiscardHeldCard.new
+      instructions << ClearEventsThisTurn.new
       instructions << AdvanceTurn.new
       instructions << ResetActionRound.new
 

@@ -1503,7 +1503,7 @@ AskNotWhatYourCountry = [
   ReplaceCards(player: US)
 ]
 
-NorthSeaOil = [
+Done::NorthSeaOil = [
   AddModifier(Modifiers::NorthSeaOil)
 ]
 

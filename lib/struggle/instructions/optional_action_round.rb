@@ -1,34 +1,38 @@
 module Instructions
 
-  # An extra action round at the end of the turn, for any player that qualifies.
-  # They can pass instead of playing a card.
+  # An eighth action round for the player, if they qualify. They can pass instead
+  # of playing a card.
+  #
+  # Qualifying in more than one way still only gives a single action round.
 
   class OptionalActionRound < Instruction
 
-    fancy_accessor :number
+    fancy_accessor :player
 
-    needs :space_race
+    needs :space_race, :events_this_turn
 
-    def initialize(number:)
+    def initialize(player:)
       super
 
-      self.number = number
+      self.player = player
     end
 
     def action
-      players = [USSR, US].select { |player| qualifies?(player) }
+      if reached_space_station? || north_sea_oil?
+        log "%4s gets an extra Action Round." % player
 
-      if players.any?
-        log "%s to get an extra Action Round." % players.join(" & ")
-
-        ActionRound.new(players: players, number: number, optional: true)
+        PlayerActionRound.new(player: player, optional: true)
       else
-        log "Neither player qualifies for an extra Action Round."
+        log "%4s does not qualify for an extra Action Round." % player
       end
     end
 
-    def qualifies?(player)
+    def reached_space_station?
       space_race.bonus?(player, SpaceRace::SPACE_STATION)
+    end
+
+    def north_sea_oil?
+      player.us? && events_this_turn.include?("NorthSeaOil")
     end
   end
 end

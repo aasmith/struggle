@@ -1,14 +1,18 @@
 require "helper"
 
-# The only player to have reached Space Station, the last space of the space
-# race, can play an eighth action round.
+# A player can qualify for an eighth action round in two ways. Either they are
+# the only one to have reached Space Station, the last space of the space race,
+# or they are the US and North Sea Oil was played this turn.
 
 class InstructionTests::OptionalActionRoundTest < Struggle::Test
 
   def setup
     @game = Game.new
-    @game.action_round.start
-    @game.engine.add_work_item Instructions::OptionalActionRound.new(number: 8)
+
+    @game.engine.add_work_item(
+      Instructions::OptionalActionRound.new(player: USSR),
+      Instructions::OptionalActionRound.new(player: US)
+    )
 
     hold US,   "DuckAndCover"
     hold USSR, "Fidel"
@@ -46,6 +50,46 @@ class InstructionTests::OptionalActionRoundTest < Struggle::Test
     assert_nil @game.hint
   end
 
+  def test_only_the_us_gets_a_round_from_north_sea_oil
+    @game.events_this_turn.add "NorthSeaOil"
+
+    assert_move_accepted @game, US, Instructions::Noop.new
+    assert_nil @game.hint
+  end
+
+  def test_qualifying_twice_is_still_only_one_round
+    reach_space_station US
+    @game.events_this_turn.add "NorthSeaOil"
+
+    assert_move_accepted @game, US, Instructions::Noop.new
+    assert_nil @game.hint
+  end
+
+  def test_ussr_plays_first_when_both_qualify
+    reach_space_station USSR
+    @game.events_this_turn.add "NorthSeaOil"
+
+    assert_move_accepted @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, US,   Instructions::Noop.new
+    assert_nil @game.hint
+  end
+
+  # The US doesn't qualify until the USSR has played its own extra round.
+  def test_ussr_can_play_north_sea_oil_in_its_extra_round
+    reach_space_station USSR
+    hold USSR, "NorthSeaOil"
+
+    assert_move_accepted @game, USSR, play("NorthSeaOil", USSR)
+    assert_move_accepted @game, USSR, play("NorthSeaOil", USSR, INFLUENCE)
+
+    3.times do
+      assert_move_accepted @game, USSR, add_influence(USSR, "Finland")
+    end
+
+    assert_move_accepted @game, US, Instructions::Noop.new
+    assert_nil @game.hint
+  end
+
   def reach_space_station(player)
     8.times { @game.space_race.advance(player) }
   end
@@ -54,9 +98,9 @@ class InstructionTests::OptionalActionRoundTest < Struggle::Test
     @game.hands.add(player, @game.cards.find_by_ref(card_ref))
   end
 
-  def play(card_ref, player)
+  def play(card_ref, player, card_action = EVENT)
     Instructions::PlayCard.new(
-      player: player, card_ref: card_ref, card_action: EVENT
+      player: player, card_ref: card_ref, card_action: card_action
     )
   end
 

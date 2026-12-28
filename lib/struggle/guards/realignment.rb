@@ -14,10 +14,6 @@ module Guards
     # All countries where a realignment by the player is disallowed.
 
     def restricted_countries
-      # TODO check permission modifiers that prevent realignments
-      # NOTE dont consider merging this class with the Coup guard
-      #      until permission mod checking is complete.
-
       countries.select do |country|
         defcon.affects?(country)
       end
@@ -26,7 +22,12 @@ module Guards
     # Can the +player+ execute a realignment somewhere?
 
     def allows?
-      !(realignable_countries - restricted_countries).empty?
+      (realignable_countries - restricted_countries).any? do |country|
+        permitted? Instructions::Realignment.new(
+          player: player,
+          country_name: country.name
+        )
+      end
     end
 
   end

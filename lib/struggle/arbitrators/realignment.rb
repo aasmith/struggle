@@ -3,7 +3,7 @@ module Arbitrators
 
     fancy_accessor :player, :ops_counter, :country_names
 
-    needs :countries, :defcon
+    needs :countries, :defcon, :engine
 
     def initialize(player:, ops_counter:, country_names: nil)
       super
@@ -59,7 +59,22 @@ module Arbitrators
     end
 
     def nowhere_to_realign?
-      allowed_countries.none? { |country| realignable?(country) }
+      allowed_countries.none? do |country|
+        realignable?(country) && permitted_in?(country)
+      end
+    end
+
+    # The engine rejects moves that are prevented by an event, such as NATO. Is
+    # this country free of those?
+
+    def permitted_in?(country)
+      engine.permitted? Move.new(
+        player: player,
+        instruction: Instructions::Realignment.new(
+          player: player,
+          country_name: country.name
+        )
+      )
     end
 
     def allowed_countries

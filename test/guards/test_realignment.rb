@@ -18,6 +18,7 @@ module GuardTests
       @guard.countries = [presence, presence, empty]
       @guard.observers = Observers.new([])
       @guard.defcon    = BlanketDefcon.new(prevents_everything: false)
+      @guard.engine    = Engine.new
     end
 
     def test_allows_when_valid_target_countries
@@ -48,6 +49,10 @@ module GuardTests
     class FakeCountry
       def initialize(presence)
         @presence = presence
+      end
+
+      def name
+        "Fake"
       end
 
       def presence?(_)

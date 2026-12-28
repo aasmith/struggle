@@ -8,6 +8,8 @@ class ArbitratorTests::RealignmentTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(1)
     )
 
+    @arb.engine = Engine.new
+
     @move = EmptyMove.new(
       player: US,
       instruction: Instructions::Realignment.new(
@@ -150,6 +152,10 @@ class ArbitratorTests::RealignmentTest < Struggle::Test
   class FakeCountry
     def initialize(ussr:, us:)
       @p = { US => us, USSR => ussr }
+    end
+
+    def name
+      "Fake"
     end
 
     def presence?(player)

@@ -1,11 +1,13 @@
 module Instructions
   class EndGame < Instruction
-    needs :victory
+    needs :victory, :engine
 
-    # Set game.over = true. Winner should be set by another instruction. if
-    # not set, then winner will be nil and a draw is assumed.
+    # Stops play. Winner should be set by another instruction. if not set,
+    # then winner will be nil and a draw is assumed.
     def action
-      puts "GAME OVER: Winner #{victory} (#{victory.reason})"
+      log "GAME OVER: Winner #{victory} (#{victory.reason})"
+
+      engine.halt
     end
   end
 end

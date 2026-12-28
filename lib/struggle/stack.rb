@@ -16,6 +16,10 @@ class Stack
     @items.first
   end
 
+  def clear
+    @items.clear
+  end
+
   ##
   # 'Watches' the stack for any insertions or removals during execution of
   # +block+. If the stack has changed, then true is returned.

@@ -167,6 +167,20 @@ class TestEngine < Struggle::Test
     assert arbitrator.complete?
   end
 
+  def test_halt_abandons_remaining_work
+    e = Engine.new
+
+    halt      = LambdaInstruction.new { e.halt }
+    abandoned = EmptyInstruction.new
+
+    e.add_work_item halt, abandoned, MoveAcceptor.new
+
+    assert_nil e.peek, "Should be nothing left to accept"
+
+    assert halt.complete?
+    refute abandoned.complete?, "Should not execute once halted"
+  end
+
   ### MODIFIERS
 
   # Engine stack, with one stack modifier:

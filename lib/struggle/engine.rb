@@ -21,6 +21,13 @@ class Engine
     @work_items.push(*items)
   end
 
+  # Abandons any outstanding work, so there is nothing left to execute, and no
+  # more moves to wait for.
+
+  def halt
+    @work_items.clear
+  end
+
   ## Observers
 
   def add_observer(observer)

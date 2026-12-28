@@ -93,7 +93,7 @@ require_relative "card_events/star_wars"                        # TODO
 require_relative "card_events/suez_crisis"
 require_relative "card_events/summit"                           # TODO
 require_relative "card_events/tear_down_this_wall"
-require_relative "card_events/terrorism"                        # TODO
+require_relative "card_events/terrorism"
 require_relative "card_events/the_china_card"                   # TODO
 require_relative "card_events/the_iron_lady"
 require_relative "card_events/the_reformer"                     # TODO
@@ -102,7 +102,7 @@ require_relative "card_events/truman_doctrine"                  # TODO
 require_relative "card_events/u2_incident"                      # TODO
 require_relative "card_events/un_intervention"                  # TODO
 require_relative "card_events/us_japan_mutual_defense_pact"     # TODO
-require_relative "card_events/ussuri_river_skirmish"            # TODO
+require_relative "card_events/ussuri_river_skirmish"
 require_relative "card_events/vietnam_revolts"                  # TODO
 require_relative "card_events/wargames"
 require_relative "card_events/warsaw_pact_formed"               # TODO

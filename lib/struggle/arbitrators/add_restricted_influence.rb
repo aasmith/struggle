@@ -2,7 +2,7 @@ module Arbitrators
   class AddRestrictedInfluence < MoveArbitrator
     fancy_accessor :player, :influence, :ops_counter
 
-    needs :countries
+    needs :countries, :original_countries
 
     # The 'working set' for countries during the execution of this
     # arbitrator.
@@ -16,13 +16,17 @@ module Arbitrators
 
     attr_accessor :countries_snapshot
 
-    # The state of the countries when the arbitrator is first invoked.
+    # The state of the countries at the start of the action round. Outside of
+    # an action round, this is when the arbitrator is first invoked instead.
     #
     # Used to detect influence creep.
     #
     # The countries in this list should never be updated.
 
-    attr_accessor :original_countries
+    undef original_countries
+      def original_countries
+        @original_countries || @initial_countries
+      end
 
     attr_reader :operation_points_to_deduct
 
@@ -139,7 +143,7 @@ module Arbitrators
     undef countries=
       def countries=(countries)
         self.countries_snapshot ||= countries.dup
-        self.original_countries ||= countries.dup
+        @initial_countries      ||= countries.dup
       end
 
     undef countries

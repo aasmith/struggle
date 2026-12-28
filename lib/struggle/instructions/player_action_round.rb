@@ -11,19 +11,10 @@ module Instructions
     end
 
     def action
-      # TODO
-      # might need this to comply with 6.1.1 -- capturing country markers
-      # that are in place at the begining of the player's AR
-      #
-      # sets game.countries_snapshot = game.countries.dup
-      #
-      # the AddRestrictedInfluence arbitrator can access this var instead.
-      #
-      # Instruction(:SnapshotCountries)
-
       instructions = []
 
       instructions << SetPhasingPlayer.new(player: player)
+      instructions << SnapshotCountries.new
 
       instructions << Arbitrators::CardPlay.new(
         player: player,
@@ -31,6 +22,7 @@ module Instructions
       )
 
       instructions << DisposeCurrentCards.new
+      instructions << ClearCountriesSnapshot.new
       instructions << PlayerActionRoundEnd.new(player: player)
 
       instructions

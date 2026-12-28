@@ -78,6 +78,21 @@ class TestInjection < Struggle::Test
     assert_equal 456, @needy.b, "Nested targets should be injected"
   end
 
+  def test_injector_injects_lists_of_arguments
+    other_needy = Needy.new
+
+    needy_wrapper = NeedyWrapper.new
+    needy_wrapper.foo = [@needy, other_needy]
+
+    source = Struct.new(:a, :b).new(123, 456)
+    injector = Injector.new(source)
+
+    injector.inject(needy_wrapper)
+
+    assert_equal 123, @needy.a,      "Each item in a list should be injected"
+    assert_equal 123, other_needy.a, "Each item in a list should be injected"
+  end
+
   def test_injector_unwraps_pointers
     source = Struct.new(:a, :b).new(123, Pointer.new)
     injector = Injector.new(source)

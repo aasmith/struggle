@@ -1,0 +1,55 @@
+require "helper"
+
+module CardEventTests
+  class TearDownThisWallTest < Struggle::Test
+
+    def setup
+      # The US will roll a six. In a realignment, the USSR then rolls a one.
+      @game = Game.new(die: ProgrammedDie.new(6, 1))
+
+      @bulgaria     = @game.countries.find("Bulgaria")
+      @east_germany = @game.countries.find("East Germany")
+
+      @bulgaria.add_influence(USSR, 2)
+
+      @game.engine.add_work_item Events::CardEvents::TearDownThisWall.new
+    end
+
+    def test_adds_us_influence_to_east_germany
+      @game.hint
+
+      assert_equal 3, @east_germany.influence(US)
+    end
+
+    def test_free_coup_ignores_defcon
+      @game.defcon.set(2)
+
+      assert_move_accepted @game, US, Instructions::Coup.new(
+        player: US, country_name: "Bulgaria"
+      )
+
+      # 6 + 3 ops - double the stability of 3 = 3
+      assert_equal 0, @bulgaria.influence(USSR)
+      assert_equal 1, @bulgaria.influence(US)
+
+      assert_nil @game.hint, "Should allow a single coup"
+    end
+
+    def test_free_realignment
+      assert_move_accepted @game, US, Instructions::Realignment.new(
+        player: US, country_name: "Bulgaria"
+      )
+
+      assert_equal 0, @bulgaria.influence(USSR)
+    end
+
+    def test_can_decline_free_move
+      assert_move_accepted @game, US, Instructions::Noop.new
+
+      assert_equal 2, @bulgaria.influence(USSR)
+
+      assert_nil @game.hint
+    end
+
+  end
+end

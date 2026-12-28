@@ -73,6 +73,15 @@ module Assertions
     assert_equal military_ops, instruction.military_ops
   end
 
+  # Makes a move in the given game, expecting it to be allowed.
+  def assert_move_accepted(game, player, instruction)
+    move = Move.new(player: player, instruction: instruction)
+
+    game.accept move
+
+    assert move.executed?, "Should be accepted: #{move}"
+  end
+
 end
 
 class Struggle::Test < Minitest::Test

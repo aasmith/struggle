@@ -57,10 +57,16 @@ class Injector
     descend(target) if descend
   end
 
+  # Injects the arguments of the target. If an argument is a list, such as the
+  # choices of a Proxy arbitrator, then each item in the list is injected.
+
   def descend(target)
     if target.class.respond_to?(:arguments)
       target.class.arguments.each do |arg|
-        inject(target.send(arg), descend: false)
+        value = target.send(arg)
+        items = Array === value ? value : [value]
+
+        items.each { |item| inject(item, descend: false) }
       end
     end
   end

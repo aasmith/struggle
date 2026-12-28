@@ -121,13 +121,16 @@ module Arbitrators
       move.instruction.card_action == :space
     end
 
+    # Does this move complete the other half of a two-part move? Spacing a card
+    # prevents its event, so isn't possible once the event has happened.
+
     def opposing_action?(move)
       action = move.instruction.card_action
 
       if action == :event
         OPERATIONS.include?(previous_action)
       else
-        previous_action == :event
+        previous_action == :event && !space?(move)
       end
     end
 

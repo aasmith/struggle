@@ -226,6 +226,14 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     assert @arb.complete?, "Arb should be complete after spacing a card"
   end
 
+  def test_opponent_card_cannot_be_spaced_after_its_event
+    @arb.accept @event_move
+
+    refute @arb.accepts?(@space_move), "Should reject spacing after the event"
+
+    assert @arb.accepts?(@ops_move), "Should still accept other operations"
+  end
+
   def test_space_denied_when_guarded
     @arb.guard_resolver = FixedGuardResolver.new(DisagreeableGuard.new)
     refute @arb.accepts? @space_move

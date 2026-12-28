@@ -4,10 +4,12 @@ module Arbitrators
 
     needs :countries
 
-    def after_execute(move)
-      super
+    # Once no more influence can be removed there is nothing left for the player
+    # to decide, even if less than the total has been removed. This may be the
+    # case before the player has made any moves.
 
-      complete if all_possible_influence_removed?
+    def complete?
+      super || all_possible_influence_removed?
     end
 
     def accepts?(move)
@@ -15,45 +17,15 @@ module Arbitrators
     end
 
     def all_possible_influence_removed?
-      if total_countries
-        # If all countries that can be touched have been,
-        # and all of those countries have been maxed out,
-        # then all possible influence has been removed.
-        affected_countries.size == total_countries &&
-          (affected_countries - maxed_countries(affected_countries)).empty?
-
-      else
-        (country_names - maxed_countries(country_names)).empty?
-      end
+      country_names.none? { |country_name| removable_from?(country_name) }
     end
 
-    # List of country names where influence can no longer be removed
-    #
-    # (either max influence removed, or is zero)
+    # Can at least one more influence be removed from the country?
 
-    def maxed_countries(country_names)
-      maxed = []
-
-      country_names.each do |country_name|
-        if maximum_influence_removed_from_country?(country_name) ||
-               all_influence_removed_from_country?(country_name)
-
-          maxed << country_name
-
-        end
-      end
-
-      maxed
-    end
-
-    def maximum_influence_removed_from_country?(country_name)
-      @country_count[country_name] == limit_per_country
-    end
-
-    def all_influence_removed_from_country?(country_name)
-      country = countries.find(country_name)
-
-      country.influence(influence).zero?
+    def removable_from?(country_name)
+      countries.find(country_name).presence?(influence) &&
+        !exceeds_limit_for_country?(country_name, 1) &&
+        !exceeds_total_countries?(country_name)
     end
 
   end

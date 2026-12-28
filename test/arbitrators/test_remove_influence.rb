@@ -371,6 +371,34 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert arb.complete?
   end
 
+  def test_complete_when_there_is_nothing_to_remove
+    assert @arbitrator.complete?
+    assert @limit_arb.complete?
+    assert @total_arb.complete?
+  end
+
+  def test_complete_when_influence_is_in_fewer_countries_than_allowed
+    @five_countries.find(:a).add_influence(US, 1)
+
+    refute @total_arb.complete?
+
+    move = Move.new(
+      player: USSR,
+      instruction: Instructions::RemoveInfluence.new(
+        influence: US,
+        country_name: :a,
+        amount: 1
+      )
+    )
+
+    move.instruction.countries = @five_countries
+
+    @total_arb.accept(move)
+
+    assert @total_arb.complete?,
+      "Two countries may be affected, but only one had any influence"
+  end
+
   def populate_wildy
     @five_countries.find(:a).add_influence(US,   10)
     @five_countries.find(:b).add_influence(US,   10)

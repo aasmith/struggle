@@ -91,6 +91,29 @@ module Assertions
     refute move.executed?, "Should be rejected: #{move}"
   end
 
+  # Gives a player one of their own cards, expecting that it can't be played for
+  # the event. It should still be possible to play it for operations.
+  def assert_event_prevented(game, player, card_ref)
+    game.hands.add(player, game.cards.find_by_ref(card_ref))
+    game.engine.add_work_item Arbitrators::CardPlay.new(player: player)
+
+    event, influence = [EVENT, INFLUENCE].map do |card_action|
+      Instructions::PlayCard.new(
+        player: player, card_ref: card_ref, card_action: card_action
+      )
+    end
+
+    assert_move_rejected game, player, event
+    assert_move_accepted game, player, influence
+  end
+
+  def assert_influence(game, country_name, us: 0, ussr: 0)
+    country = game.countries.find(country_name)
+
+    assert_equal us,   country.influence(US),   "US in #{country_name}"
+    assert_equal ussr, country.influence(USSR), "USSR in #{country_name}"
+  end
+
 end
 
 class Struggle::Test < Minitest::Test

@@ -25,34 +25,19 @@ module CardEventTests
     end
 
     def test_only_us_has_control
-      assert_equal 2, score_after_control_of("Thailand", US)
+      assert_equal 2, score(us: ["Thailand"])
     end
 
     def test_only_ussr_has_control
-      assert_equal(-1, score_after_control_of("Vietnam", USSR))
+      assert_equal(-1, score(ussr: ["Vietnam"]))
     end
 
     def test_nobody_has_control
-      assert_equal 0, score_after { }
+      assert_equal 0, score
     end
 
-    def score_after_control_of(country_name, player)
-      score_after do |countries|
-        countries.find(country_name).add_influence(player, 5)
-      end
-    end
-
-    # Plays the card in a new game, once the block has set up the board. The
-    # score is positive when the US is ahead, and negative for the USSR.
-    def score_after
-      game = Game.new
-
-      yield game.countries
-
-      game.engine.add_work_item Events::CardEvents::SoutheastAsiaScoring.new
-      game.hint
-
-      game.victory_track.score
+    def score(**controlled)
+      score_region(Events::CardEvents::SoutheastAsiaScoring, **controlled)
     end
 
   end

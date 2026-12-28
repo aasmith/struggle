@@ -107,6 +107,26 @@ class Struggle::Test < Minitest::Test
     end
   end
 
+  # Plays a scoring event in a new game, where each player only controls the
+  # given countries. Returns the points awarded, which are positive for the US
+  # and negative for the USSR.
+  def score_region(event, us: [], ussr: [])
+    game = Game.new
+
+    us.each   { |name| take_control(game, US,   name) }
+    ussr.each { |name| take_control(game, USSR, name) }
+
+    game.engine.add_work_item event.new
+    game.hint
+
+    game.victory_track.score
+  end
+
+  def take_control(game, player, country_name)
+    country = game.countries.find(country_name)
+    country.add_influence(player, country.stability)
+  end
+
   # Fights a war in the given country, on a board without any influence to
   # affect the roll.
   def invade(war, country_name, roll:)

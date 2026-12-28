@@ -60,6 +60,19 @@ module Assertions
     assert_instance_of Instructions::EndGame, terminate
   end
 
+  def assert_war_victory(country_name, instruction, vp:, military_ops:)
+    assert_instance_of Instructions::WarVictory, instruction
+    assert_equal country_name, instruction.country_name
+    assert_equal vp,           instruction.vp_award
+    assert_equal military_ops, instruction.military_ops
+  end
+
+  def assert_war_loss(country_name, instruction, military_ops:)
+    assert_instance_of Instructions::WarLoss, instruction
+    assert_equal country_name, instruction.country_name
+    assert_equal military_ops, instruction.military_ops
+  end
+
 end
 
 class Struggle::Test < Minitest::Test
@@ -74,6 +87,17 @@ class Struggle::Test < Minitest::Test
     names.map do |name|
       [name, 1, false, "Region", []]
     end
+  end
+
+  # Fights a war in the given country, on a board without any influence to
+  # affect the roll.
+  def invade(war, country_name, roll:)
+    invasion = war.new(country_name: country_name)
+
+    Game.new.injector.inject(invasion)
+    invasion.die = OneSidedDie.new(roll)
+
+    invasion.execute
   end
 
 end

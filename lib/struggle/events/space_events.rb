@@ -4,7 +4,6 @@ module Events
   module SpaceEvents
 
     # TODO space events
-    SpaceEvents::TwoSpaceRacesPerTurn     = Instructions::Noop
     SpaceEvents::DiscardOneHeldCard       = Instructions::Noop
     SpaceEvents::EightActionRoundsPerTurn = Instructions::Noop
 

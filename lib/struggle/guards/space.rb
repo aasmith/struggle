@@ -16,11 +16,9 @@ module Guards
       counter.base_value
     end
 
+    # The number of attempts that the player is allowed each turn.
     def allowed_attempts
-      mods    = observers.space_race_modifiers(player: player)
-      mod_sum = mods.map(&:amount).reduce(:+) || 0
-
-      1 + mod_sum
+      space_race.bonus?(player, SpaceRace::ANIMAL_IN_SPACE) ? 2 : 1
     end
 
     def has_remaining_attempts?

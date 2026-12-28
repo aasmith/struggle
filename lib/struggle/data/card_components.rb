@@ -1743,7 +1743,7 @@ Modifiers::ShuttleDiplomacy = [
 
 ## Events from the Space Race Track
 
-TwoSpaceRacesPerTurn = [
+Done::TwoSpaceRacesPerTurn = [
   AddModifier(Modifiers::TwoSpaceRacesPerTurn)
 ]
 

@@ -18,9 +18,7 @@ class InstructionTests::AdvanceSpaceRaceTest < Struggle::Test
     )
 
     @advance.space_race = @race
-
     @jump.space_race = @race
-    @jump.events = FakeEventFinder.new
   end
 
   def test_advance
@@ -61,7 +59,7 @@ class InstructionTests::AdvanceSpaceRaceTest < Struggle::Test
     assert_equal 1,    vp_award.amount
   end
 
-  def test_multiple_advances_gets_all_events_but_only_last_vp
+  def test_multiple_advances_only_gets_last_vp
     instructions = @jump.action
 
     assert_equal 1, instructions.count { |i| I::AwardVictoryPoints === i }
@@ -70,12 +68,6 @@ class InstructionTests::AdvanceSpaceRaceTest < Struggle::Test
 
     assert_equal USSR, vp_award.player
     assert_equal 2,    vp_award.amount
-
-    events = instructions.grep(Instructions::Noop)
-    event  = events.first
-
-    assert_equal 1, events.size
-    assert_equal "TwoSpaceRacesPerTurn:space", event.label
   end
 
 end

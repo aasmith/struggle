@@ -56,16 +56,42 @@ class InstructionTests::AttemptSpaceRaceTest < Struggle::Test
     refute game.china_card.playable?
   end
 
+  # The first attempt reaches Animal in Space, which allows for another.
+  def test_second_attempt_can_be_used_in_the_turn_it_is_gained
+    game = Game.new(die: OneSidedDie.new(1))
+    game.space_race.advance(USSR)
+
+    %w(DuckAndCover Comecon Fidel).each do |card_ref|
+      game.hands.add(USSR, game.cards.find_by_ref(card_ref))
+    end
+
+    space_card game, "DuckAndCover"
+    space_card game, "Comecon"
+
+    assert_equal 3, game.space_race.position(USSR)
+
+    start_action_round game
+    assert_move_rejected game, USSR, space("Fidel")
+  end
+
   # Plays an entire action round for the USSR.
   def space_card(game, card_ref)
+    start_action_round game
+
+    assert_move_accepted game, USSR, space(card_ref)
+
+    assert_nil game.hint
+  end
+
+  def start_action_round(game)
     game.engine.add_work_item(
       Instructions::PlayerActionRound.new(player: USSR)
     )
+  end
 
-    assert_move_accepted game, USSR, Instructions::PlayCard.new(
+  def space(card_ref)
+    Instructions::PlayCard.new(
       player: USSR, card_ref: card_ref, card_action: SPACE
     )
-
-    assert_nil game.hint
   end
 end

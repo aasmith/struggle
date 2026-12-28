@@ -38,6 +38,27 @@ module GuardTests
       assert @guard.allows?
     end
 
+    # Animal in Space, which is the second space.
+    def test_allows_a_second_attempt_with_the_bonus
+      2.times { @guard.space_race.advance(US) }
+
+      @guard.space_race.attempt(US)
+      assert @guard.allows?, "Should have a second attempt"
+
+      @guard.space_race.attempt(US)
+      refute @guard.allows?, "Should not have a third attempt"
+    end
+
+    def test_second_attempt_is_lost_when_the_opponent_catches_up
+      2.times { @guard.space_race.advance(US) }
+
+      @guard.space_race.attempt(US)
+      assert @guard.allows?
+
+      2.times { @guard.space_race.advance(USSR) }
+      refute @guard.allows?
+    end
+
     def test_rejects_if_not_enough_ops_points
       card = FakeCard.new(1)
 

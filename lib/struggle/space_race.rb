@@ -17,6 +17,8 @@ class SpaceRace
     8 => "Space Station",
   }
 
+  # Spaces that have a bonus. See SpaceRace#bonus?.
+  ANIMAL_IN_SPACE    = 2
   MAN_IN_EARTH_ORBIT = 4
 
   MAX_POSITION = 8

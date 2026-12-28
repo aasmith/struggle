@@ -18,17 +18,6 @@ class Observers
     []
   end
 
-  # Returns all active SpaceRaceModifiers.
-  #
-  #--
-  # The only space race modifier is probably the event
-  # on the "Animal in Space" square.
-
-  def space_race_modifiers(player:)
-    # TODO
-    []
-  end
-
   def scoring_modifiers(*conditions_todo)
     # TODO
     []

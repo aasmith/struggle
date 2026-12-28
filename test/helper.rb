@@ -321,12 +321,6 @@ class FixedGuardResolver
   end
 end
 
-class FakeEventFinder
-  def find(name, type = EVENT)
-    Instructions::Noop.new(label: [name,type].join(":"))
-  end
-end
-
 class FakeInjector
   def initialize
     @injected = []

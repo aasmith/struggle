@@ -70,11 +70,11 @@ module Instructions
 
     VP_REWARDS.default = VpReward.new(0,0)
 
-    # Nothing happens on reaching 4 (Man in Earth Orbit). The headline phase works
-    # out who has that bonus from where the players are. See SpaceRace#bonus?.
+    # Nothing happens on reaching 2 (Animal in Space) or 4 (Man in Earth Orbit).
+    # Who has those bonuses is worked out from where the players are, when it is
+    # needed. See SpaceRace#bonus?.
 
     EVENT_REWARDS = {
-      2 => "TwoSpaceRacesPerTurn",
       6 => "DiscardOneHeldCard",
       8 => "EightActionRoundsPerTurn",
     }

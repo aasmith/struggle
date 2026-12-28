@@ -46,6 +46,19 @@ module CardEventTests
       assert_equal 6, game.victory_track.score, "The US should be given 6 VP"
     end
 
+    def test_opponent_wins_if_given_enough_vp
+      game = Game.new
+      game.defcon.set(2)
+      game.victory_track.award(US, 14)
+
+      game.engine.add_work_item Events::CardEvents::Wargames.new
+
+      assert_move_accepted game, USSR,
+        Instructions::WargamesAwardVpAndEndGame.new
+
+      assert_equal US, game.victory.winner, "The US has 20 VP"
+    end
+
     FakeDefcon = Struct.new(:value)
 
   end

@@ -11,10 +11,25 @@ module Instructions
       self.amount = amount
     end
 
+    # The first player to reach 20 VP wins the game immediately.
+
     def action
       log "%4s is awarded %s Victory Points." % [player, amount]
 
       victory_track.award(player, amount)
+
+      instructions = []
+
+      if victory_track.victory?
+        instructions << DeclareWinner.new(
+          player: victory_track.victor,
+          reason: "20 Victory Points"
+        )
+
+        instructions << EndGame.new
+      end
+
+      instructions
     end
   end
 end

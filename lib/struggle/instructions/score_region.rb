@@ -3,17 +3,25 @@ module Instructions
 
     include Scoring
 
-    fancy_accessor :region_name, :presence, :domination, :control
+    fancy_accessor :region_name
 
     needs :countries, :observers
 
-    def initialize(region_name:, presence:, domination:, control:)
+    # Control of Europe wins the game, instead of being worth any points.
+
+    VP_REWARDS = {
+      Europe         => { presence: 3, domination: 7, control: nil },
+      Asia           => { presence: 3, domination: 7, control: 9 },
+      MiddleEast     => { presence: 3, domination: 5, control: 7 },
+      Africa         => { presence: 1, domination: 4, control: 6 },
+      CentralAmerica => { presence: 1, domination: 3, control: 5 },
+      SouthAmerica   => { presence: 2, domination: 5, control: 6 },
+    }
+
+    def initialize(region_name:)
       super
 
       self.region_name = region_name
-      self.presence    = presence
-      self.domination  = domination
-      self.control     = control
     end
 
     def action
@@ -41,11 +49,7 @@ module Instructions
 
       else
 
-        vp_award = region.score(
-          presence:   presence,
-          domination: domination,
-          control:    control
-        )
+        vp_award = region.score(**VP_REWARDS.fetch(region_name))
 
         if vp_award
           instructions << Instructions::AwardVictoryPoints.new(

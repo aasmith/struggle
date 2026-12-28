@@ -3,12 +3,7 @@ require "helper"
 class InstructionTests::ScoreRegionTest < Struggle::Test
 
   def setup
-    @instruction = Instructions::ScoreRegion.new(
-      region_name: Europe,
-      presence:    1,
-      domination:  5,
-      control:     9
-    )
+    @instruction = Instructions::ScoreRegion.new(region_name: Europe)
 
     @instruction.observers = Observers.new([])
   end

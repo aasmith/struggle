@@ -5,7 +5,7 @@ class Game
               :current_cards, :discards, :removed, :limbo, :victory, :rng,
               :die, :injector, :guard_resolver, :events, :events_in_effect,
               :events_this_turn, :action_round, :headline_phase, :headlines,
-              :original_countries
+              :original_countries, :final_scoring
 
   # Uses a fair die, unless given another. A loaded die is handy for tests.
   #
@@ -31,6 +31,7 @@ class Game
     @victory_track = VictoryTrack.new
     @phasing_player = PhasingPlayer.new
     @headline_phase = HeadlinePhase.new
+    @final_scoring = FinalScoring.new
     @events_in_effect = EventsInEffect.new
     @events_this_turn = EventsInEffect.new
     @original_countries = OriginalCountries.new

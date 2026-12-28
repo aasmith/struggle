@@ -2,7 +2,7 @@ module Instructions
   class AwardVictoryPoints < Instruction
     fancy_accessor :player, :amount
 
-    needs :victory_track
+    needs :victory_track, :final_scoring
 
     def initialize(player:, amount:)
       super
@@ -11,7 +11,8 @@ module Instructions
       self.amount = amount
     end
 
-    # The first player to reach 20 VP wins the game immediately.
+    # The first player to reach 20 VP wins the game immediately. The exception is
+    # final scoring, where everything is added up before deciding who has won.
 
     def action
       log "%4s is awarded %s Victory Points." % [player, amount]
@@ -20,7 +21,7 @@ module Instructions
 
       instructions = []
 
-      if victory_track.victory?
+      if victory_track.victory? && !final_scoring
         instructions << DeclareWinner.new(
           player: victory_track.victor,
           reason: "20 Victory Points"

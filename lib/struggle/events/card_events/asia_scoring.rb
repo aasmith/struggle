@@ -7,10 +7,7 @@ module Events
         instructions = []
 
         instructions << Instructions::ScoreRegion.new(
-          region_name: Asia,
-          presence:    3,
-          domination:  7,
-          control:     9
+          region_name: Asia
         )
 
         instructions << Instructions::Discard.new(

@@ -31,6 +31,28 @@ module CardEventTests
       assert_empty @event.action
     end
 
+    def test_ussr_can_resolve_event_while_it_is_prevented
+      # The USSR has already played the card for operations.
+      card_play = Arbitrators::CardPlay.new(player: USSR)
+      card_play.previous_card   = "Nato"
+      card_play.previous_action = :influence
+
+      game = Game.new
+
+      game.engine.add_work_item(
+        Instructions::PreventPlayOfEvent.new(card_ref: "Nato", reason: "Test"),
+        card_play
+      )
+
+      assert_move_accepted game, USSR, Instructions::PlayCard.new(
+        player: USSR, card_ref: "Nato", card_action: :event
+      )
+
+      refute_includes game.events_in_effect, "Nato"
+
+      assert_nil game.hint, "The card play should be finished"
+    end
+
     def assert_nato_event instructions
       refute_empty instructions, "There should be instructions for the event"
 

@@ -28,5 +28,14 @@ module ModifierTests
     def test_cannot_play_blocked_card
       refute @mod.allows?(@move)
     end
+
+    # The opponent has to resolve the event as part of playing the card for
+    # operations. The event itself knows that it should do nothing.
+    def test_opponent_can_trigger_blocked_event
+      @move.player = USSR
+      @move.instruction.player = USSR
+
+      assert @mod.allows?(@move)
+    end
   end
 end

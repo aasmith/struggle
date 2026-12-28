@@ -131,8 +131,8 @@ class Struggle::Test < Minitest::Test
   end
 
   # A new game that is about to play the given card's event.
-  def game_with_event(card_ref)
-    game = Game.new
+  def game_with_event(card_ref, **args)
+    game = Game.new(**args)
     game.engine.add_work_item game.events.find(card_ref)
     game
   end

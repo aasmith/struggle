@@ -15,17 +15,7 @@ module CardEventTests
       @event.events_in_effect = EventsInEffect.new(["IranianHostageCrisis"])
       @event.phasing_player = US
       @event.hands = @hands
-
-      # Rig the hand to not be a random sample.
-      def @hands.get(player)
-        hand = [*super]
-
-        def hand.sample
-          first
-        end
-
-        hand
-      end
+      @event.rng = Random.new(1)
     end
 
     def test_discards_one

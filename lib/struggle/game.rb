@@ -7,16 +7,19 @@ class Game
               :action_round, :headline_phase
 
   # Uses a fair die, unless given another. A loaded die is handy for tests.
+  #
+  # Everything else that is left to chance uses the random number generator, so
+  # providing one with a known seed allows a game to be repeated.
 
-  def initialize(die: nil)
+  def initialize(die: nil, rng: Random.new)
     @injector = Injector.new(self)
 
     @cards = Cards.new
     @countries = Countries.new(COUNTRY_DATA)
 
-    @rng = Random.new
+    @rng = rng
     @die = die || Die.new(rng)
-    @deck = Deck.new
+    @deck = Deck.new(rng)
     @turn = TurnMarker.new
     @defcon = Defcon.new
     @victory = Victory.new

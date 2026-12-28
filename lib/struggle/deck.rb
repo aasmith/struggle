@@ -1,5 +1,6 @@
 class Deck
-  def initialize
+  def initialize(rng = Random.new)
+    @rng = rng
     @cards = []
   end
 
@@ -11,7 +12,7 @@ class Deck
 
   def add(more)
     @cards.push(*more)
-    @cards.shuffle!
+    @cards.shuffle!(random: @rng)
 
     nil # Don't leak the order of cards
   end

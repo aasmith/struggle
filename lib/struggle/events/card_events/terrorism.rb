@@ -3,7 +3,7 @@ module Events
 
     class Terrorism < Instruction
 
-      needs :hands, :events_in_effect, :phasing_player
+      needs :hands, :events_in_effect, :phasing_player, :rng
 
       def action
         instructions = []
@@ -27,7 +27,7 @@ module Events
 
         qty.times do |i|
 
-          card = hand.delete hand.sample
+          card = hand.delete hand.sample(random: rng)
 
           if card.nil?
             log "%s hand is empty, nothing left to discard." % opponent

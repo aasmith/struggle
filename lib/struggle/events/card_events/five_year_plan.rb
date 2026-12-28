@@ -3,13 +3,13 @@ module Events
 
     class FiveYearPlan < Instruction
 
-      needs :events, :hands
+      needs :events, :hands, :rng
 
       def action
         instructions = []
 
         hand = hands.get!(USSR)
-        card = hand.delete hand.sample
+        card = hand.delete hand.sample(random: rng)
 
         if card
           log "Card '%s' has been randomly picked from the USSR hand." % [

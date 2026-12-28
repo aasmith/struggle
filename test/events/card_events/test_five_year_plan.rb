@@ -9,6 +9,7 @@ module CardEventTests
       @event = Events::CardEvents::FiveYearPlan.new
       @event.events = FakeEventFinder.new
       @event.hands  = @hands
+      @event.rng    = Random.new(1)
     end
 
     def test_nothing_when_ussr_has_empty_hand

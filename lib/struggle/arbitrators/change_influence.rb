@@ -24,6 +24,21 @@ module Arbitrators
       @country_count = Hash.new(0)
     end
 
+    # Once there is nowhere left to change influence there is nothing left for
+    # the player to decide, even if less than the total has been changed. This
+    # may be the case before the player has made any moves.
+
+    def complete?
+      super || country_names.none? { |name| changeable?(name) }
+    end
+
+    # Can at least one more influence be changed in the country?
+
+    def changeable?(country_name)
+      !exceeds_limit_for_country?(country_name, 1) &&
+        !exceeds_total_countries?(country_name)
+    end
+
     def after_execute(move)
       country_name = move.instruction.country_name
       amount       = move.instruction.amount

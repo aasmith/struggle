@@ -4,14 +4,6 @@ module Arbitrators
 
     needs :countries
 
-    # Once no more influence can be removed there is nothing left for the player
-    # to decide, even if less than the total has been removed. This may be the
-    # case before the player has made any moves.
-
-    def complete?
-      super || all_possible_influence_removed?
-    end
-
     def accepts?(move)
       Instructions::RemoveInfluence === move.instruction &&
         super &&
@@ -26,16 +18,10 @@ module Arbitrators
       move.instruction.amount <= country.influence(influence)
     end
 
-    def all_possible_influence_removed?
-      country_names.none? { |country_name| removable_from?(country_name) }
-    end
+    # Influence also has to be in the country for it to be removed.
 
-    # Can at least one more influence be removed from the country?
-
-    def removable_from?(country_name)
-      countries.find(country_name).presence?(influence) &&
-        !exceeds_limit_for_country?(country_name, 1) &&
-        !exceeds_total_countries?(country_name)
+    def changeable?(country_name)
+      super && countries.find(country_name).presence?(influence)
     end
 
   end

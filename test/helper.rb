@@ -107,6 +107,19 @@ class Struggle::Test < Minitest::Test
     end
   end
 
+  # A new game that is about to play the given card's event.
+  def game_with_event(card_ref)
+    game = Game.new
+    game.engine.add_work_item game.events.find(card_ref)
+    game
+  end
+
+  def add_influence(player, country_name, amount = 1)
+    Instructions::AddInfluence.new(
+      influence: player, amount: amount, country_name: country_name
+    )
+  end
+
   # Plays a scoring event in a new game, where each player only controls the
   # given countries. Returns the points awarded, which are positive for the US
   # and negative for the USSR.

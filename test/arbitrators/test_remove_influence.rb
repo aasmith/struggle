@@ -331,7 +331,6 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert arb.accepts?(move)
     arb.accept(move)
 
-    assert arb.all_possible_influence_removed?
     assert arb.complete?
   end
 
@@ -362,7 +361,6 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert arb.accepts?(move)
     arb.accept(move)
 
-    assert arb.all_possible_influence_removed?
     assert arb.complete?
   end
 
@@ -396,7 +394,6 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert arb.accepts?(move)
     arb.accept(move)
 
-    refute arb.all_possible_influence_removed?
     refute arb.complete?
 
     move = Move.new(
@@ -413,7 +410,6 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert arb.accepts?(move)
     arb.accept(move)
 
-    assert arb.all_possible_influence_removed?
     assert arb.complete?
   end
 

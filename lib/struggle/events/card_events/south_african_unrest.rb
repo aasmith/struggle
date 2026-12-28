@@ -27,8 +27,9 @@ module Events
         )
 
         instructions << Arbitrators::Proxy.new(
-           player: USSR,
-          choices: [one_more_in_sa, two_between_angola_and_botswana]
+               player: USSR,
+              choices: [one_more_in_sa, two_between_angola_and_botswana],
+          allows_noop: false
         )
 
         instructions << Instructions::Discard.new(

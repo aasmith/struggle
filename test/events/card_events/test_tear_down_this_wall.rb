@@ -45,7 +45,9 @@ module CardEventTests
       assert_nil @game.hint, "Should allow a single coup"
     end
 
-    def test_free_realignment
+    def test_free_realignment_ignores_defcon
+      @game.defcon.set(2)
+
       assert_move_accepted @game, US, Instructions::Realignment.new(
         player: US, country_name: "Bulgaria"
       )

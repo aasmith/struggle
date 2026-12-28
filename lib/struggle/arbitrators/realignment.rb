@@ -55,7 +55,11 @@ module Arbitrators
     # restrictions?
 
     def realignable?(country)
-      country.presence?(player.opponent) && !defcon.affects?(country)
+      country.presence?(player.opponent) && !defcon_affects?(country)
+    end
+
+    def defcon_affects?(country)
+      defcon.affects?(country)
     end
 
     def nowhere_to_realign?
@@ -89,6 +93,15 @@ module Arbitrators
       return true if country_names.nil?
 
       country_names.include?(country_name)
+    end
+  end
+
+  # A realignment without DEFCON restrictions enforced, for events that allow
+  # one somewhere specific, regardless of DEFCON. See also FreeCoup.
+  class FreeRealignment < Realignment
+
+    def defcon_affects?(country)
+      false
     end
   end
 end

@@ -36,7 +36,7 @@ module Events
           country_names: europe.map(&:name)
         )
 
-        realignment = Arbitrators::Realignment.new(
+        free_realignment = Arbitrators::FreeRealignment.new(
                  player: US,
             ops_counter: card.ops_counter(mods),
           country_names: europe.map(&:name)
@@ -44,7 +44,7 @@ module Events
 
         instructions << Arbitrators::Proxy.new(
           player: US,
-          choices: [free_coup, realignment]
+          choices: [free_coup, free_realignment]
         )
 
         instructions << Instructions::Remove.new(

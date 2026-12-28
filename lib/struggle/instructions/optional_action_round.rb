@@ -1,9 +1,13 @@
 module Instructions
+
+  # An extra action round at the end of the turn, for any player that qualifies.
+  # They can pass instead of playing a card.
+
   class OptionalActionRound < Instruction
 
     fancy_accessor :number
 
-    needs :observers
+    needs :space_race
 
     def initialize(number:)
       super
@@ -12,13 +16,7 @@ module Instructions
     end
 
     def action
-      players = []
-
-      [USSR, US].each do |player|
-        # TODO
-        # any OptionalActionRoundModifiers active for player?
-        players << player if false
-      end
+      players = [USSR, US].select { |player| qualifies?(player) }
 
       if players.any?
         log "%s to get an extra Action Round." % players.join(" & ")
@@ -27,6 +25,10 @@ module Instructions
       else
         log "Neither player qualifies for an extra Action Round."
       end
+    end
+
+    def qualifies?(player)
+      space_race.bonus?(player, SpaceRace::SPACE_STATION)
     end
   end
 end

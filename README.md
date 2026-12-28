@@ -26,8 +26,8 @@ coups and realignments.
 Emphasis is currently on getting each event implemented. About 50% complete
 so far.
 
-Other areas that need to be implemented include final scoring, and the remaining
-bonuses from the space race.
+Other areas that need to be implemented include final scoring, and events that
+modify operations, die rolls or scoring.
 Grepping the codebase for TODO also helps.
 
 Also see DESIGN.md.

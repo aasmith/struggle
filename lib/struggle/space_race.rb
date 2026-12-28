@@ -21,6 +21,7 @@ class SpaceRace
   ANIMAL_IN_SPACE       = 2
   MAN_IN_EARTH_ORBIT    = 4
   EAGLE_BEAR_HAS_LANDED = 6
+  SPACE_STATION         = 8
 
   MAX_POSITION = 8
 

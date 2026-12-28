@@ -8,9 +8,11 @@ module Events
     end
 
     def find(event_name, action = EVENT)
+      # Spacing a card never does anything extra.
+      return if action == SPACE
+
       namespace = case action
                   when INFLUENCE, COUP, REALIGNMENT then OperationsEvents
-                  when SPACE                        then SpaceEvents
                   when EVENT                        then CardEvents
                   else raise ArgumentError, "Invalid action #{action.inspect}"
                   end

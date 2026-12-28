@@ -1777,7 +1777,7 @@ Modifiers::DiscardOneHeldCard = [
 ]
 
 
-EightActionRoundsPerTurn = [
+Done::EightActionRoundsPerTurn = [
   AddModifier(Modifiers::EightActionRoundsPerTurn)
 ]
 

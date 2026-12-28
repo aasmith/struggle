@@ -5,6 +5,7 @@ class InstructionTests::TurnTest < Struggle::Test
   def setup
     @game = Game.new
     @game.turn.start
+    @game.action_round.start
 
     # Military ops are about to give the US enough points to win.
     @game.victory_track.award(US, 19)
@@ -35,6 +36,26 @@ class InstructionTests::TurnTest < Struggle::Test
     play_end_of_turn
 
     assert_equal USSR, @game.victory.winner
+  end
+
+  # Reaching Space Station gives the US another action round.
+  def test_scoring_card_can_be_played_in_an_extra_action_round
+    8.times { @game.space_race.advance(US) }
+
+    give_us "AsiaScoring"
+
+    @game.engine.add_work_item(
+      Instructions::Turn.new(num_cards: 0, num_rounds: 0)
+    )
+
+    play_headlines
+
+    assert_move_accepted @game, US, Instructions::PlayCard.new(
+      player: US, card_ref: "AsiaScoring", card_action: :event
+    )
+
+    assert_nil @game.hint
+    assert_equal US, @game.victory.winner
   end
 
   # Also Ruling #7. A card isn't held until the action rounds are over.

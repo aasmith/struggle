@@ -1,14 +1,17 @@
 module Instructions
 
   # Advance player on the space race by amount. Only collect the VP
-  # award on the final square. Gain or cancel the event at each
-  # applicable square. Stops at the end of the track.
+  # award on the final square. Stops at the end of the track.
+  #
+  # Nothing happens on reaching a space that has a bonus. Who has the bonus is
+  # worked out from where the players are, when it is needed. See
+  # SpaceRace#bonus?.
 
   class AdvanceSpaceRace < Instruction
 
     fancy_accessor :player, :amount
 
-    needs :space_race, :events
+    needs :space_race
 
     def initialize(player:, amount:)
       super
@@ -25,22 +28,15 @@ module Instructions
       return instructions unless spaces > 0
 
       first_or_second = nil
-      new_position    = nil
 
       spaces.times do
         first_or_second = space_race.advance(player)
 
         instructions << SpaceRaceAdvancement.new(
           player: player,
-          position: new_position = space_race.position(player),
+          position: space_race.position(player),
           first_or_second: first_or_second
         )
-
-        event_name = EVENT_REWARDS[new_position]
-
-        if first_or_second == :first && event_name
-          instructions << events.find(event_name, :space)
-        end
       end
 
       reward = VP_REWARDS[space_race.position(player)]
@@ -69,14 +65,6 @@ module Instructions
     }
 
     VP_REWARDS.default = VpReward.new(0,0)
-
-    # Nothing happens on reaching the other spaces that have a bonus. Who has
-    # those is worked out from where the players are, when it is needed. See
-    # SpaceRace#bonus?.
-
-    EVENT_REWARDS = {
-      8 => "EightActionRoundsPerTurn",
-    }
 
   end
 

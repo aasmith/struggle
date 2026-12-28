@@ -18,13 +18,12 @@ module Events
       if namespace.constants.include? event_name.to_sym
         event_class = namespace.const_get(event_name)
         build event_class
-      else
-        if action == EVENT
-          # Event lookup should never fail.
-          fail "Event for #{event_name}:#{action} not found"
-        else
-          warn "Event for #{event_name}:#{action} not found"
-        end
+
+      elsif action == EVENT
+        # Event lookup should never fail. For other actions it is normal to
+        # find nothing, as few cards do anything extra when not played for
+        # the event.
+        fail "Event for #{event_name}:#{action} not found"
       end
     end
 

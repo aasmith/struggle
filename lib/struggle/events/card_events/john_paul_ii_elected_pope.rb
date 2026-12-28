@@ -3,13 +3,17 @@ module Events
 
     class JohnPaulIiElectedPope < Instruction
 
+      needs :countries
+
       def action
         instructions = []
+
+        poland = countries.find("Poland")
 
         instructions << Instructions::RemoveInfluence.new(
              influence: USSR,
           country_name: "Poland",
-                amount: 2
+                amount: [2, poland.influence(USSR)].min
         )
 
         instructions << Instructions::AddInfluence.new(

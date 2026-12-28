@@ -3,13 +3,17 @@ module Events
 
     class DeGaulleLeadsFrance < Instruction
 
+      needs :countries
+
       def action
         instructions = []
+
+        france = countries.find("France")
 
         instructions << Instructions::RemoveInfluence.new(
              influence: US,
           country_name: "France",
-                amount: 2
+                amount: [2, france.influence(US)].min
         )
 
         instructions << Instructions::AddInfluence.new(

@@ -28,6 +28,18 @@ class TestCountries < Struggle::Test
     assert_equal ["Czechoslovakia", "East Germany"], poland.neighbors
   end
 
+  def test_neighbors_work_both_ways
+    missing = @countries.flat_map do |country|
+      one_way = country.neighbors.reject do |name|
+        @countries.find(name).neighbor?(country)
+      end
+
+      one_way.map { |name| "#{name} should have #{country.name}" }
+    end
+
+    assert_empty missing
+  end
+
   def test_find_unambiguous
     assert @countries.find(:west_germany)
   end

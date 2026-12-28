@@ -120,6 +120,12 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  def remove_influence(player, country_name, amount = 1)
+    Instructions::RemoveInfluence.new(
+      influence: player, amount: amount, country_name: country_name
+    )
+  end
+
   # Plays a scoring event in a new game, where each player only controls the
   # given countries. Returns the points awarded, which are positive for the US
   # and negative for the USSR.

@@ -18,6 +18,16 @@ class TestInjection < Struggle::Test
     assert_equal %i(a b), @needy.class.needs
   end
 
+  def test_needs_are_inherited
+    child = Class.new(Needy) { needs :c }
+
+    assert_equal %i(a b c), child.needs
+    assert_equal %i(a b),   Needy.needs, "Parent should be left alone"
+
+    assert_equal %i(a b), Class.new(Needy).needs,
+      "Children without their own needs should still inherit"
+  end
+
   def test_injector_fulfils_needs
     source = Struct.new(:a, :b).new(123, 456)
     injector = Injector.new(source)

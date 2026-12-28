@@ -1,13 +1,21 @@
 module Injectable
+
+  # Declares what a class needs to have injected. When called without any
+  # arguments, lists the needs of the class, including any it has inherited.
+
   def needs(*attrs)
     @needs ||= []
-    @needs.push(*attrs)
 
     if attrs.empty?
-      @needs
+      inherited_needs | @needs
     else
+      @needs.push(*attrs)
       attr_accessor(*attrs)
     end
+  end
+
+  def inherited_needs
+    superclass.respond_to?(:needs) ? superclass.needs : []
   end
 end
 

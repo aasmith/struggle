@@ -25,6 +25,13 @@ module Arbitrators
       complete if ops_counter.done?
     end
 
+    # Once there is nowhere left to realign there is nothing left for the
+    # player to decide, even if there are still points to spend.
+
+    def complete?
+      super || nowhere_to_realign?
+    end
+
     def accepts?(move)
       # No need to see if the move is affordable -- each realignment
       # costs one point, and the arbitrator will be marked as complete
@@ -41,14 +48,27 @@ module Arbitrators
       country_name = move.instruction.country_name
       country = countries.find(country_name)
 
-      # is the country on the list of allowed countries?
-      # is the opponent in the country?
-      # is the country free of DEFCON restrictions?
-
-      country_whitelisted?(country_name) &&
-      country.presence?(player.opponent) &&
-      !defcon.affects?(country)
+      country_whitelisted?(country_name) && realignable?(country)
     end
+
+    # Is the opponent in the country, and is the country free of DEFCON
+    # restrictions?
+
+    def realignable?(country)
+      country.presence?(player.opponent) && !defcon.affects?(country)
+    end
+
+    def nowhere_to_realign?
+      allowed_countries.none? { |country| realignable?(country) }
+    end
+
+    def allowed_countries
+      return countries if country_names.nil?
+
+      country_names.map { |country_name| countries.find(country_name) }
+    end
+
+    # Is the country on the list of allowed countries?
 
     def country_whitelisted?(country_name)
       return true if country_names.nil?

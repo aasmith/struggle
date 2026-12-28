@@ -96,6 +96,57 @@ class ArbitratorTests::RealignmentTest < Struggle::Test
     assert @arb.complete?, "OpsCounter permitted two realignments"
   end
 
+  def test_complete_when_no_opponent_influence_remains
+    countries = Countries.new(generate_countries("Aaa", "Bbb"))
+    countries.find("Aaa").add_influence(USSR, 1)
+
+    @arb.countries = countries
+    @arb.defcon    = BlanketDefcon.new(prevents_everything: false)
+
+    refute @arb.complete?
+
+    countries.find("Aaa").remove_influence(USSR, 1)
+
+    assert @arb.complete?
+  end
+
+  def test_complete_when_defcon_restricts_everywhere
+    countries = Countries.new(generate_countries("Aaa"))
+    countries.find("Aaa").add_influence(USSR, 1)
+
+    @arb.countries = countries
+    @arb.defcon    = BlanketDefcon.new(prevents_everything: true)
+
+    assert @arb.complete?
+  end
+
+  def test_complete_when_only_other_countries_can_be_realigned
+    countries = Countries.new(generate_countries("Aaa", "Bbb"))
+    countries.find("Aaa").add_influence(USSR, 1)
+
+    @arb.countries     = countries
+    @arb.country_names = %w(Bbb)
+    @arb.defcon        = BlanketDefcon.new(prevents_everything: false)
+
+    assert @arb.complete?
+  end
+
+  def test_card_play_finishes_when_there_is_nowhere_left_to_realign
+    game = Game.new(die: ProgrammedDie.new(6, 1))
+    game.countries.find("Honduras").add_influence(US, 1)
+
+    # Has 2 ops, only one is needed.
+    game.engine.add_work_item Instructions::PlayCard.new(
+      player: USSR, card_ref: "Decolonization", card_action: :realignment
+    )
+
+    assert_move_accepted game, USSR, Instructions::Realignment.new(
+      player: USSR, country_name: "Honduras"
+    )
+
+    assert_nil game.hint, "The US has no influence left"
+  end
+
   class FakeCountry
     def initialize(ussr:, us:)
       @p = { US => us, USSR => ussr }

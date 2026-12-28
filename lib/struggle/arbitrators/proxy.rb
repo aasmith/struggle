@@ -27,6 +27,13 @@ module Arbitrators
       self.allows_noop = allows_noop
     end
 
+    # The selected arbitrator may become complete without another move, such
+    # as when the last move left nowhere to realign.
+
+    def complete?
+      super || (arbitrator_selected? && selected_arbitrator.complete?)
+    end
+
     def accepts?(move)
       find_suitable_arbitrator(move) unless arbitrator_selected?
 
@@ -50,8 +57,6 @@ module Arbitrators
     def after_execute(move)
       if arbitrator_selected?
         selected_arbitrator.after_execute(move)
-
-        complete if selected_arbitrator.complete?
 
       elsif nooped?
         complete

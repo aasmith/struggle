@@ -41,6 +41,8 @@ module CardEventTests
       )
 
       assert_equal 0, @bulgaria.influence(USSR)
+
+      assert_nil @game.hint, "Should be nowhere left to realign"
     end
 
     def test_can_decline_free_move

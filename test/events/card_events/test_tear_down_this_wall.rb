@@ -21,6 +21,16 @@ module CardEventTests
       assert_equal 3, @east_germany.influence(US)
     end
 
+    def test_cancels_and_prevents_willy_brandt
+      @game.events_in_effect.add "WillyBrandt"
+
+      assert_move_accepted @game, US, Instructions::Noop.new
+
+      refute_includes @game.events_in_effect, "WillyBrandt"
+
+      assert_event_prevented @game, USSR, "WillyBrandt"
+    end
+
     def test_free_coup_ignores_defcon
       @game.defcon.set(2)
 

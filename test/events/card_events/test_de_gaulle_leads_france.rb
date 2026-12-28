@@ -3,28 +3,31 @@ require "helper"
 module CardEventTests
   class DeGaulleLeadsFranceTest < Struggle::Test
 
-    def test_removes_two_us_influence
-      assert_equal 2, us_influence_removed(3)
+    def setup
+      @game = game_with_event("DeGaulleLeadsFrance")
+    end
+
+    def test_removes_two_us_influence_and_adds_one_for_the_ussr
+      @game.countries.find("France").add_influence(US, 3)
+
+      assert_nil @game.hint
+
+      assert_influence @game, "France", us: 1, ussr: 1
     end
 
     def test_removes_no_more_than_the_us_has
-      assert_equal 1, us_influence_removed(1)
-      assert_equal 0, us_influence_removed(0)
+      @game.countries.find("France").add_influence(US, 1)
+
+      assert_nil @game.hint
+
+      assert_influence @game, "France", us: 0, ussr: 1
     end
 
-    def us_influence_removed(us_influence)
-      countries = Countries.new(generate_countries("France"))
-      countries.find("France").add_influence(US, us_influence)
+    # NATO has tests for how it is affected by this.
+    def test_stays_in_effect
+      assert_nil @game.hint
 
-      event = Events::CardEvents::DeGaulleLeadsFrance.new
-      event.countries = countries
-
-      remove, * = event.execute
-
-      assert_instance_of Instructions::RemoveInfluence, remove
-      assert_equal US, remove.influence
-
-      remove.amount
+      assert_includes @game.events_in_effect, "DeGaulleLeadsFrance"
     end
 
   end

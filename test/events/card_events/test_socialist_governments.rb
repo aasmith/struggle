@@ -3,26 +3,36 @@ require "helper"
 module CardEventTests
   class SocialistGovernmentsTest < Struggle::Test
 
-    def test_nothing_happens_when_iron_lady_in_effect
-      event = Events::CardEvents::SocialistGovernments.new
-      event.events_in_effect = EventsInEffect.new(["TheIronLady"])
+    def setup
+      @game = game_with_event("SocialistGovernments")
 
-      instructions = event.execute
-
-      assert_equal [Instructions::Discard], instructions.map(&:class)
+      %w(France Italy Poland).each do |name|
+        @game.countries.find(name).add_influence(US, 3)
+      end
     end
 
-    def test_vp_award
-      event = Events::CardEvents::SocialistGovernments.new
-      event.events_in_effect = EventsInEffect.new
-      event.countries = Countries.new([])
+    def test_ussr_removes_three_with_up_to_two_per_country
+      assert_move_rejected @game, USSR, remove_influence(US, "France", 3)
 
-      instructions = event.execute
+      assert_move_accepted @game, USSR, remove_influence(US, "France", 2)
+      assert_move_rejected @game, USSR, remove_influence(US, "France")
 
-      assert_equal [Arbitrators::RemoveInfluence, Instructions::Discard],
-        instructions.map(&:class)
+      assert_move_accepted @game, USSR, remove_influence(US, "Italy")
+
+      assert_nil @game.hint
+    end
+
+    def test_only_in_western_europe
+      assert_move_rejected @game, USSR, remove_influence(US, "Poland")
+    end
+
+    def test_nothing_happens_after_the_iron_lady
+      @game.events_in_effect.add "TheIronLady"
+
+      assert_nil @game.hint
+
+      assert_influence @game, "France", us: 3
     end
 
   end
 end
-

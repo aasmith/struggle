@@ -3,49 +3,36 @@ require "helper"
 module CardEventTests
   class SovietsShootDownKal007Test < Struggle::Test
 
-    def play_card_with_south_korea_controlled_by(player)
-      korea = FakeCountry.new(controlled_by: player)
-      countries = FakeCountries.new(korea)
-
-      event = Events::CardEvents::SovietsShootDownKal007.new
-      event.countries = countries
-
-      event.execute
+    def setup
+      @game = game_with_event("SovietsShootDownKal007")
     end
 
-    def test_free_move_when_korea_us_controlled
-      instructions = play_card_with_south_korea_controlled_by(US)
+    def test_us_gets_two_vp_and_defcon_is_degraded
+      assert_nil @game.hint, "There is no free move without South Korea"
 
-      assert_includes instructions.map(&:class), Arbitrators::FreeMove
-
-      free_move = instructions.detect do |i|
-        Arbitrators::FreeMove === i
-      end
-
-      assert_equal %i(influence realignment), free_move.only
-      assert_equal 4, free_move.ops
-      assert_equal US, free_move.player
+      assert_equal 2, @game.victory_track.score
+      assert_equal 4, @game.defcon.value
     end
 
-    def test_no_free_move_when_korea_not_us_controlled
-      instructions = play_card_with_south_korea_controlled_by(USSR)
+    def test_us_gets_a_free_move_if_they_control_south_korea
+      take_control(@game, US, "South Korea")
 
-      refute_includes instructions.map(&:class), Arbitrators::FreeMove
+      assert_move_rejected @game, US, free_move(:coup)
+      assert_move_accepted @game, US, free_move(:influence)
 
+      assert_move_accepted @game, US, add_influence(US, "Japan", 4)
 
-      instructions = play_card_with_south_korea_controlled_by(nil)
-
-      refute_includes instructions.map(&:class), Arbitrators::FreeMove
+      assert_nil @game.hint
     end
 
-    class FakeCountry
-      def initialize(controlled_by:)
-        @controlled_by = controlled_by
-      end
+    def test_no_free_move_if_ussr_controls_south_korea
+      take_control(@game, USSR, "South Korea")
 
-      def controlled_by?(player)
-        @controlled_by == player
-      end
+      assert_nil @game.hint
+    end
+
+    def free_move(operation)
+      Instructions::FreeMove.new(player: US, operation: operation)
     end
 
   end

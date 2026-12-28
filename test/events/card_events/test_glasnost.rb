@@ -3,32 +3,32 @@ require "helper"
 module CardEventTests
   class GlasnostTest < Struggle::Test
 
-    def test_ussr_free_move_when_reformer_in_effect
-      event = Events::CardEvents::Glasnost.new
-      event.events_in_effect = EventsInEffect.new(["TheReformer"])
-
-      instructions = event.execute
-
-      assert_includes instructions.map(&:class), Arbitrators::FreeMove
-
-      free_move = instructions.detect do |i|
-        Arbitrators::FreeMove === i
-      end
-
-      assert_equal USSR, free_move.player
-      assert_equal 4, free_move.ops
-      assert_equal %i(influence realignment), free_move.only
+    def setup
+      @game = game_with_event("Glasnost")
+      @game.defcon.set(3)
     end
 
-    def test_no_free_move_when_reformer_not_in_effect
-      event = Events::CardEvents::Glasnost.new
-      event.events_in_effect = EventsInEffect.new()
+    def test_ussr_gets_two_vp_and_improves_defcon
+      assert_nil @game.hint, "There is no free move without The Reformer"
 
-      instructions = event.execute
+      assert_equal(-2, @game.victory_track.score)
+      assert_equal 4, @game.defcon.value
+    end
 
-      refute_includes instructions.map(&:class), Arbitrators::FreeMove
+    def test_ussr_gets_a_free_move_when_the_reformer_is_in_effect
+      @game.events_in_effect.add "TheReformer"
+
+      assert_move_rejected @game, USSR, free_move(:coup)
+      assert_move_accepted @game, USSR, free_move(:influence)
+
+      assert_move_accepted @game, USSR, add_influence(USSR, "Poland", 4)
+
+      assert_nil @game.hint
+    end
+
+    def free_move(operation)
+      Instructions::FreeMove.new(player: USSR, operation: operation)
     end
 
   end
 end
-

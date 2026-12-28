@@ -24,6 +24,19 @@ module CardEventTests
       assert_nil @game.hint, "The US has nothing left to remove"
     end
 
+    def test_removes_two_from_three_countries_in_the_late_war
+      @game.turn.start
+      7.times { @game.turn.advance }
+
+      add_ussr_influence "Poland", "Hungary", "Romania", "Bulgaria"
+
+      %w(Poland Hungary Romania).each do |name|
+        assert_move_accepted @game, US, remove_influence(USSR, name, 2)
+      end
+
+      assert_nil @game.hint, "Three countries is the limit"
+    end
+
     def add_ussr_influence(*country_names)
       country_names.each do |name|
         @game.countries.find(name).add_influence(USSR, 2)

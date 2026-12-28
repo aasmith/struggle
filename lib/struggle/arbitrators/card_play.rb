@@ -64,6 +64,7 @@ module Arbitrators
     def accepts?(move)
       return false if incorrect_player?(move)
       return false if eventing_china_card?(move)
+      return false if operating_scoring_card?(move)
 
       if able_to_play? && !optional?
         playing_valid_card_allowed_by_guard?(move)
@@ -162,6 +163,16 @@ module Arbitrators
       card = cards.find_by_ref(move.instruction.card_ref)
 
       card.china_card? && move.instruction.card_action == :event
+    end
+
+    # Rejects any attempt to play a scoring card for operations.
+
+    def operating_scoring_card?(move)
+      return false unless Instructions::PlayCard === move.instruction
+
+      card = cards.find_by_ref(move.instruction.card_ref)
+
+      card.scoring? && OPERATIONS.include?(move.instruction.card_action)
     end
 
     alias optional? optional

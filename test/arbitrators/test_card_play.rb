@@ -195,6 +195,29 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     refute @arb.accepts?(@china_event), "Should reject china card for event"
   end
 
+  def test_scoring_card_can_only_be_played_for_event
+    @arb.hands.add(USSR, @arb.cards.find_by_ref("AsiaScoring"))
+
+    OPERATIONS.each do |operation|
+      refute @arb.accepts?(scoring_move(operation)),
+        "Should reject scoring card for #{operation}"
+    end
+
+    assert @arb.accepts?(scoring_move(EVENT)),
+      "Should accept scoring card for event"
+  end
+
+  def scoring_move(card_action)
+    EmptyMove.new(
+      player: USSR,
+      instruction: Instructions::PlayCard.new(
+        player: USSR,
+        card_ref: "AsiaScoring",
+        card_action: card_action
+      )
+    )
+  end
+
   def test_spacing_opponent_card_is_a_single_play
     assert @arb.accepts?(@space_move), "Should accept card for space"
 

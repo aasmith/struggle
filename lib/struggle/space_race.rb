@@ -71,6 +71,12 @@ class SpaceRace
     position(superpower) == MAX_POSITION
   end
 
+  # How many more spaces can the superpower advance?
+
+  def spaces_left(superpower)
+    MAX_POSITION - position(superpower)
+  end
+
   def label(position)
     LABELS.fetch position
   end

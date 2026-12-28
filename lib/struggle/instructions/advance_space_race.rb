@@ -2,7 +2,7 @@ module Instructions
 
   # Advance player on the space race by amount. Only collect the VP
   # award on the final square. Gain or cancel the event at each
-  # applicable square.
+  # applicable square. Stops at the end of the track.
 
   class AdvanceSpaceRace < Instruction
 
@@ -18,14 +18,16 @@ module Instructions
     end
 
     def action
-      return unless amount > 0
-
       instructions = []
+
+      spaces = [amount, space_race.spaces_left(player)].min
+
+      return instructions unless spaces > 0
 
       first_or_second = nil
       new_position    = nil
 
-      amount.times do
+      spaces.times do
         first_or_second = space_race.advance(player)
 
         instructions << SpaceRaceAdvancement.new(

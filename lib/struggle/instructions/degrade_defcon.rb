@@ -3,7 +3,7 @@ module Instructions
 
     fancy_accessor :cause
 
-    needs :defcon, :phasing_player
+    needs :defcon
 
     # A cause (typically an instruction) must be provided for matching.
     # For an example, see Nuclear Subs card event.
@@ -20,18 +20,7 @@ module Instructions
     def action
       defcon.degrade(1)
 
-      instructions = []
-
-      if defcon.one?
-        instructions << DeclareWinner.new(
-          player: phasing_player.opponent,
-          reason: "DEFCON set to 1 by #{phasing_player}"
-        )
-
-        instructions << EndGame.new
-      end
-
-      instructions
+      CheckDefcon.new
     end
   end
 end

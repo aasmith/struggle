@@ -13,6 +13,8 @@ module Instructions
 
     def action
       defcon.set(amount)
+
+      CheckDefcon.new
     end
   end
 end

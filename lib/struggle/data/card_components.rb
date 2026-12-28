@@ -1766,7 +1766,7 @@ Done::OpponentShowHeadlineFirst = [
 ]
 
 
-DiscardOneHeldCard = [
+Done::DiscardOneHeldCard = [
   AddModifier(Modifiers::DiscardOneHeldCard)
 ]
 

@@ -18,8 +18,9 @@ class SpaceRace
   }
 
   # Spaces that have a bonus. See SpaceRace#bonus?.
-  ANIMAL_IN_SPACE    = 2
-  MAN_IN_EARTH_ORBIT = 4
+  ANIMAL_IN_SPACE       = 2
+  MAN_IN_EARTH_ORBIT    = 4
+  EAGLE_BEAR_HAS_LANDED = 6
 
   MAX_POSITION = 8
 
@@ -68,6 +69,13 @@ class SpaceRace
 
   def bonus?(superpower, space)
     position(superpower) >= space && position(superpower.opponent) < space
+  end
+
+  # The superpower that has the bonus from the given space, or nil if neither
+  # does.
+
+  def bonus_holder(space)
+    [US, USSR].detect { |superpower| bonus?(superpower, space) }
   end
 
   def position(superpower)

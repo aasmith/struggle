@@ -140,6 +140,13 @@ class RandomPlayTest < Struggle::Test
           Instructions::ChooseHeadline.new(player: player, card_ref: card.ref)
         end
 
+      when Arbitrators::DiscardChoice
+        discards = game.hand(player).map do |card|
+          Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
+        end
+
+        discards << Instructions::Noop.new
+
       when Arbitrators::RemoveInfluence
         present = arbitrator.country_names.select do |name|
           game.countries.find(name).presence?(arbitrator.influence)

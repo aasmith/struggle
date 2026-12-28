@@ -26,6 +26,17 @@ class InstructionTests::TurnTest < Struggle::Test
     assert_equal USSR, @game.victory.winner
   end
 
+  # Being able to discard a held card comes too late to help.
+  def test_held_scoring_card_cannot_be_discarded
+    6.times { @game.space_race.advance(US) }
+
+    give_us "AsiaScoring"
+
+    play_end_of_turn
+
+    assert_equal USSR, @game.victory.winner
+  end
+
   # Also Ruling #7. A card isn't held until the action rounds are over.
   def test_can_win_in_an_action_round_with_a_scoring_card_in_hand
     give_us "AsiaScoring", "AnEvilEmpire"

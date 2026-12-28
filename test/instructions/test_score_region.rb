@@ -20,12 +20,7 @@ class InstructionTests::ScoreRegionTest < Struggle::Test
       FakeCountry.new(US),
     ]
 
-    win, terminate = @instruction.action
-
-    assert_instance_of Instructions::DeclareWinner, win
-    assert_equal USSR, win.player
-
-    assert_instance_of Instructions::EndGame, terminate
+    assert_winner USSR, @instruction.action
   end
 
   def test_vp_award

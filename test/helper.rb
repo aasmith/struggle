@@ -49,6 +49,17 @@ module Assertions
     assert_equal player, instruction.player
   end
 
+  # Winning takes two instructions: one to declare the winner, and one to end
+  # the game.
+  def assert_winner(player, instructions)
+    declare, terminate = instructions
+
+    assert_instance_of Instructions::DeclareWinner, declare
+    assert_equal player, declare.player
+
+    assert_instance_of Instructions::EndGame, terminate
+  end
+
 end
 
 class Struggle::Test < Minitest::Test

@@ -10,7 +10,7 @@ class Card
   end
 
   def scoring?
-    ops.zero?
+    ops!.zero?
   end
 
   def early?

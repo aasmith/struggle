@@ -92,10 +92,10 @@ class Struggle::Test < Minitest::Test
   # Fights a war in the given country, on a board without any influence to
   # affect the roll.
   def invade(war, country_name, roll:)
+    game     = Game.new(die: OneSidedDie.new(roll))
     invasion = war.new(country_name: country_name)
 
-    Game.new.injector.inject(invasion)
-    invasion.die = OneSidedDie.new(roll)
+    game.injector.inject(invasion)
 
     invasion.execute
   end

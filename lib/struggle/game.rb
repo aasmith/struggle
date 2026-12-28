@@ -6,14 +6,16 @@ class Game
               :die, :injector, :guard_resolver, :events, :events_in_effect,
               :action_round, :headline_phase
 
-  def initialize
+  # Uses a fair die, unless given another. A loaded die is handy for tests.
+
+  def initialize(die: nil)
     @injector = Injector.new(self)
 
     @cards = Cards.new
     @countries = Countries.new(COUNTRY_DATA)
 
     @rng = Random.new
-    @die = Die.new(rng)
+    @die = die || Die.new(rng)
     @deck = Deck.new
     @turn = TurnMarker.new
     @defcon = Defcon.new

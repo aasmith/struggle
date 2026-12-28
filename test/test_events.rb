@@ -16,6 +16,14 @@ class EventsTest < Struggle::Test
     Instructions::Limbo,
   ]
 
+  def test_all_cards_have_an_event
+    missing = TEST_CARDS.map(&:ref).reject do |ref|
+      Events::CardEvents.const_defined?(ref, false)
+    end
+
+    assert_empty missing
+  end
+
   def test_all_events_dump_card
     Events::CardEvents.constants.each do |event_class_name|
 

@@ -41,8 +41,8 @@ module Arbitrators
     ##
     # Checks the move is valid against numerous conditions.
     #
-    # If the player is unable to play a card (i.e. empty hand) then accept
-    # a noop instruction.
+    # If the player has an empty hand then accept a noop instruction. They may
+    # still choose to play the china card, but can never be made to.
     #
     # Otherwise, check the move contains a CardPlay instruction and that the
     # player has the card in hand (or is playable in the case of the china
@@ -66,24 +66,16 @@ module Arbitrators
       return false if eventing_china_card?(move)
       return false if operating_scoring_card?(move)
 
-      if able_to_play? && !optional?
-        playing_valid_card_allowed_by_guard?(move)
-
-      elsif able_to_play? && optional?
-        playing_valid_card_allowed_by_guard?(move) or noop?(move)
-
-      else
-        noop?(move)
-
-      end
+      playing_valid_card_allowed_by_guard?(move) ||
+        (noop?(move) && !must_play?)
     end
 
     ##
-    # The player is able to play if this is the second part of a card play,
-    # or their hand is not empty.
+    # The player must play if this is the second part of a card play. Otherwise,
+    # they must play unless this is optional, or their hand is empty.
     #
-    def able_to_play?
-      second_part? || !hands.hand(player).empty?
+    def must_play?
+      second_part? || !(optional? || hands.hand(player).empty?)
     end
 
     def playing_valid_card_allowed_by_guard?(move)

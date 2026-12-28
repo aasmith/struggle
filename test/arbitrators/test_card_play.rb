@@ -292,6 +292,17 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     assert @arb.complete?, "Arb should be complete after skipping play"
   end
 
+  def test_china_card_can_be_played_if_no_cards_in_hand
+    @arb.hands.clear(USSR)
+
+    assert @arb.accepts?(@china_move), "Can still choose to play china card"
+
+    @arb.china_card.playable = false
+
+    refute @arb.accepts?(@china_move), "Should reject unplayable china card"
+    assert @arb.accepts?(@noop)
+  end
+
   def test_playing_last_card_in_hand_in_two_parts_denies_noop
     # When playing as two parts, the card is removed from the hand on the
     # first part. This leaves open the possibility that the player may
@@ -321,6 +332,14 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     @arb.optional = true
 
     assert @arb.accepts?(@noop), "Must allow player to skip optional plays"
+  end
+
+  def test_optional_play_cannot_be_skipped_half_way_through
+    @arb.optional = true
+
+    @arb.accept @event_move
+
+    refute @arb.accepts?(@noop), "Must still play the card for operations"
   end
 
 end

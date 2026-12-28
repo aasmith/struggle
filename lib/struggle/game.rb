@@ -4,7 +4,7 @@ class Game
               :cards, :military_ops, :victory_track, :hands, :phasing_player,
               :current_cards, :discards, :removed, :limbo, :victory, :rng,
               :die, :injector, :guard_resolver, :events, :events_in_effect,
-              :action_round, :headline_phase, :original_countries
+              :action_round, :headline_phase, :headlines, :original_countries
 
   # Uses a fair die, unless given another. A loaded die is handy for tests.
   #
@@ -34,6 +34,7 @@ class Game
     @original_countries = OriginalCountries.new
 
     @hands = Hands.new
+    @headlines = Headlines.new
 
     # Cards that are currently being played.
     @current_cards = Set.new

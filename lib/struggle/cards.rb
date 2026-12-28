@@ -300,7 +300,8 @@ class Cards
         name: "UN Intervention",
         phase: :early,
         ops: 1,
-        side: nil
+        side: nil,
+        prevent_in_headline: true
       ),
       Card.new(
         ref: "DeStalinization",

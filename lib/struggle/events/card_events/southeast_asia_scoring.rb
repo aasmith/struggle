@@ -13,7 +13,7 @@ module Events
           Thailand
         )
 
-        vp_awards = Hash.new { |h,k| h[k] = 0 }
+        vp_awards = { US => 0, USSR => 0 }
 
         country_names.each do |country_name|
           country = countries.find(country_name)

@@ -19,6 +19,46 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
     assert_equal "<Headlines: US: Fidel, USSR: none>", @game.headlines.inspect
   end
 
+  # See 6.4.4 for Man in Earth Orbit, which is the fourth space.
+
+  def test_ussr_reveals_first_when_only_the_us_has_reached_earth_orbit
+    4.times { @game.space_race.advance(US) }
+
+    headline USSR, "Comecon"
+
+    assert_equal "<Headlines: US: none, USSR: Comecon>",
+      @game.headlines.inspect
+
+    headline US, "Fidel"
+
+    play_comecon
+    assert_phase_over
+  end
+
+  def test_us_reveals_first_when_only_the_ussr_has_reached_earth_orbit
+    4.times { @game.space_race.advance(USSR) }
+
+    headline US, "Fidel"
+
+    assert_equal "<Headlines: US: Fidel, USSR: none>", @game.headlines.inspect
+
+    headline USSR, "Comecon"
+
+    play_comecon
+    assert_phase_over
+  end
+
+  def test_neither_reveals_first_once_both_have_reached_earth_orbit
+    4.times { @game.space_race.advance(USSR) }
+    5.times { @game.space_race.advance(US) }
+
+    headline USSR, "Comecon"
+
+    assert_equal "<Headlines: US: none, USSR: chosen>", @game.headlines.inspect
+
+    headline US, "Fidel"
+  end
+
   # The order doesn't depend on whose event it is, or who chose first.
   def test_higher_card_is_played_first
     headline USSR, "Fidel"

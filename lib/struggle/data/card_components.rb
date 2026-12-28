@@ -1761,8 +1761,7 @@ Modifiers::TwoSpaceRacesPerTurn = [
 ]
 
 
-## TODO need to design headline round
-OpponentShowHeadlineFirst = [
+Done::OpponentShowHeadlineFirst = [
   AddModifier(Modifiers::OpponentShowHeadlineFirst)
 ]
 

@@ -70,9 +70,11 @@ module Instructions
 
     VP_REWARDS.default = VpReward.new(0,0)
 
+    # Nothing happens on reaching 4 (Man in Earth Orbit). The headline phase works
+    # out who has that bonus from where the players are. See SpaceRace#bonus?.
+
     EVENT_REWARDS = {
       2 => "TwoSpaceRacesPerTurn",
-      4 => "OpponentShowHeadlineFirst",
       6 => "DiscardOneHeldCard",
       8 => "EightActionRoundsPerTurn",
     }

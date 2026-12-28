@@ -67,6 +67,24 @@ class SpaceRaceTest < Struggle::Test
     assert_equal :second, @race.advance(USSR)
   end
 
+  def test_bonus_lasts_until_the_opponent_reaches_the_same_space
+    3.times { @race.advance(US) }
+    refute @race.bonus?(US, 4), "Has not reached the space"
+
+    @race.advance(US)
+    assert @race.bonus?(US, 4)
+
+    @race.advance(US)
+    assert @race.bonus?(US, 4), "Should keep the bonus after moving on"
+
+    3.times { @race.advance(USSR) }
+    assert @race.bonus?(US, 4), "Opponent has not caught up yet"
+
+    @race.advance(USSR)
+    refute @race.bonus?(US, 4), "Opponent has reached the space"
+    refute @race.bonus?(USSR, 4), "Was not the first to reach the space"
+  end
+
   def test_complete
     7.times do
       @race.advance(USSR)

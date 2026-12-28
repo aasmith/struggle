@@ -17,6 +17,8 @@ class SpaceRace
     8 => "Space Station",
   }
 
+  MAN_IN_EARTH_ORBIT = 4
+
   MAX_POSITION = 8
 
   def initialize
@@ -57,6 +59,13 @@ class SpaceRace
 
   def first_or_second(superpower)
     position(superpower.opponent) < position(superpower) ? :first : :second
+  end
+
+  # Does the superpower have the bonus from the given space? It belongs to the
+  # first to reach the space, until their opponent reaches it as well.
+
+  def bonus?(superpower, space)
+    position(superpower) >= space && position(superpower.opponent) < space
   end
 
   def position(superpower)

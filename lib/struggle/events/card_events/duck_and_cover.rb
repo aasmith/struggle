@@ -12,15 +12,14 @@ module Events
           cause: self
         )
 
-        award = 5 - defcon.value
+        # The award depends on DEFCON after it has been degraded, which won't
+        # have happened yet. If that takes it to 1, the game ends before
+        # anything is awarded.
 
-        # Don't make a zero VP award
-        unless award.zero?
-          instructions << Instructions::AwardVictoryPoints.new(
-            player: US,
-            amount: award
-          )
-        end
+        instructions << Instructions::AwardVictoryPoints.new(
+          player: US,
+          amount: 5 - (defcon.value - 1)
+        )
 
         instructions << Instructions::Discard.new(
           card_ref: "DuckAndCover"

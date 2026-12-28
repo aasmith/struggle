@@ -22,7 +22,7 @@ module Events
           vp_award: 2
         )
 
-        instructions << Instructions::Discard.new(
+        instructions << Instructions::Remove.new(
           card_ref: "KoreanWar"
         )
 

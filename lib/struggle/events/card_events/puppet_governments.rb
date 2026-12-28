@@ -24,7 +24,7 @@ module Events
           choices: [place_influence]
         )
 
-        instructions << Instructions::Discard.new(
+        instructions << Instructions::Remove.new(
           card_ref: "PuppetGovernments"
         )
 

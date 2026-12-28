@@ -14,7 +14,7 @@ module Events
           war_instruction: Instructions::BrushWar
         )
 
-        instructions << Instructions::Remove.new(
+        instructions << Instructions::Discard.new(
           card_ref: "BrushWar"
         )
 

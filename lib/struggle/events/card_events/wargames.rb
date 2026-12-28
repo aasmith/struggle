@@ -5,9 +5,9 @@ module Events
 
       needs :defcon, :phasing_player
 
+      # The event is optional, but it is all or nothing.
       INPUTS = [
         Instructions::WargamesAwardVpAndEndGame,
-        Instructions::WargamesAwardVp,
         Instructions::Noop
       ]
 

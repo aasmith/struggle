@@ -28,6 +28,16 @@ class TestVictoryTrack < Struggle::Test
     end
   end
 
+  def test_leader
+    assert_nil @vt.leader, "Nobody is ahead"
+
+    @vt.award(US, 1)
+    assert_equal US, @vt.leader
+
+    @vt.award(USSR, 2)
+    assert_equal USSR, @vt.leader
+  end
+
   def test_victory_for_us
     @vt.award(US, 19)
     refute @vt.victor, "No one should win at 19 VP"

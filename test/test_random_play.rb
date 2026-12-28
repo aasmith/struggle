@@ -65,9 +65,9 @@ class RandomPlayTest < Struggle::Test
       end
     end
 
-    # The game either has a winner, or all ten turns have been played.
+    # The game was either won or drawn, or all ten turns have been played.
     def finished?
-      game.victory.winner || game.turn.number > 10
+      game.victory.reason || game.turn.number > 10
     end
 
     # Tries moves until one is accepted.

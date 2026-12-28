@@ -25,4 +25,11 @@ class VictoryTrack
     return US   if score >= 20
     return USSR if score <= -20
   end
+
+  # The player who is ahead, or nil if nobody is.
+
+  def leader
+    return US   if score > 0
+    return USSR if score < 0
+  end
 end

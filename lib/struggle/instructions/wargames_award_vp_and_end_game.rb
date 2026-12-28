@@ -18,10 +18,7 @@ module Instructions
 
       # This may not happen if the VP award leads to a VP-based victory.
 
-      instructions << DeclareWinner.new(
-        player: phasing_player,
-        reason: "Wargames"
-      )
+      instructions << DeclareLeaderAsWinner.new(reason: "Wargames")
 
       instructions << EndGame.new
 

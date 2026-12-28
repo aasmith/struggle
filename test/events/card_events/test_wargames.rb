@@ -28,7 +28,62 @@ module CardEventTests
       assert_equal Events::CardEvents::Wargames::INPUTS, arb.allows
     end
 
-    def test_player_can_end_the_game
+    # The USSR plays the card, so the US is given 6 VP. Whoever is then ahead
+    # wins the game.
+
+    def test_player_wins_if_still_ahead
+      game = end_game_when_ahead(USSR, 7)
+
+      assert_equal(-1, game.victory_track.score)
+      assert_equal USSR, game.victory.winner
+    end
+
+    def test_opponent_wins_if_put_ahead
+      game = end_game_when_ahead(USSR, 5)
+
+      assert_equal 1, game.victory_track.score
+      assert_equal US, game.victory.winner
+    end
+
+    def test_draw_if_nobody_is_ahead
+      game = end_game_when_ahead(USSR, 6)
+
+      assert_equal 0, game.victory_track.score
+      assert_nil game.victory.winner
+    end
+
+    def test_opponent_wins_if_given_enough_for_twenty_vp
+      game = end_game_when_ahead(US, 14)
+
+      assert_equal US, game.victory.winner
+      assert_equal "20 Victory Points", game.victory.reason
+    end
+
+    def test_can_decline
+      game = game_at_defcon_two
+
+      assert_move_accepted game, USSR, Instructions::Noop.new
+
+      assert game.hint, "The US should get to play next"
+      assert_equal 0, game.victory_track.score
+
+      # The event was still played, as DEFCON allowed it.
+      assert_includes game.removed, game.cards.find_by_ref("Wargames")
+    end
+
+    def end_game_when_ahead(player, vp)
+      game = game_at_defcon_two
+      game.victory_track.award(player, vp)
+
+      assert_move_accepted game, USSR,
+        Instructions::WargamesAwardVpAndEndGame.new
+
+      assert_nil game.hint, "The US should not get to play"
+
+      game
+    end
+
+    def game_at_defcon_two
       game = Game.new
       game.defcon.set(2)
 
@@ -37,26 +92,7 @@ module CardEventTests
         Arbitrators::CardPlay.new(player: US)
       )
 
-      assert_move_accepted game, USSR,
-        Instructions::WargamesAwardVpAndEndGame.new
-
-      assert_nil game.hint, "The US should not get to play"
-
-      assert_equal USSR, game.victory.winner
-      assert_equal 6, game.victory_track.score, "The US should be given 6 VP"
-    end
-
-    def test_opponent_wins_if_given_enough_vp
-      game = Game.new
-      game.defcon.set(2)
-      game.victory_track.award(US, 14)
-
-      game.engine.add_work_item Events::CardEvents::Wargames.new
-
-      assert_move_accepted game, USSR,
-        Instructions::WargamesAwardVpAndEndGame.new
-
-      assert_equal US, game.victory.winner, "The US has 20 VP"
+      game
     end
 
     FakeDefcon = Struct.new(:value)

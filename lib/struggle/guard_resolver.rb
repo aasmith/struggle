@@ -4,9 +4,10 @@ class GuardResolver
     @injector = injector
   end
 
-  def resolve(move)
-    action = move.instruction.card_action
+  # Finds the guard for the action the move is about to take. This is usually
+  # the action that a card is being played for.
 
+  def resolve(move, action = move.instruction.card_action)
     unless OPERATIONS.include? action
       raise ArgumentError, "Invalid action #{action.inspect}"
     end

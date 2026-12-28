@@ -292,36 +292,4 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     assert @arb.accepts?(@noop), "Must allow player to skip optional plays"
   end
 
-  # Always allows the move.
-
-  class AgreeableGuard
-    def initialize(*); end
-
-    def allows?
-      true
-    end
-  end
-
-  # Nope
-
-  class DisagreeableGuard
-    def initialize(*); end
-
-    def allows?
-      false
-    end
-  end
-
-  # Always returns the assigned guard.
-
-  class FixedGuardResolver
-    def initialize(guard)
-      @guard = guard
-    end
-
-    def resolve(move)
-      @guard
-    end
-  end
-
 end

@@ -3,7 +3,7 @@ module Arbitrators
 
     fancy_accessor :player, :ops, :only
 
-    needs :observers
+    needs :observers, :guard_resolver
 
     VALID_OPERATIONS = %i(influence realignment coup)
 
@@ -39,7 +39,14 @@ module Arbitrators
 
     def free_move?(move)
       Instructions::FreeMove === move.instruction &&
-        only.include?(move.instruction.operation)
+        only.include?(move.instruction.operation) &&
+        guard_allows?(move)
+    end
+
+    # Checks that there is somewhere to use the operation.
+
+    def guard_allows?(move)
+      guard_resolver.resolve(move, move.instruction.operation).allows?
     end
 
     def noop?(move)

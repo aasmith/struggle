@@ -82,6 +82,15 @@ module Assertions
     assert move.executed?, "Should be accepted: #{move}"
   end
 
+  # Makes a move in the given game, expecting it to be rejected.
+  def assert_move_rejected(game, player, instruction)
+    move = Move.new(player: player, instruction: instruction)
+
+    game.accept move
+
+    refute move.executed?, "Should be rejected: #{move}"
+  end
+
 end
 
 class Struggle::Test < Minitest::Test
@@ -200,6 +209,38 @@ class BlanketDefcon
 
   def affects?(*)
     @prevents_everything
+  end
+end
+
+# Always allows the move.
+
+class AgreeableGuard
+  def initialize(*); end
+
+  def allows?
+    true
+  end
+end
+
+# Nope
+
+class DisagreeableGuard
+  def initialize(*); end
+
+  def allows?
+    false
+  end
+end
+
+# Always returns the assigned guard.
+
+class FixedGuardResolver
+  def initialize(guard)
+    @guard = guard
+  end
+
+  def resolve(*)
+    @guard
   end
 end
 

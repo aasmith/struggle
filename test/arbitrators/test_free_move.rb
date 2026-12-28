@@ -18,6 +18,7 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
     )
 
     @arb.observers = Observers.new([])
+    @arb.guard_resolver = FixedGuardResolver.new(AgreeableGuard.new)
   end
 
   def test_invalid_player
@@ -34,6 +35,12 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
 
   def test_invalid_operation
     @move.instruction.operation = :realignment
+
+    refute @arb.accepts?(@move)
+  end
+
+  def test_denied_when_guarded
+    @arb.guard_resolver = FixedGuardResolver.new(DisagreeableGuard.new)
 
     refute @arb.accepts?(@move)
   end

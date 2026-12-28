@@ -59,6 +59,16 @@ Running a test:
 
 `TESTOPTS=-p RUBYOPT=-w RAKEOPT=-q rake N=test_name`
 
+Playing lots of random games, to look for moves that crash the game or leave it
+stuck:
+
+`rake fuzz`
+
+Set `GAMES` to change how many. When a game fails its seed is shown, which can
+be used to repeat it:
+
+`GAME_SEED=123 rake fuzz`
+
 Running the game on autopilot:
 
 `STRUGGLE_DEBUG_ENGINE=1 bin/struggle`

@@ -27,6 +27,8 @@ module Instructions
       # for certain events to trigger off of
       instructions << ActionRoundsEnd.new
 
+      # These are in the opposite order to Section 4.5, per Ruling #7.
+      instructions << CheckHeldCards.new
       instructions << CheckMilitaryOps.new
       instructions << ResetMilitaryOps.new
 
@@ -34,7 +36,6 @@ module Instructions
       # attempts are reset each turn per Section 6.4.2.
       instructions << ResetSpaceRaceAttempts.new
 
-      instructions << CheckHeldCards.new
       instructions << FlipChinaCard.new
       instructions << DiscardHeldCard.new
       instructions << AdvanceTurn.new

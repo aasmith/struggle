@@ -123,6 +123,15 @@ Phase E (Check Military Operations Status) and Phase F (Reveal Held Card)
 should swap places in the sequence of play, becoming Phase E
 (Reveal Held Card) and Phase F (Check Military Operations Status).
 
+Phase E (Reveal Held Card) is no longer a tournament rule, so is not optional.
+It should only reveal whether a held card is a scoring card, not which card it
+is.
+
+A player who reaches 20 VP during the action rounds wins, even if they have a
+scoring card in their hand that they could no longer have played:
+
+> "The USSR player is correct; the scoring card is not deemed "held" until after action rounds are over, and by then he has already won."
+
 ## Pending Rulings
 
 *Items that need a ruling.*

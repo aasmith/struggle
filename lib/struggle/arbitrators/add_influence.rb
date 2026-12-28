@@ -1,7 +1,7 @@
 module Arbitrators
 
   class AddInfluence < ChangeInfluence
-    def accepts?(move)
+    def valid_change?(move)
       Instructions::AddInfluence === move.instruction && super
     end
   end

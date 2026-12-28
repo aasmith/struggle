@@ -113,8 +113,15 @@ class RandomPlayTest < Struggle::Test
         choices = arbitrator.choices.flat_map { |choice| moves_for choice }
         choices << move(arbitrator, Instructions::Noop.new)
       else
-        instructions_for(arbitrator).map { |i| move(arbitrator, i) }
+        instructions = instructions_for(arbitrator)
+        instructions << Instructions::Noop.new if can_stop?(arbitrator)
+
+        instructions.map { |i| move(arbitrator, i) }
       end
+    end
+
+    def can_stop?(arbitrator)
+      Arbitrators::ChangeInfluence === arbitrator && arbitrator.optional
     end
 
     def move(arbitrator, instruction)

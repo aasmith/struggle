@@ -23,6 +23,19 @@ module CardEventTests
       assert_nil @game.hint
     end
 
+    # The card says "up to three"
+    def test_can_stop_before_three_countries
+      add_us_influence "France", "Italy", "Canada"
+
+      assert_move_accepted @game, USSR, remove_influence(US, "France")
+      assert_move_accepted @game, USSR, Instructions::Noop.new
+
+      assert_nil @game.hint
+
+      assert_influence @game, "France", us: 1
+      assert_influence @game, "Italy",  us: 2
+    end
+
     def test_only_one_per_country
       add_us_influence "France", "Italy"
 

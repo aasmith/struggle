@@ -18,7 +18,8 @@ module Events
                   influence: US,
               country_names: western_europe,
           limit_per_country: 1,
-            total_influence: 3
+            total_influence: 3,
+                   optional: true
         )
 
         instructions << Instructions::Remove.new(

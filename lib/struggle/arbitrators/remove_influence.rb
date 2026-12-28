@@ -4,7 +4,7 @@ module Arbitrators
 
     needs :countries
 
-    def accepts?(move)
+    def valid_change?(move)
       Instructions::RemoveInfluence === move.instruction &&
         super &&
         enough_influence?(move)

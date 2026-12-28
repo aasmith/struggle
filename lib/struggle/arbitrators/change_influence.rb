@@ -2,12 +2,13 @@ module Arbitrators
 
   class ChangeInfluence < MoveArbitrator
     fancy_accessor :player, :influence, :country_names, :total_influence,
-      :limit_per_country, :total_countries
+      :limit_per_country, :total_countries, :optional
 
     attr_reader :remaining_influence
 
     def initialize(player:, influence:, country_names:, total_influence:,
-                   limit_per_country: nil, total_countries: nil)
+                   limit_per_country: nil, total_countries: nil,
+                   optional: false)
       super
 
       self.player = player
@@ -18,6 +19,10 @@ module Arbitrators
       # Optional
       self.limit_per_country = limit_per_country
       self.total_countries = total_countries
+
+      # Can the player stop before the total is reached? They do so by playing
+      # a Noop instruction.
+      self.optional = optional
 
       @remaining_influence = total_influence
 
@@ -40,6 +45,8 @@ module Arbitrators
     end
 
     def after_execute(move)
+      return complete if stopping?(move)
+
       country_name = move.instruction.country_name
       amount       = move.instruction.amount
 
@@ -49,8 +56,18 @@ module Arbitrators
       complete if @remaining_influence.zero?
     end
 
-    # TODO use minitest assertions?
     def accepts?(move)
+      stopping?(move) || valid_change?(move)
+    end
+
+    def stopping?(move)
+      optional &&
+        Instructions::Noop === move.instruction &&
+        correct_player?(move)
+    end
+
+    # TODO use minitest assertions?
+    def valid_change?(move)
       country_name = move.instruction.country_name
       amount       = move.instruction.amount
 

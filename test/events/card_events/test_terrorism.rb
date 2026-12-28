@@ -3,99 +3,42 @@ require "helper"
 module CardEventTests
   class TerrorismTest < Struggle::Test
 
-    def setup
-      @hands = Hands.new
-      @hands.add(US, TEST_CARDS.find_by_ref("Nato"))
-      @hands.add(US, TEST_CARDS.find_by_ref("AnEvilEmpire"))
-
-      @hands.add(USSR, TEST_CARDS.find_by_ref("Fidel"))
-      @hands.add(USSR, TEST_CARDS.find_by_ref("Blockade"))
-
-      @event = Events::CardEvents::Terrorism.new
-      @event.events_in_effect = EventsInEffect.new(["IranianHostageCrisis"])
-      @event.phasing_player = US
-      @event.hands = @hands
-      @event.rng = Random.new(1)
+    def test_takes_one_card
+      assert_equal 1, cards_taken_by(US,   from: 3)
+      assert_equal 1, cards_taken_by(USSR, from: 3)
     end
 
-    def test_discards_one
-      instructions = @event.action
+    def test_only_ussr_takes_two_cards_after_iranian_hostage_crisis
+      event = "IranianHostageCrisis"
 
-      assert_equal 3, instructions.size
-
-      remove, discard, dispose = instructions
-
-      assert_instance_of Instructions::RemoveCardFromHand, remove
-      assert_instance_of Instructions::Discard, discard
-      assert_instance_of Instructions::Discard, dispose
-
-      card_ref = remove.card_ref
-      assert_includes %w(Fidel Blockade), card_ref
-
-      assert_equal USSR, remove.player
-      assert_equal card_ref, remove.card_ref
-
-      assert_equal card_ref, discard.card_ref
-
-      assert_equal "Terrorism", dispose.card_ref
+      assert_equal 1, cards_taken_by(US,   from: 3, in_effect: event)
+      assert_equal 2, cards_taken_by(USSR, from: 3, in_effect: event)
     end
 
-    def test_discards_two_when_ussr_and_double_effect
-      @event.phasing_player = USSR
+    def test_takes_no_more_than_the_opponent_has
+      assert_equal 0, cards_taken_by(US, from: 0)
 
-      instructions = @event.action
-
-      assert_equal 5, instructions.size
-
-      remove, discard, remove2, discard2, dispose = instructions
-
-      assert_instance_of Instructions::RemoveCardFromHand, remove
-      assert_instance_of Instructions::Discard, discard
-      assert_instance_of Instructions::RemoveCardFromHand, remove2
-      assert_instance_of Instructions::Discard, discard2
-      assert_instance_of Instructions::Discard, dispose
-
-      refute_equal remove.card_ref, remove2.card_ref,
-        "Should remove two different cards"
-
-      card_ref = remove.card_ref
-      assert_includes %w(Nato AnEvilEmpire), card_ref
-
-      assert_equal US, remove.player
-      assert_equal card_ref, remove.card_ref
-      assert_equal card_ref, discard.card_ref
-
-      card_ref = remove2.card_ref
-      assert_includes %w(Nato AnEvilEmpire), card_ref
-
-      assert_equal US, remove2.player
-      assert_equal card_ref, remove2.card_ref
-      assert_equal card_ref, discard2.card_ref
-
-      assert_equal "Terrorism", dispose.card_ref
+      assert_equal 1,
+        cards_taken_by(USSR, from: 1, in_effect: "IranianHostageCrisis")
     end
 
-    def test_partial_discard_on_tiny_hand
-      @event.phasing_player = USSR
+    # Plays Terrorism against an opponent with the given number of cards, and
+    # returns how many of them were discarded.
+    def cards_taken_by(player, from:, in_effect: nil)
+      game = game_with_event("Terrorism")
+      game.phasing_player.player = player
+      game.events_in_effect.add(in_effect) if in_effect
 
-      # Make hand small
-      @hands.remove(US, TEST_CARDS.find_by_ref("AnEvilEmpire"))
+      cards = game.cards.first(from)
+      cards.each { |card| game.hands.add(player.opponent, card) }
 
-      instructions = @event.action
+      assert_nil game.hint
 
-      assert_equal 3, instructions.size
+      taken = cards - game.hand(player.opponent)
 
-      remove, discard, dispose = instructions
+      assert_empty taken - game.discards.to_a, "Should all be discarded"
 
-      assert_instance_of Instructions::RemoveCardFromHand, remove
-      assert_instance_of Instructions::Discard, discard
-      assert_instance_of Instructions::Discard, dispose
-
-      assert_equal US, remove.player
-      assert_equal "Nato", remove.card_ref
-      assert_equal "Nato", discard.card_ref
-
-      assert_equal "Terrorism", dispose.card_ref
+      taken.size
     end
 
   end

@@ -34,7 +34,21 @@ g.accept(
   )
 )
 
-# skip headline for now...
+# Headline the first card that is allowed. The events happen straight away, so
+# might need more moves before the action rounds can begin.
+[USSR, US].each do |player|
+  card = g.hand(player).detect { |c| !c.prevent_in_headline? }
+
+  g.accept(
+    Move.new(
+      player: player,
+      instruction: Instructions::ChooseHeadline.new(
+        player: player,
+        card_ref: card.ref
+      )
+    )
+  )
+end
 
 # Pick an opponent card for USSR to play.
 card = g.hand(USSR).detect { |c| c.side == US }

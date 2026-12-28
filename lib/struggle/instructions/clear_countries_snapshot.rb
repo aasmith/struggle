@@ -1,7 +1,7 @@
 module Instructions
 
   # Clears the copy made by SnapshotCountries. It only applies to a single action
-  # round, and never to the headline phase.
+  # round, or to a single headline.
 
   class ClearCountriesSnapshot < Instruction
 

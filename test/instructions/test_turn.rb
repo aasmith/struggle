@@ -34,6 +34,8 @@ class InstructionTests::TurnTest < Struggle::Test
       Instructions::Turn.new(num_cards: 0, num_rounds: 1)
     )
 
+    play_headlines
+
     assert_move_accepted @game, USSR, Instructions::Noop.new
 
     # Worth 1 VP
@@ -46,18 +48,35 @@ class InstructionTests::TurnTest < Struggle::Test
   end
 
   def give_us(*card_refs)
+    give US, *card_refs
+  end
+
+  def give(player, *card_refs)
     card_refs.each do |card_ref|
-      @game.hands.add(US, @game.cards.find_by_ref(card_ref))
+      @game.hands.add(player, @game.cards.find_by_ref(card_ref))
     end
   end
 
-  # A turn without any cards or action rounds goes straight to the end.
+  # A turn without any action rounds only has headlines before the end.
   def play_end_of_turn
     @game.engine.add_work_item(
       Instructions::Turn.new(num_cards: 0, num_rounds: 0)
     )
 
+    play_headlines
+
     assert_nil @game.hint
+  end
+
+  # Neither of these do anything without other events being in effect.
+  def play_headlines
+    { USSR => "Nato", US => "Solidarity" }.each do |player, card_ref|
+      give player, card_ref
+
+      assert_move_accepted @game, player, Instructions::ChooseHeadline.new(
+        player: player, card_ref: card_ref
+      )
+    end
   end
 
 end

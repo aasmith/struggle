@@ -1,5 +1,5 @@
 # A pointer class for the countries as they were at the start of the current
-# action round. Points to nothing outside of an action round.
+# action round, or headline. Points to nothing outside of those.
 class OriginalCountries
 
   fancy_accessor :countries

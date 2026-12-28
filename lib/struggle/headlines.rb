@@ -17,9 +17,22 @@ class Headlines
     @cards[player] = card
   end
 
-  # The card chosen by +player+, or nil if they are yet to choose.
+  # The card chosen by +player+, or nil if there isn't one. Either they are yet
+  # to choose, or the card has been played.
   def get(player)
     @cards[player]
+  end
+
+  def remove(player)
+    @cards.delete(player)
+  end
+
+  # The players, in the order that their cards should be played.
+  def playing_order
+    @cards.
+      map { |player, card| HeadlineCardSelection.new(player, card) }.
+      sort.
+      map(&:player)
   end
 
   # Reveals every card chosen so far. Returns the ones that were still a secret,
@@ -41,11 +54,11 @@ class Headlines
   end
 
   def status(player)
-    if revealed?(player)
-      get(player).name
-    else
-      get(player) ? "chosen" : "waiting"
-    end
+    card = get(player)
+
+    return "none" unless card
+
+    revealed?(player) ? card.name : "chosen"
   end
 
 end

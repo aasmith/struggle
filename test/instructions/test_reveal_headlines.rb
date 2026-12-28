@@ -23,7 +23,7 @@ class InstructionTests::RevealHeadlinesTest < Struggle::Test
     choose USSR, "Fidel"
     reveal
 
-    assert_headlines "US: waiting, USSR: Fidel"
+    assert_headlines "US: none, USSR: Fidel"
 
     choose US, "DuckAndCover"
 
@@ -40,7 +40,7 @@ class InstructionTests::RevealHeadlinesTest < Struggle::Test
 
     choose USSR, "DuckAndCover"
 
-    assert_headlines "US: waiting, USSR: chosen"
+    assert_headlines "US: none, USSR: chosen"
   end
 
   def assert_headlines(expected)

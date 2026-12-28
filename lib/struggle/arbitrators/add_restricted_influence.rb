@@ -16,8 +16,8 @@ module Arbitrators
 
     attr_accessor :countries_snapshot
 
-    # The state of the countries at the start of the action round. Outside of
-    # an action round, this is when the arbitrator is first invoked instead.
+    # The state of the countries at the start of the action round, or headline.
+    # Outside of those, this is when the arbitrator is first invoked instead.
     #
     # Used to detect influence creep.
     #

@@ -26,7 +26,8 @@ coups and realignments.
 Emphasis is currently on getting each event implemented. About 50% complete
 so far.
 
-Other areas that needs to implemented include the headline phase.
+Other areas that need to be implemented include final scoring, and the bonuses
+from the space race.
 Grepping the codebase for TODO also helps.
 
 Also see DESIGN.md.

@@ -1,6 +1,7 @@
 module Instructions
 
-  # Keeps a copy of the countries as they are at the start of an action round.
+  # Keeps a copy of the countries as they are at the start of an action round, or
+  # of a player's headline.
   #
   # Influence can only be placed with, or adjacent to, markers that were in place
   # at that point. See 6.1.1, and Ruling #4 (The Iron Lady).

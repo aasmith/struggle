@@ -100,8 +100,7 @@ class ArbitratorTests::HeadlineChoiceTest < Struggle::Test
 
     assert_move_accepted @game, USSR, choose(USSR, "Fidel")
 
-    assert_equal "<Headlines: US: waiting, USSR: chosen>",
-      @game.headlines.inspect
+    assert_equal "<Headlines: US: none, USSR: chosen>", @game.headlines.inspect
   end
 
   def hold(player, *card_refs)

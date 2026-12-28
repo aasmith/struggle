@@ -28,6 +28,24 @@ module CardEventTests
       assert_equal Events::CardEvents::Wargames::INPUTS, arb.allows
     end
 
+    def test_player_can_end_the_game
+      game = Game.new
+      game.defcon.set(2)
+
+      game.engine.add_work_item(
+        Events::CardEvents::Wargames.new,
+        Arbitrators::CardPlay.new(player: US)
+      )
+
+      assert_move_accepted game, USSR,
+        Instructions::WargamesAwardVpAndEndGame.new
+
+      assert_nil game.hint, "The US should not get to play"
+
+      assert_equal USSR, game.victory.winner
+      assert_equal 6, game.victory_track.score, "The US should be given 6 VP"
+    end
+
     FakeDefcon = Struct.new(:value)
 
   end

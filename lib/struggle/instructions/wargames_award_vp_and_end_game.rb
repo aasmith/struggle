@@ -23,6 +23,8 @@ module Instructions
         reason: "Wargames"
       )
 
+      instructions << EndGame.new
+
       instructions
     end
 

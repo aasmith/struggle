@@ -85,6 +85,22 @@ class SpaceRaceTest < Struggle::Test
     refute @race.bonus?(USSR, 4), "Was not the first to reach the space"
   end
 
+  def test_bonuses_are_cumulative
+    8.times { @race.advance(US) }
+
+    assert_equal [2, 4, 6, 8], bonuses(US)
+
+    # The USSR only takes away the ones that it has caught up with.
+    5.times { @race.advance(USSR) }
+
+    assert_equal [6, 8], bonuses(US)
+    assert_empty bonuses(USSR)
+  end
+
+  def bonuses(player)
+    [2, 4, 6, 8].select { |space| @race.bonus?(player, space) }
+  end
+
   def test_complete
     7.times do
       @race.advance(USSR)

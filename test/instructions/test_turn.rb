@@ -58,6 +58,44 @@ class InstructionTests::TurnTest < Struggle::Test
     assert_equal US, @game.victory.winner
   end
 
+  # The US has reached the sixth space, so has the bonuses from the second and
+  # fourth spaces as well.
+  def test_space_race_bonuses_are_cumulative
+    # Never rolls low enough to advance in the space race.
+    @game = Game.new(die: OneSidedDie.new(6))
+    @game.turn.start
+    @game.action_round.start
+
+    6.times { @game.space_race.advance(US) }
+
+    give_us "DuckAndCover", "Comecon", "Fidel"
+
+    @game.engine.add_work_item(
+      Instructions::Turn.new(num_cards: 0, num_rounds: 2)
+    )
+
+    # Man in Earth Orbit: the USSR reveals first.
+    choose_headline @game, USSR, "Nato"
+    assert_equal "<Headlines: US: none, USSR: NATO>", @game.headlines.inspect
+    choose_headline @game, US, "Solidarity"
+
+    # Animal in Space: two attempts in one turn.
+    %w(DuckAndCover Comecon).each do |card_ref|
+      assert_move_accepted @game, USSR, Instructions::Noop.new
+
+      assert_move_accepted @game, US, Instructions::PlayCard.new(
+        player: US, card_ref: card_ref, card_action: SPACE
+      )
+    end
+
+    # Eagle/Bear has Landed: discard a held card.
+    assert_move_accepted @game, US, Instructions::DiscardFromHand.new(
+      player: US, card_ref: "Fidel"
+    )
+
+    assert_nil @game.hint
+  end
+
   # Also Ruling #7. A card isn't held until the action rounds are over.
   def test_can_win_in_an_action_round_with_a_scoring_card_in_hand
     give_us "AsiaScoring", "AnEvilEmpire"

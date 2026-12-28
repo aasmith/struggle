@@ -98,6 +98,8 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_invalid_country
+    populate_wildy
+
     move = Move.new(
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
@@ -114,6 +116,8 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_invalid_influence
+    populate_wildy
+
     move = Move.new(
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
@@ -129,7 +133,45 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert @arbitrator.accepts?(move)
   end
 
+  def test_amount_must_be_positive
+    populate_wildy
+
+    move = Move.new(
+      player: USSR,
+      instruction: Instructions::RemoveInfluence.new(
+        influence: US,
+        country_name: :a,
+        amount: 0
+      )
+    )
+
+    refute @arbitrator.accepts?(move), "Zero should be invalid"
+
+    move.instruction.amount = -1
+    refute @arbitrator.accepts?(move), "A negative amount should be invalid"
+  end
+
+  def test_cannot_remove_more_than_the_country_has
+    @five_countries.find(:a).add_influence(US, 2)
+
+    move = Move.new(
+      player: USSR,
+      instruction: Instructions::RemoveInfluence.new(
+        influence: US,
+        country_name: :a,
+        amount: 3
+      )
+    )
+
+    refute @arbitrator.accepts?(move), "There is only two to remove"
+
+    move.instruction.amount = 2
+    assert @arbitrator.accepts?(move)
+  end
+
   def test_invalid_amount
+    populate_wildy
+
     move = Move.new(
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
@@ -146,6 +188,8 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_invalid_player
+    populate_wildy
+
     move = Move.new(
       player: US,
       instruction: Instructions::RemoveInfluence.new(
@@ -162,6 +206,8 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_invalid_class
+    populate_wildy
+
     move = Move.new(
       player: USSR,
       instruction: Instructions::AddInfluence.new(

@@ -106,6 +106,25 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
     assert @arbitrator.accepts?(move)
   end
 
+  def test_amount_must_be_positive
+    move = EmptyMove.new(
+      player: USSR,
+      instruction: Instructions::AddInfluence.new(
+        influence: USSR,
+        country_name: :east_germany,
+        amount: 0
+      )
+    )
+
+    refute @arbitrator.accepts?(move), "Zero should be invalid"
+
+    move.instruction.amount = -1
+    refute @arbitrator.accepts?(move), "A negative amount should be invalid"
+
+    move.instruction.amount = 1
+    assert @arbitrator.accepts?(move)
+  end
+
   def test_invalid_amount
     move = EmptyMove.new(
       player: USSR,

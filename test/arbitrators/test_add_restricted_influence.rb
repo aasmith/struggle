@@ -247,6 +247,12 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     refute arb.accepts?(add_influence_to("a", amount: 2)),
       "Should reject a move that places too much influence"
 
+    refute arb.accepts?(add_influence_to("a", amount: 0)),
+      "Should reject a move that places no influence"
+
+    refute arb.accepts?(add_influence_to("a", amount: -1)),
+      "Should reject a move that places negative influence"
+
     assert arb.accepts?(add_influence_to("a", amount: 1)),
       "Should accept move that doesnt overspend"
 

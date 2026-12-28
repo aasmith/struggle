@@ -13,7 +13,17 @@ module Arbitrators
     end
 
     def accepts?(move)
-      Instructions::RemoveInfluence === move.instruction && super
+      Instructions::RemoveInfluence === move.instruction &&
+        super &&
+        enough_influence?(move)
+    end
+
+    # Does the country have as much influence as the player wants to remove?
+
+    def enough_influence?(move)
+      country = countries.find(move.instruction.country_name)
+
+      move.instruction.amount <= country.influence(influence)
     end
 
     def all_possible_influence_removed?

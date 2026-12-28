@@ -56,6 +56,7 @@ module Arbitrators
         correct_player?(move) &&
         valid_country?(move) &&
         valid_influence?(move) &&
+        valid_amount?(move) &&
         within_spending_limit?(move)
     end
 
@@ -85,6 +86,10 @@ module Arbitrators
 
     def valid_influence?(move)
       influence == move.instruction.influence
+    end
+
+    def valid_amount?(move)
+      move.instruction.amount > 0
     end
 
     def within_spending_limit?(move)

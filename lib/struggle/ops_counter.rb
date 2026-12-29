@@ -24,15 +24,29 @@ class OpsCounter
     conditionals   = ops_modifiers.select(&:conditional?)
     unconditionals = ops_modifiers.select(&:unconditional?)
 
-    @possibles = { [] => bound(count + sum(unconditionals)) }
+    @possibles = {}
 
-    1.upto(conditionals.size) do |i|
+    # Includes the empty combination, for when no conditions are met.
+
+    0.upto(conditionals.size) do |i|
       conditionals.combination(i).each do |combination|
-        @possibles[combination] = bound(count) +
-                                  sum(unconditionals) +
-                                  sum(combination)
+        @possibles[combination] = resolve(count, unconditionals, combination)
       end
     end
+  end
+
+  MAXIMUM = 4
+  MINIMUM = 1
+
+  # Works out the value of a card. See Order of resolution in DESIGN.md.
+  #
+  # The maximum only limits the modifiers that always apply, so a conditional
+  # modifier can take the value past it. The minimum applies to the total.
+
+  def resolve(count, unconditionals, conditionals)
+    value = [count + sum(unconditionals), MAXIMUM].min
+
+    [value + sum(conditionals), MINIMUM].max
   end
 
   # Can the player operate in these countries and not exceed their points
@@ -100,10 +114,6 @@ class OpsCounter
 
   def base_value
     @possibles.fetch([])
-  end
-
-  def bound(number)
-    [[number, 1].max, 4].min
   end
 
   def sum(ops_modifiers)

@@ -219,6 +219,42 @@ class OpsCounterTest < Struggle::Test
     assert_equal 4, c.value_for_country(Burma)
   end
 
+  # Order of resolution. See DESIGN.md.
+
+  def test_increase_and_decrease_cancel_out_before_any_limit
+    assert_value 4, 4, [ct, rs]
+    assert_value 1, 1, [ct, rs]
+  end
+
+  def test_maximum_is_applied_before_regions
+    assert_value 5, 3, [ct, vr]
+    assert_value 5, 4, [ct, vr]
+    assert_value 6, 4, [ct, vr, cc]
+  end
+
+  def test_minimum_is_applied_after_regions
+    assert_value 1, 1, [rs, vr]
+    assert_value 5, 4, [rs, vr, cc]
+  end
+
+  def test_all_modifiers_together
+    assert_value 5, 4, [ct, rs, vr]
+    assert_value 6, 4, [ct, rs, vr, cc]
+  end
+
+  # It isn't removed, so the same player could get it back and play it again.
+  def test_red_scare_can_be_played_more_than_once
+    assert_value 2, 4, [rs, rs]
+    assert_value 1, 4, [rs, rs, rs]
+    assert_value 1, 1, [rs, rs, vr]
+  end
+
+  # With all of the points being spent in Southeast Asia.
+  def assert_value(expected, ops, modifiers)
+    assert_equal expected, OpsCounter.new(ops, modifiers).
+      value_for_country(Burma)
+  end
+
   # Base value
 
   def test_base_value_basic

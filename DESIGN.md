@@ -88,25 +88,50 @@ Types of events that change operation points:
 #### Order of resolution
 
 When multiple modifiers are in effect, order of resolution is also important.
-Consider the USSR player playing a 1 op card for operations in SE Asia.
-Red Scare and Vietnam Revolts have both been played for event, and both
-apply to the USSR player:
+The rules (7.4) say to apply them in aggregate, but each limit only applies to
+the cards that state it:
 
- - USSR Plays 1 op card
- - Red Scare deducts -1 to a min of 1. Thus, no effect.
- - Vietnam Revolts adds +1 with no limits.
+ 1. Add all of the unconditional modifiers to the value of the card.
+ 2. Limit that to a maximum of 4, as stated by Containment and Brezhnev
+    Doctrine.
+ 3. Add the conditional modifiers. These have no limit.
+ 4. Apply a minimum of 1, as stated by Red Scare/Purge.
 
-This leads to an incorrect resolution of **2** (1 + 0 + 1).
+For cards played for operations in SE Asia:
 
-Cards should resolve thusly:
+| Card  | Modifiers                          | Value | Why               |
+|-------|------------------------------------|-------|-------------------|
+| 4 ops | Brezhnev Doctrine, Red Scare       | 4     | 4 + 1 - 1         |
+| 4 ops | Brezhnev Doctrine, Vietnam Revolts | 5     | 4 + 1 (max 4) + 1 |
+| 3 ops | Brezhnev Doctrine, Vietnam Revolts | 5     | 3 + 1 + 1         |
+| 1 op  | Red Scare, Vietnam Revolts         | 1     | 1 - 1 + 1         |
+| China | Vietnam Revolts                    | 6     | 4 + 1 + 1         |
+| China | Vietnam Revolts, Red Scare         | 5     | 4 - 1 + 1 + 1     |
 
- - USSR plays 1 op card
- - Vietnam Revolts adds +1 with no limits.
- - Red Scare deducts -1 to a min of 1.
+Applying the maximum last would make the second card worth 4, so Brezhnev
+Doctrine would be a disadvantage. Applying the minimum before SE Asia would make
+the fourth worth 2.
 
-This leads to a correct resolution of **1** (1 + 1 - 1).
+#### Who modifiers apply to
 
-Other end of scale 4 + 1(max:4) - 1(min:1) + 1
+A modifier belongs to a player, not to a card (7.4.1). It applies to whoever is
+conducting operations, no matter who played the card, or whose hand it came
+from. For example, if the US plays "Lone Gunman", then the USSR's modifiers are
+used.
+
+#### What modifiers apply to
+
+They apply to a card for all purposes (7.4.2). As well as operations and the
+space race, this includes events that give operations "as if" a card was played,
+and those that need a card of a certain value to be discarded.
+
+Scoring cards are not Operations cards, so are never modified.
+
+#### Playing Red Scare/Purge more than once
+
+It isn't removed after the event, so can be brought back in the same turn by SALT
+Negotiations or Star Wars. Its effect accumulates. If each player plays it, then
+both are affected.
 
 #### Example from rules, Section 7.4
 

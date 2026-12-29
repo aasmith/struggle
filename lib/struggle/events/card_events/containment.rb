@@ -1,15 +1,21 @@
 module Events
   module CardEvents
 
-    class Containment < Instruction
+    # US cards are worth one more for the rest of the turn. See OpsModifiers.
 
-      needs :countries
+    class Containment < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "Containment",
+            player: US
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "Containment"
+        )
 
         instructions
       end

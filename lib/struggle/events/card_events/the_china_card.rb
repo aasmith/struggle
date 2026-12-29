@@ -1,17 +1,13 @@
 module Events
   module CardEvents
 
+    # The China Card can't be played for an event, so this does nothing. Its
+    # bonus for playing in Asia is in Card#ops_counter.
+
     class TheChinaCard < Instruction
 
-      needs :countries
-
       def action
-        instructions = []
-
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
-
-        instructions
+        []
       end
 
     end

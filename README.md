@@ -23,11 +23,11 @@ Current development is focused on getting the game engine to a playable state.
 The game now supports all aspects of a player's move: events, influence,
 coups and realignments.
 
-Emphasis is currently on getting each event implemented. About 50% complete
+Emphasis is currently on getting each event implemented. About 70% complete
 so far.
 
-Other areas that need to be implemented include events that modify operations,
-die rolls or scoring.
+Other areas that need to be implemented include events that modify die rolls or
+scoring.
 Grepping the codebase for TODO also helps.
 
 Also see DESIGN.md.

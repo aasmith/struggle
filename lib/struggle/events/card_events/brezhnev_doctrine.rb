@@ -1,15 +1,21 @@
 module Events
   module CardEvents
 
-    class BrezhnevDoctrine < Instruction
+    # USSR cards are worth one more for the rest of the turn. See OpsModifiers.
 
-      needs :countries
+    class BrezhnevDoctrine < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "BrezhnevDoctrine",
+            player: USSR
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "BrezhnevDoctrine"
+        )
 
         instructions
       end

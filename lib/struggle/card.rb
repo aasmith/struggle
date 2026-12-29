@@ -47,7 +47,13 @@ class Card
     -ops!
   end
 
+  # The China Card is worth one more when all of its points are spent in Asia.
+  # The bonus belongs to the card, not to the player, so isn't in OpsModifiers.
+  CHINA_CARD_BONUS = OpsModifier.new(amount: 1, region: Asia)
+
   def ops_counter(ops_modifiers = [])
+    ops_modifiers += [CHINA_CARD_BONUS] if china_card?
+
     OpsCounter.new(@ops, ops_modifiers)
   end
 

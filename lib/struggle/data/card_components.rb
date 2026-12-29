@@ -1120,13 +1120,7 @@ Modifiers::AldrichAmesRemix = [
   )
 ]
 
-# TODO
-# Somehow flag this so it is executed whenever the china card is played for
-# operation/coup/realign
-#
-# This list should be executed before the player influences/coups/realigns
-#
-TheChinaCard = [
+Done::TheChinaCard = [
   AddModifier(Modifiers::TheChinaCard)
 ]
 
@@ -1214,7 +1208,7 @@ Modifiers::TheReformer = [
 
 ## Score Modifiers
 
-Containment = [
+Done::Containment = [
   AddModifier(Containment)
 ]
 
@@ -1226,7 +1220,7 @@ Modifiers::Containment = [
   )
 ]
 
-BrezhnevDoctrine = [
+Done::BrezhnevDoctrine = [
   AddModifier(Modifiers::BrezhnevDoctrine)
 ]
 
@@ -1238,7 +1232,7 @@ Modifiers::BrezhnevDoctrine = [
   )
 ]
 
-RedScarePurge = [
+Done::RedScarePurge = [
   AddModifier(Modifiers::RedScarePurge)
 ]
 
@@ -1271,7 +1265,7 @@ Modifiers::LatinAmericanDeathSquads = [
   )
 ]
 
-VietnamRevolts = [
+Done::VietnamRevolts = [
   I::AddInfluence(
     player: USSR,
     influence: USSR,

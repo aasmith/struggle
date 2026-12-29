@@ -17,7 +17,7 @@ require_relative "card_events/asia_scoring"
 require_relative "card_events/ask_not_what_your_country"        # TODO
 require_relative "card_events/bear_trap"                        # TODO
 require_relative "card_events/blockade"                         # TODO
-require_relative "card_events/brezhnev_doctrine"                # TODO
+require_relative "card_events/brezhnev_doctrine"
 require_relative "card_events/brush_war"
 require_relative "card_events/camp_david_accords"
 require_relative "card_events/captured_nazi_scientist"
@@ -26,7 +26,7 @@ require_relative "card_events/chernobyl"                        # TODO
 require_relative "card_events/cia_created"                      # TODO
 require_relative "card_events/colonial_rear_guards"
 require_relative "card_events/comecon"
-require_relative "card_events/containment"                      # TODO
+require_relative "card_events/containment"
 require_relative "card_events/cuban_missile_crisis"             # TODO
 require_relative "card_events/cultural_revolution"
 require_relative "card_events/de_gaulle_leads_france"
@@ -78,7 +78,7 @@ require_relative "card_events/portuguese_empire_crumbles"
 require_relative "card_events/puppet_governments"
 require_relative "card_events/quagmire"                         # TODO
 require_relative "card_events/reagan_bombs_libya"
-require_relative "card_events/red_scare_purge"                  # TODO
+require_relative "card_events/red_scare_purge"
 require_relative "card_events/romanian_abdication"
 require_relative "card_events/sadat_expels_soviets"
 require_relative "card_events/salt_negotiations"                # TODO
@@ -94,7 +94,7 @@ require_relative "card_events/suez_crisis"
 require_relative "card_events/summit"
 require_relative "card_events/tear_down_this_wall"
 require_relative "card_events/terrorism"
-require_relative "card_events/the_china_card"                   # TODO
+require_relative "card_events/the_china_card"
 require_relative "card_events/the_iron_lady"
 require_relative "card_events/the_reformer"                     # TODO
 require_relative "card_events/the_voice_of_america"
@@ -103,7 +103,7 @@ require_relative "card_events/u2_incident"                      # TODO
 require_relative "card_events/un_intervention"                  # TODO
 require_relative "card_events/us_japan_mutual_defense_pact"     # TODO
 require_relative "card_events/ussuri_river_skirmish"
-require_relative "card_events/vietnam_revolts"                  # TODO
+require_relative "card_events/vietnam_revolts"
 require_relative "card_events/wargames"
 require_relative "card_events/warsaw_pact_formed"               # TODO
 require_relative "card_events/we_will_bury_you"                 # TODO

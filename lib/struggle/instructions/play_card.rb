@@ -35,9 +35,8 @@ module Instructions
 
       instructions = [remove_from_hand, add_to_current_cards]
 
-      # Get instructions from card_components. These are mainly for events,
-      # although the china card is an exception to this; it has instructions
-      # for influence/coup/realign.
+      # Get the instructions for the event. There aren't any if the card is
+      # being played for operations.
       #
       # Execute these instructions (if any) before delegating to the
       # influence/coup/realignment/space methods below.

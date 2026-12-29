@@ -149,6 +149,23 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  # How many points is a card worth to the player right now? Ignores any bonus
+  # for only playing in a region.
+  def ops_value(game, player, card_ref)
+    ops_counter(game, player, card_ref).base_value
+  end
+
+  # As above, but with all of the points being spent in the given country.
+  def ops_value_in(country_name, game, player, card_ref)
+    ops_counter(game, player, card_ref).
+      value_for_country(game.countries.find(country_name))
+  end
+
+  def ops_counter(game, player, card_ref)
+    game.cards.find_by_ref(card_ref).
+      ops_counter(game.ops_modifiers.for(player))
+  end
+
   # Gives the player a card, which they then choose as their headline.
   def choose_headline(game, player, card_ref)
     game.hands.add(player, game.cards.find_by_ref(card_ref))

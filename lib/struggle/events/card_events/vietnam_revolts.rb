@@ -1,15 +1,28 @@
 module Events
   module CardEvents
 
-    class VietnamRevolts < Instruction
+    # USSR cards are worth one more for the rest of the turn, when all of the
+    # points are spent in Southeast Asia. See OpsModifiers.
 
-      needs :countries
+    class VietnamRevolts < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::AddInfluence.new(
+             influence: USSR,
+                amount: 2,
+          country_name: "Vietnam"
+        )
+
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "VietnamRevolts",
+            player: USSR
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "VietnamRevolts"
+        )
 
         instructions
       end

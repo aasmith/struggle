@@ -154,7 +154,7 @@ class InstructionTests::CoupTest < Struggle::Test
     )
 
     coup.countries = FakeCountries.new(country)
-    coup.observers = Observers.new([])
+    coup.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
 
     @country = country
 
@@ -173,7 +173,7 @@ class InstructionTests::CoupTest < Struggle::Test
     )
 
     coup.countries = FakeCountries.new(country)
-    coup.observers = Observers.new([])
+    coup.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     coup.ops_value = 4
     coup.die       = OneSidedDie.new(6)
 
@@ -191,7 +191,7 @@ class InstructionTests::CoupTest < Struggle::Test
     )
 
     coup.countries = FakeCountries.new(country)
-    coup.observers = Observers.new([])
+    coup.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     coup.ops_value = 1
     coup.die       = OneSidedDie.new(1)
 

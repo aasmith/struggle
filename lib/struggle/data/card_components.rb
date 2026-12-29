@@ -1244,7 +1244,7 @@ Modifiers::RedScarePurge = [
   )
 ]
 
-LatinAmericanDeathSquads = [
+Done::LatinAmericanDeathSquads = [
   AddModifier(Modifiers::LatinAmericanDeathSquads)
 ]
 
@@ -1284,7 +1284,7 @@ Modifiers::VietnamRevolts = [
   )
 ]
 
-IranContraScandal = [
+Done::IranContraScandal = [
   AddModifier(Modifiers::IranContraScandal)
 ]
 

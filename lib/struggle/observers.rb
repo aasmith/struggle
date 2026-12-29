@@ -7,13 +7,6 @@ class Observers
     @observers = observers.select(&:active?)
   end
 
-  # Returns all active DieRollModifiers that match given player, country
-  # and purpose (coup, influence, etc)
-  def die_roll_modifiers(player:, country:, purpose:)
-    # TODO
-    []
-  end
-
   def scoring_modifiers(*conditions_todo)
     # TODO
     []

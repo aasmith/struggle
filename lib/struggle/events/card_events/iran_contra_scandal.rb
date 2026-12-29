@@ -1,15 +1,22 @@
 module Events
   module CardEvents
 
-    class IranContraScandal < Instruction
+    # The US subtracts one from realignment rolls for the rest of the turn.
 
-      needs :countries
+    class IranContraScandal < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "IranContraScandal",
+            player: US,
+          modifier: RealignmentModifier.new(amount: -1)
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "IranContraScandal"
+        )
 
         instructions
       end

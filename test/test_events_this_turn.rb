@@ -23,6 +23,17 @@ class TestEventsThisTurn < Struggle::Test
     assert_equal %w(RedScarePurge), @events.affecting(US)
   end
 
+  def test_finds_modifiers_of_one_type_for_a_player
+    coup = CoupModifier.new(amount: 1)
+
+    @events.add "NorthSeaOil", US
+    @events.add "IranContraScandal", US, RealignmentModifier.new(amount: -1)
+    @events.add "LatinAmericanDeathSquads", US, coup
+    @events.add "LatinAmericanDeathSquads", USSR, CoupModifier.new(amount: -1)
+
+    assert_equal [coup], @events.modifiers(US, CoupModifier)
+  end
+
   def test_clear
     @events.add "Containment", US
     @events.clear

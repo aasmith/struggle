@@ -12,19 +12,33 @@ class EventsThisTurn
 
   # The affected +player+ isn't always the one who played the card. For example,
   # Red Scare/Purge affects their opponent.
-  def add(card_ref, player)
-    @events << Event.new(card_ref, player)
+  #
+  # An event can have a +modifier+, which describes what it changes for the
+  # player.
+  def add(card_ref, player, modifier = nil)
+    @events << Event.new(card_ref, player, modifier)
   end
 
   # The events that affect +player+, listed once for each time they were played.
   def affecting(player)
-    @events.select { |event| event.player == player }.map(&:card_ref)
+    select(player).map(&:card_ref)
+  end
+
+  # The modifiers of the given +type+ that affect +player+.
+  def modifiers(player, type)
+    select(player).map(&:modifier).grep(type)
   end
 
   def clear
     @events.clear
   end
 
-  Event = Struct.new(:card_ref, :player)
+  Event = Struct.new(:card_ref, :player, :modifier)
+
+  private
+
+  def select(player)
+    @events.select { |event| event.player == player }
+  end
 
 end

@@ -167,13 +167,15 @@ See `OpsCounter` and `OpsModifier` and their test cases.
 
 #### Implementation
 
-Generate a die roll using `Die#roll`. Modify the roll by summing all
-`amount` values on the applicable die roll modifiers in place (call
-`Observers#die_roll_modifiers`).
+Generate a die roll using `Die#roll`, then add the total from
+`DieRollModifiers`. There is no lower limit, see Ruling #4a.
 
-It is currently unknown if there is a lower limit that a die roll can be
-modified down to. If there is one, then the resolution of modifiers will
-need more active management rather than just summing all modifiers.
+Each card describes its own effect, by providing a `CoupModifier` or a
+`RealignmentModifier` when it is placed in effect for the turn. If it affects
+both players then it is placed in effect once for each of them.
+
+`DieRollModifiers` only decides how modifiers are combined, and shouldn't need to
+know about any specific card.
 
 ## TODO
 

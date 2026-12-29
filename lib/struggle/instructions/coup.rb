@@ -3,7 +3,7 @@ module Instructions
 
     fancy_accessor :player, :country_name, :ops_value
 
-    needs :countries, :observers, :die
+    needs :countries, :die_roll_modifiers, :die
 
     def initialize(player:, country_name:)
       super
@@ -21,15 +21,9 @@ module Instructions
 
       roll = die.roll
 
-      mods = observers.die_roll_modifiers(
-        player:  player,
-        country: country,
-        purpose: :coup
-      )
-
       log "Rolls #{roll}"
 
-      roll += mods.map(&:amount).reduce(:+) || 0
+      roll += die_roll_modifiers.for_coup(player, country)
 
       log "Roll is modified to #{roll}"
       log "Ops value is #{ops_value}"

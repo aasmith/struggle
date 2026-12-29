@@ -82,6 +82,23 @@ What is the resolved value of a die roll of one?
 
 one? zero? or negative one (-1)?
 
+#### No official ruling found
+
+Will assume that there is no lower bound, so the resolved value is negative one
+(-1). None of the cards state a limit, unlike Red Scare/Purge.
+
+This never gives an odd result, as a coup with a low enough roll only fails. For
+example, a coup using 4 ops in Nicaragua, which has a stability of 1:
+
+| Roll | Modifiers    | Result            |
+|------|--------------|-------------------|
+| 1    | none         | 4 + 1 - 2 = 3     |
+| 1    | -1           | 4 + 0 - 2 = 2     |
+| 1    | -1 and -1    | 4 - 1 - 2 = 1     |
+
+Will also assume that the effect accumulates if Latin American Death Squads is
+played more than once in a turn, as with Red Scare/Purge.
+
 ### Ruling #5 - Preventing Play of China Card if a Scoring Card Must Be Played
 
 Per Rule 9.5(2), The China Card cannot be played if it would prevent play of a Scoring Card. Given the scenario of a USSR player holding Five Year Plan and a scoring card in their last Action Round (with the intent to discard the scoring card via 5YP event), play of The China Card could be considered illegal.

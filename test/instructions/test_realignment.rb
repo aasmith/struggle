@@ -1,7 +1,6 @@
 require "helper"
 
-# TODO This test needs to test for the correct application of
-# die roll modifiers when present. (via Observers.new(...))
+# See the tests for Iran-Contra Scandal for die roll modifiers.
 
 class InstructionTests::RealignmentTest < Struggle::Test
 
@@ -41,7 +40,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     )
 
     realignment.countries = FakeCountries.new(country)
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = die
 
     realignment
@@ -54,7 +53,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @one_country.find("A").add_influence(US  , 1)
 
     realignment.countries = @one_country
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = OneSidedDie.new(1)
 
     assert_nil realignment.action, "Should be no instructions for a tie"
@@ -67,7 +66,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @one_country.find("A").add_influence(US  , 4)
 
     realignment.countries = @one_country
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = ProgrammedDie.new(6,1)
 
     instruction = realignment.action
@@ -87,7 +86,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @one_country.find("A").add_influence(US  , 4)
 
     realignment.countries = @one_country
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = ProgrammedDie.new(1,3)
 
     instruction = realignment.action
@@ -107,7 +106,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @one_country.find("A").add_influence(US  , 1)
 
     realignment.countries = @one_country
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = Die.new(Random.new)
 
     assert_equal 0, realignment.bonuses(US,   @one_country.find("A"))
@@ -121,7 +120,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @five_countries.find("A").add_influence(US  , 1)
 
     realignment.countries = @five_countries
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = Die.new(Random.new)
 
     assert_equal 1, realignment.bonuses(US,   @five_countries.find("A"))
@@ -137,7 +136,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     @five_countries.find("E").add_influence(US,   1)
 
     realignment.countries = @five_countries
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = Die.new(Random.new)
 
     assert_equal 1, realignment.bonuses(US,   @five_countries.find("C"))
@@ -148,7 +147,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     realignment = Instructions::Realignment.new(player: US, country_name: "C")
 
     realignment.countries = @five_countries
-    realignment.observers = Observers.new([])
+    realignment.die_roll_modifiers = DieRollModifiers.new(EventsThisTurn.new)
     realignment.die       = Die.new(Random.new)
 
     assert_equal 0, realignment.bonuses(US,   @five_countries.find("C"))

@@ -45,14 +45,14 @@ require_relative "card_events/grain_sales_to_soviets"           # TODO
 require_relative "card_events/how_i_learned_to_stop_worrying"
 require_relative "card_events/independent_reds"
 require_relative "card_events/indo_pakistani_war"
-require_relative "card_events/iran_contra_scandal"              # TODO
+require_relative "card_events/iran_contra_scandal"
 require_relative "card_events/iran_iraq_war"
 require_relative "card_events/iranian_hostage_crisis"
 require_relative "card_events/john_paul_ii_elected_pope"
 require_relative "card_events/junta"
 require_relative "card_events/kitchen_debates"
 require_relative "card_events/korean_war"
-require_relative "card_events/latin_american_death_squads"      # TODO
+require_relative "card_events/latin_american_death_squads"
 require_relative "card_events/latin_american_debt_crisis"       # TODO
 require_relative "card_events/liberation_theology"
 require_relative "card_events/lone_gunman"                      # TODO

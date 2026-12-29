@@ -3,7 +3,7 @@ module Instructions
 
     fancy_accessor :player, :country_name
 
-    needs :countries, :observers, :die
+    needs :countries, :die_roll_modifiers, :die
 
     def initialize(player:, country_name:)
       super
@@ -19,26 +19,14 @@ module Instructions
       player_bonuses   = bonuses(player, country)
       opponent_bonuses = bonuses(opponent, country)
 
-      player_dmods = observers.die_roll_modifiers(
-         player: player,
-        country: country,
-        purpose: :realignment
-      )
-
-      opponent_dmods = observers.die_roll_modifiers(
-         player: opponent,
-        country: country,
-        purpose: :realignment
-      )
-
-      player_dmod_sum   = player_dmods.  map(&:amount).reduce(:+) || 0
-      opponent_dmod_sum = opponent_dmods.map(&:amount).reduce(:+) || 0
+      player_modifier   = die_roll_modifiers.for_realignment(player)
+      opponent_modifier = die_roll_modifiers.for_realignment(opponent)
 
       player_base   = die.roll
       opponent_base = die.roll
 
-      player_roll   = player_base   +   player_dmod_sum +   player_bonuses
-      opponent_roll = opponent_base + opponent_dmod_sum + opponent_bonuses
+      player_roll   = player_base   +   player_modifier +   player_bonuses
+      opponent_roll = opponent_base + opponent_modifier + opponent_bonuses
 
       roll_info_msg = "%4s rolls %s. Becomes %s after modifiers and bonuses"
 

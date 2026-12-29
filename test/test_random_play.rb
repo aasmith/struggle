@@ -65,7 +65,8 @@ class RandomPlayTest < Struggle::Test
       end
     end
 
-    # The game was either won or drawn. There is always a reason, even for a draw.
+    # The game was either won or drawn. There is always a reason, even for a
+    # draw.
     def finished?
       game.victory.reason
     end
@@ -168,6 +169,11 @@ class RandomPlayTest < Struggle::Test
                   amount: country.influence(arbitrator.influence),
             country_name: name
           )
+        end
+
+      when Arbitrators::RegionChoice
+        REGIONS.map do |region_name|
+          arbitrator.region_instruction.new(region_name: region_name)
         end
 
       when Arbitrators::RelocateInfluence

@@ -21,6 +21,7 @@ require "struggle/scoring_modifier"
 
 require "struggle/coup_modifier"
 require "struggle/realignment_modifier"
+require "struggle/influence_restriction"
 require "struggle/die_roll_modifiers"
 require "struggle/ops_counter"
 require "struggle/ops_modifier"

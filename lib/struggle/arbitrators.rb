@@ -14,6 +14,7 @@ require_relative "arbitrators/headline_choice"
 require_relative "arbitrators/proxy"
 require_relative "arbitrators/realignment"
 require_relative "arbitrators/reclaim_choice"
+require_relative "arbitrators/region_choice"
 require_relative "arbitrators/relocate_influence"
 require_relative "arbitrators/war"
 

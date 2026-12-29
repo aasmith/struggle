@@ -1,15 +1,22 @@
 module Events
   module CardEvents
 
-    class NuclearSubs < Instruction
+    # US coups in battlegrounds don't affect DEFCON for the rest of the turn.
 
-      needs :countries
+    class NuclearSubs < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "NuclearSubs",
+            player: US,
+          modifier: CoupModifier.new(affects_defcon: false)
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "NuclearSubs"
+        )
 
         instructions
       end

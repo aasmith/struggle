@@ -49,6 +49,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(5)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @three_countries
 
     assert arb.accepts?(add_influence_to("b")),
@@ -78,6 +79,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(5)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @five_countries
 
     assert arb.accepts?(add_influence_to("e")),
@@ -115,6 +117,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(5)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @one_country
 
     ## Add 1 influence at a cost of 2 points.
@@ -154,6 +157,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(5)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @one_country
 
     ## Add all 3 influence at once, for a cost of 5 (2 + 2 + 1)
@@ -176,6 +180,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(5)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @one_country
 
     refute arb.accepts?(add_influence_to("a", amount: 3)),
@@ -208,6 +213,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(7)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @one_country
 
 
@@ -242,6 +248,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(1)
     )
 
+    arb.events_this_turn = EventsThisTurn.new
     arb.countries = @one_country
 
     refute arb.accepts?(add_influence_to("a", amount: 2)),

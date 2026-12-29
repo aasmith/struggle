@@ -22,7 +22,7 @@ require_relative "card_events/brush_war"
 require_relative "card_events/camp_david_accords"
 require_relative "card_events/captured_nazi_scientist"
 require_relative "card_events/central_america_scoring"
-require_relative "card_events/chernobyl"                        # TODO
+require_relative "card_events/chernobyl"
 require_relative "card_events/cia_created"                      # TODO
 require_relative "card_events/colonial_rear_guards"
 require_relative "card_events/comecon"
@@ -65,7 +65,7 @@ require_relative "card_events/nasser"
 require_relative "card_events/nato"
 require_relative "card_events/nixon_plays_the_china_card"
 require_relative "card_events/north_sea_oil"
-require_relative "card_events/nuclear_subs"                     # TODO
+require_relative "card_events/nuclear_subs"
 require_relative "card_events/nuclear_test_ban"
 require_relative "card_events/oas_founded"
 require_relative "card_events/olympic_games"
@@ -96,12 +96,12 @@ require_relative "card_events/tear_down_this_wall"
 require_relative "card_events/terrorism"
 require_relative "card_events/the_china_card"
 require_relative "card_events/the_iron_lady"
-require_relative "card_events/the_reformer"                     # TODO
+require_relative "card_events/the_reformer"
 require_relative "card_events/the_voice_of_america"
 require_relative "card_events/truman_doctrine"
 require_relative "card_events/u2_incident"                      # TODO
 require_relative "card_events/un_intervention"                  # TODO
-require_relative "card_events/us_japan_mutual_defense_pact"     # TODO
+require_relative "card_events/us_japan_mutual_defense_pact"
 require_relative "card_events/ussuri_river_skirmish"
 require_relative "card_events/vietnam_revolts"
 require_relative "card_events/wargames"

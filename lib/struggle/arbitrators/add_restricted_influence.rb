@@ -5,7 +5,7 @@ module Arbitrators
 
     fancy_accessor :player, :influence, :ops_counter
 
-    needs :countries, :original_countries
+    needs :countries, :original_countries, :events_this_turn
 
     # The 'working set' for countries during the execution of this
     # arbitrator.
@@ -99,6 +99,8 @@ module Arbitrators
     #  * Does the player have influence in a neighboring country?
     #  * Is the country adjacent to the player's superpower?
     #
+    # None of these help if an event restricts the player from using operations
+    # in the region.
 
     def valid_country?(move)
       accessible? original_countries.find(move.instruction.country_name)
@@ -107,12 +109,19 @@ module Arbitrators
     # The country should be from +original_countries+.
 
     def accessible?(country)
+      return false if restricted?(country)
+
       return true if country.presence?(player)
       return true if country.adjacent_superpower?(player)
 
       original_countries.any? do |other|
         other.presence?(player) && country.neighbor?(other)
       end
+    end
+
+    def restricted?(country)
+      events_this_turn.modifiers(player, InfluenceRestriction).
+        any? { |restriction| restriction.restricts?(country) }
     end
 
     def valid_influence?(move)

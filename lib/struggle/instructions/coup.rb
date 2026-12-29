@@ -3,7 +3,7 @@ module Instructions
 
     fancy_accessor :player, :country_name, :ops_value
 
-    needs :countries, :die_roll_modifiers, :die
+    needs :countries, :die_roll_modifiers, :die, :events_this_turn
 
     def initialize(player:, country_name:)
       super
@@ -41,7 +41,7 @@ module Instructions
         ))
       end
 
-      if country.battleground?
+      if affects_defcon?(country)
         instructions << Instructions::DegradeDefcon.new(cause: self)
       end
 
@@ -52,6 +52,15 @@ module Instructions
       )
 
       instructions
+    end
+
+    # Coups in battlegrounds do, unless an event says otherwise.
+
+    def affects_defcon?(country)
+      country.battleground? &&
+        events_this_turn.modifiers(player, CoupModifier).
+          select { |modifier| modifier.applies_to?(country) }.
+          all?(&:affects_defcon?)
     end
 
     # Returns a list of instructions needed to swing influence in

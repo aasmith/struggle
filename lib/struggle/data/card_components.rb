@@ -1166,7 +1166,7 @@ Modifiers::Nato = [
   )
 ]
 
-UsJapanMutualDefensePact = [
+Done::UsJapanMutualDefensePact = [
   I::AddInfluence(
     player: US,
     influence: US,
@@ -1187,7 +1187,7 @@ Modifiers::UsJapanMutualDefensePact = [
   )
 ]
 
-TheReformer = [
+Done::TheReformer = [
   Arb::AddInfluence(
     player: USSR,
     influence: USSR,
@@ -1322,7 +1322,7 @@ Modifiers::FormosanResolution = [
   )
 ]
 
-NuclearSubs = [
+Done::NuclearSubs = [
   AddModifier(Modifiers::NuclearSubs)
 ]
 
@@ -1639,7 +1639,7 @@ Wargames = [
   )
 ]
 
-Chernobyl = [
+Done::Chernobyl = [
   Either(
     *[Europe, Asia, MiddleEast, Africa, CentralAmerica, SouthAmerica].map do |r|
       ExpectMove(

@@ -34,6 +34,17 @@ class TestEventsThisTurn < Struggle::Test
     assert_equal [coup], @events.modifiers(US, CoupModifier)
   end
 
+  def test_remove
+    @events.add "SaltNegotiations", US
+    @events.add "SaltNegotiations", USSR
+    @events.add "Containment", US
+
+    @events.remove "SaltNegotiations"
+
+    assert_equal %w(Containment), @events.affecting(US)
+    assert_empty @events.affecting(USSR)
+  end
+
   def test_clear
     @events.add "Containment", US
     @events.clear

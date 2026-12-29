@@ -4,7 +4,7 @@ module Arbitrators
 
     fancy_accessor :player, :optional
 
-    needs :deck, :china_card, :hands, :cards, :guard_resolver
+    needs :deck, :china_card, :hands, :cards, :guard_resolver, :events_in_effect
 
     # used for tracking state over two-instruction plays
     attr_accessor :previous_card, :previous_action
@@ -17,6 +17,23 @@ module Arbitrators
       # Is this an optional play? The player can pass by playing
       # a Noop instruction.
       self.optional = optional
+    end
+
+    # Events that are waiting for this action round go first. The player has only
+    # chosen what to do with it once, even if that takes two moves.
+
+    def accept(move)
+      first_part = !second_part?
+
+      results = super
+
+      first_part ? reactions_to(move) + results : results
+    end
+
+    def reactions_to(move)
+      events_in_effect.modifiers(ActionRoundReaction).flat_map do |modifier|
+        modifier.before_action_round(move.instruction, player)
+      end
     end
 
     def before_execute(move)
@@ -65,6 +82,7 @@ module Arbitrators
       return false if incorrect_player?(move)
       return false if eventing_china_card?(move)
       return false if operating_scoring_card?(move)
+      return false if missing_opponent_card?(move)
 
       playing_valid_card_allowed_by_guard?(move) ||
         (noop?(move) && !must_play?)
@@ -168,6 +186,19 @@ module Arbitrators
       card = cards.find_by_ref(move.instruction.card_ref)
 
       card.scoring? && OPERATIONS.include?(move.instruction.card_action)
+    end
+
+    # Rejects an event that has to be played along with one of the opponent's
+    # cards, if the player doesn't have any.
+
+    def missing_opponent_card?(move)
+      return false unless Instructions::PlayCard === move.instruction
+      return false unless move.instruction.card_action == EVENT
+
+      card = cards.find_by_ref(move.instruction.card_ref)
+
+      card.needs_opponent_card? &&
+        hands.hand(player).none? { |held| held.side == player.opponent }
     end
 
     alias optional? optional

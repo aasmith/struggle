@@ -19,6 +19,11 @@ class EventsThisTurn
     @events << Event.new(card_ref, player, modifier)
   end
 
+  # Removes an event completely, for both players.
+  def remove(card_ref)
+    @events.reject! { |event| event.card_ref == card_ref }
+  end
+
   # The events that affect +player+, listed once for each time they were played.
   def affecting(player)
     select(player).map(&:card_ref)

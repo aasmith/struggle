@@ -303,7 +303,8 @@ class Cards
         phase: :early,
         ops: 1,
         side: nil,
-        prevent_in_headline: true
+        prevent_in_headline: true,
+        needs_opponent_card: true
       ),
       Card.new(
         ref: "DeStalinization",

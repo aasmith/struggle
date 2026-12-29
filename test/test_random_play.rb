@@ -153,6 +153,15 @@ class RandomPlayTest < Struggle::Test
 
         discards << Instructions::Noop.new
 
+      when Events::CardEvents::UnIntervention::OpponentCardPlay
+        game.hand(player).flat_map do |card|
+          plays = arbitrator.class::CARD_ACTIONS.map { |a| [card.ref, a] }
+
+          play_cards(arbitrator, plays) << Instructions::DiscardFromHand.new(
+            player: player, card_ref: card.ref
+          )
+        end
+
       when Arbitrators::ReclaimChoice
         reclaims = game.discards.map do |card|
           Instructions::ReclaimCard.new(player: player, card_ref: card.ref)

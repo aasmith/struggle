@@ -149,6 +149,22 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  def play_card(player, card_ref, card_action)
+    Instructions::PlayCard.new(
+      player: player, card_ref: card_ref, card_action: card_action
+    )
+  end
+
+  # Starts an action round for the player, after adding cards to their hand. The
+  # game then waits for them to play one.
+  def start_action_round(game, player, holding: [])
+    holding.each { |ref| game.hands.add(player, game.cards.find_by_ref(ref)) }
+
+    game.engine.add_work_item(
+      Instructions::PlayerActionRound.new(player: player)
+    )
+  end
+
   # Plays the event of a card that doesn't need any moves, so that its effects
   # last for the rest of the test.
   def put_in_effect(game, card_ref, by:)

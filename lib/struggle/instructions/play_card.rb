@@ -7,7 +7,8 @@ module Instructions
 
     fancy_accessor :player, :card_ref, :card_action
 
-    needs :cards, :ops_modifiers, :events
+    needs :cards, :ops_modifiers, :events, :current_cards,
+          :events_in_effect, :events_this_turn
 
     VALID_CARD_ACTIONS = %i(event influence coup realignment space)
 
@@ -35,6 +36,8 @@ module Instructions
 
       instructions = [remove_from_hand, add_to_current_cards]
 
+      instructions.push(*reactions) unless second_half?
+
       # Get the instructions for the event. There aren't any if the card is
       # being played for operations.
       #
@@ -44,6 +47,22 @@ module Instructions
       instructions.push(*events.find(card_ref, card_action))
       instructions.push(*send(card_action))
       instructions
+    end
+
+    # What do the events that are in effect do about this card being played?
+    def reactions
+      modifiers = events_in_effect.modifiers(CardPlayReaction) +
+                  events_this_turn.modifiers(player, CardPlayReaction)
+
+      modifiers.flat_map do |modifier|
+        modifier.before_card_played(card, player, card_action)
+      end
+    end
+
+    # An opponent's card is played twice: once for the event, and once for
+    # operations. It stays in the current cards until the action round is over.
+    def second_half?
+      current_cards.include?(card)
     end
 
     # Nothing else to do.

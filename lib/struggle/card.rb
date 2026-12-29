@@ -1,10 +1,12 @@
 class Card
   attr_reader :ref, :id, :name, :phase, :side
   attr_reader :remove_after_event, :display_after_event,
-              :always_evaluate_first, :prevent_in_headline
+              :always_evaluate_first, :prevent_in_headline,
+              :needs_opponent_card
 
   alias always_evaluate_first? always_evaluate_first
   alias prevent_in_headline?   prevent_in_headline
+  alias needs_opponent_card?   needs_opponent_card
 
   def initialize(**args)
     args.each { |k,v| instance_variable_set("@#{k}", v) }

@@ -8,7 +8,7 @@
 #
 module Instructions
   class DisposeCurrentCards < Instruction
-    needs :current_cards, :events_in_effect, :phasing_player
+    needs :current_cards, :events_in_effect, :events_this_turn, :phasing_player
 
     def action
       instructions = []
@@ -30,7 +30,10 @@ module Instructions
     end
 
     def reactions(card)
-      events_in_effect.modifiers(CardPlayReaction).flat_map do |modifier|
+      modifiers = events_in_effect.modifiers(CardPlayReaction) +
+                  events_this_turn.modifiers(phasing_player, CardPlayReaction)
+
+      modifiers.flat_map do |modifier|
         modifier.after_card_played(card, phasing_player)
       end
     end

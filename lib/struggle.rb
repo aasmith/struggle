@@ -19,6 +19,7 @@ require "struggle/guard_resolver"
 require "struggle/guard"
 require "struggle/scoring_modifier"
 require "struggle/card_play_reaction"
+require "struggle/action_round_reaction"
 require "struggle/extra_action_round"
 
 require "struggle/coup_modifier"

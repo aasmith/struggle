@@ -164,6 +164,22 @@ References:
 The US is awarded 1 VP. Five Year Plan causes the US event to occur immediately,
 with the same effect as if the USSR had played Defectors.
 
+### Ruling #9 - Flower Power doesn't apply if the event of the war card is cancelled (Official)
+
+Camp David Accords prevents the event of Arab-Israeli War, but the US can still
+play it for operations. Does the USSR gain 2 VP from Flower Power?
+
+References:
+
+<https://boardgamegeek.com/thread/478178/flower-power-and-camp-david>
+
+#### Thus Resolved As:
+
+> "The USSR player gets 2VP when the US player plays a war event for operations or for the event, unless the event portion would have been canceled by another effect, even an earlier-played one (like Camp David)."
+
+This also applies to a war card that the US plays with UN Intervention, as that
+cancels its event.
+
 ## Pending Rulings
 
 *Items that need a ruling.*
@@ -187,4 +203,47 @@ Will assume that the player can stop at any time, once they have used at least
 one point. They can't use none at all, as that would avoid playing an opponent's
 card for operations, which Ruling #2 requires. This also means that a bonus for
 using all points in a region doesn't have to be used.
+
+### UN Intervention, and the events that depend on it
+
+The rules don't say how these events affect each other in every case. These are
+the assumptions that have been made.
+
+#### UN Intervention
+
+ * It can't be played for the event unless the player also has a card with their
+   opponent's event. It can still be played for operations.
+ * The operations value of the opponent's card can be used to place influence, or
+   for a coup or realignment rolls. It can't be used for the space race, following
+   Ruling #6.
+ * Using the operations is optional, as the card says "may". The opponent's card
+   is still discarded.
+ * The opponent's card is always discarded, even if it would be removed after its
+   event. The event was cancelled, so never happened.
+
+#### Flower Power
+
+ * The USSR gains 2 VP as the US plays the war card, before its event or
+   operations. This matters when either player is close to 20 VP.
+ * The USSR only gains 2 VP once for each war card, even if it is played for both
+   the event and operations.
+ * If An Evil Empire is in effect when the US plays Flower Power for operations,
+   then its event does nothing. It is discarded instead of removed.
+
+#### U2 Incident
+
+ * The additional 1 VP is only awarded once, no matter how many times UN
+   Intervention is played later in the turn.
+
+#### We Will Bury You
+
+ * The "next round" is the next action round that the US has. That can be an extra
+   action round, or the first of the next turn. A headline is not a round.
+ * The USSR gains 3 VP as the US plays a card in that round, before anything else
+   happens, or when the US passes. Any VP that the US gains before that round is
+   awarded as normal.
+ * If the US doesn't have another action round before the end of the game, then the
+   3 VP are never awarded.
+ * Only the US can stop it by playing UN Intervention. It makes no difference if
+   the USSR does.
 

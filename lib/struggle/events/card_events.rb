@@ -38,7 +38,7 @@ require_relative "card_events/east_european_unrest"
 require_relative "card_events/europe_scoring"
 require_relative "card_events/fidel"
 require_relative "card_events/five_year_plan"
-require_relative "card_events/flower_power"                     # TODO
+require_relative "card_events/flower_power"
 require_relative "card_events/formosan_resolution"
 require_relative "card_events/glasnost"
 require_relative "card_events/grain_sales_to_soviets"           # TODO
@@ -99,12 +99,12 @@ require_relative "card_events/the_iron_lady"
 require_relative "card_events/the_reformer"
 require_relative "card_events/the_voice_of_america"
 require_relative "card_events/truman_doctrine"
-require_relative "card_events/u2_incident"                      # TODO
-require_relative "card_events/un_intervention"                  # TODO
+require_relative "card_events/u2_incident"
+require_relative "card_events/un_intervention"
 require_relative "card_events/us_japan_mutual_defense_pact"
 require_relative "card_events/ussuri_river_skirmish"
 require_relative "card_events/vietnam_revolts"
 require_relative "card_events/wargames"
 require_relative "card_events/warsaw_pact_formed"
-require_relative "card_events/we_will_bury_you"                 # TODO
+require_relative "card_events/we_will_bury_you"
 require_relative "card_events/willy_brandt"

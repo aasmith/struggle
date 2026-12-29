@@ -50,6 +50,18 @@ module CardEventTests
       assert_equal 8, score_asia
     end
 
+    # The card says "after", so not until its operations have been used.
+    def test_stays_in_effect_until_the_china_card_has_been_played
+      @game.china_card.transfer_ready_for_play(US)
+      start_action_round @game, US
+
+      assert_move_accepted @game, US, play_card(US, "TheChinaCard", INFLUENCE)
+      assert_includes @game.events_in_effect, "FormosanResolution"
+
+      4.times { assert_move_accepted @game, US, add_influence(US, "Canada") }
+      refute_includes @game.events_in_effect, "FormosanResolution"
+    end
+
     def test_not_cancelled_when_the_ussr_plays_the_china_card
       play USSR, "TheChinaCard"
 

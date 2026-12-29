@@ -172,10 +172,4 @@ class InstructionTests::PlayCardTest < Struggle::Test
     @game.engine.add_work_item play_card(player, card_ref, card_action)
   end
 
-  def play_card(player, card_ref, card_action)
-    Instructions::PlayCard.new(
-      player: player, card_ref: card_ref, card_action: card_action
-    )
-  end
-
 end

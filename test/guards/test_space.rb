@@ -17,9 +17,9 @@ module GuardTests
 
       card = FakeCard.new(3)
 
-      @guard.cards      = Cards.new([card])
-      @guard.observers  = Observers.new([])
-      @guard.space_race = SpaceRace.new
+      @guard.cards         = Cards.new([card])
+      @guard.ops_modifiers = OpsModifiers.new(EventsThisTurn.new)
+      @guard.space_race    = SpaceRace.new
     end
 
     def test_rejects_if_space_race_complete

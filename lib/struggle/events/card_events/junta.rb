@@ -3,7 +3,7 @@ module Events
 
     class Junta < Instruction
 
-      needs :countries, :observers, :cards, :phasing_player
+      needs :countries, :ops_modifiers, :cards, :phasing_player
 
       def action
         instructions = []
@@ -17,7 +17,7 @@ module Events
         )
 
         card = cards.find_by_ref("Junta")
-        mods = observers.ops_modifiers_for_player(phasing_player)
+        mods = ops_modifiers.for(phasing_player)
 
         free_coup = Arbitrators::FreeCoup.new(
                  player: phasing_player,

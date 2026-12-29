@@ -4,15 +4,15 @@ class OpsCounterTest < Struggle::Test
 
   attr_accessor :cc, :vr, :ct, :rs
 
-  Country = Struct.new(:name)
+  Country = Struct.new(:name, :regions) do
+    def in?(region)
+      regions.include?(region)
+    end
+  end
 
-  India = Country.new(:India)
-  Burma = Country.new(:Burma)
-  Kenya = Country.new(:Kenya)
-
-  Africa = [Kenya]
-  Asia   = [India, Burma]
-  SeAsia = [Burma]
+  India = Country.new(:India, [Asia])
+  Burma = Country.new(:Burma, [Asia, SoutheastAsia])
+  Kenya = Country.new(:Kenya, [Africa])
 
   def asia(num = 1)
     [India] * num
@@ -28,16 +28,16 @@ class OpsCounterTest < Struggle::Test
 
   def setup
     # china card; +1 when all in asia
-    self.cc = OpsModifier.new(player: US, amount: 1, countries: Asia)
+    self.cc = OpsModifier.new(amount: 1, region: Asia)
 
     # vietnam revolts; +1 when all in se asia
-    self.vr = OpsModifier.new(player: US, amount: 1, countries: SeAsia)
+    self.vr = OpsModifier.new(amount: 1, region: SoutheastAsia)
 
     # containment/brezhnev; +1 without condition
-    self.ct = OpsModifier.new(player: US, amount: 1)
+    self.ct = OpsModifier.new(amount: 1)
 
     # red scare; -1 without condition
-    self.rs = OpsModifier.new(player: US, amount: -1)
+    self.rs = OpsModifier.new(amount: -1)
   end
 
   # TODO the names of these tests are terrible.

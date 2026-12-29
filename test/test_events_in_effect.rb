@@ -25,10 +25,5 @@ class TestEventsInEffect < Struggle::Test
     refute @e.include? :a
   end
 
-  def test_clear
-    @e.clear
-    refute @e.any?
-  end
-
 end
 

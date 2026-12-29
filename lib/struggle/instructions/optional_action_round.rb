@@ -32,7 +32,7 @@ module Instructions
     end
 
     def north_sea_oil?
-      player.us? && events_this_turn.include?("NorthSeaOil")
+      events_this_turn.affecting(player).include?("NorthSeaOil")
     end
   end
 end

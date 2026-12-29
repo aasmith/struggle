@@ -14,7 +14,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
-          card_ref: "NorthSeaOil"
+          card_ref: "NorthSeaOil",
+            player: US
         )
 
         instructions << Instructions::PreventPlayOfEvent.new(

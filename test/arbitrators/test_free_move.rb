@@ -17,7 +17,9 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
       )
     )
 
-    @arb.observers = Observers.new([])
+    @events = EventsThisTurn.new
+
+    @arb.ops_modifiers = OpsModifiers.new(@events)
     @arb.guard_resolver = FixedGuardResolver.new(AgreeableGuard.new)
   end
 
@@ -66,6 +68,14 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
 
     assert counter, "An ops counter should be provided for execution"
     assert_equal 4, counter.base_value, "Ops counter should be untouched"
+  end
+
+  def test_ops_are_modified
+    @events.add "RedScarePurge", US
+
+    @arb.accept @move
+
+    assert_equal 3, @move.instruction.ops_counter.base_value
   end
 
 end

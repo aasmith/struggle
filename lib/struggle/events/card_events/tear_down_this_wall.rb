@@ -3,7 +3,7 @@ module Events
 
     class TearDownThisWall < Instruction
 
-      needs :countries, :observers, :cards, :phasing_player
+      needs :countries, :ops_modifiers, :cards
 
       def action
         instructions = []
@@ -28,7 +28,7 @@ module Events
         )
 
         card = cards.find_by_ref("TearDownThisWall")
-        mods = observers.ops_modifiers_for_player(phasing_player)
+        mods = ops_modifiers.for(US)
 
         free_coup = Arbitrators::FreeCoup.new(
                  player: US,

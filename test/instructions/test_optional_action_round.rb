@@ -51,7 +51,7 @@ class InstructionTests::OptionalActionRoundTest < Struggle::Test
   end
 
   def test_only_the_us_gets_a_round_from_north_sea_oil
-    @game.events_this_turn.add "NorthSeaOil"
+    @game.events_this_turn.add "NorthSeaOil", US
 
     assert_move_accepted @game, US, Instructions::Noop.new
     assert_nil @game.hint
@@ -59,7 +59,7 @@ class InstructionTests::OptionalActionRoundTest < Struggle::Test
 
   def test_qualifying_twice_is_still_only_one_round
     reach_space_station US
-    @game.events_this_turn.add "NorthSeaOil"
+    @game.events_this_turn.add "NorthSeaOil", US
 
     assert_move_accepted @game, US, Instructions::Noop.new
     assert_nil @game.hint
@@ -67,7 +67,7 @@ class InstructionTests::OptionalActionRoundTest < Struggle::Test
 
   def test_ussr_plays_first_when_both_qualify
     reach_space_station USSR
-    @game.events_this_turn.add "NorthSeaOil"
+    @game.events_this_turn.add "NorthSeaOil", US
 
     assert_move_accepted @game, USSR, Instructions::Noop.new
     assert_move_accepted @game, US,   Instructions::Noop.new

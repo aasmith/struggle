@@ -6,14 +6,12 @@ module Guards
 
   class Space < Guard
 
-    needs :observers, :cards, :space_race
+    needs :ops_modifiers, :cards, :space_race
 
     def ops
       card = cards.find_by_ref(card_ref)
-      mods = observers.ops_modifiers_for_player(player)
 
-      counter = card.ops_counter(mods)
-      counter.base_value
+      card.ops_counter(ops_modifiers.for(player)).base_value
     end
 
     # The number of attempts that the player is allowed each turn.

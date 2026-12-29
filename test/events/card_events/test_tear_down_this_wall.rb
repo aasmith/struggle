@@ -45,6 +45,20 @@ module CardEventTests
       assert_nil @game.hint, "Should allow a single coup"
     end
 
+    # The USSR is the phasing player, but the US is conducting operations.
+    def test_free_coup_uses_the_us_modifiers
+      @game.events_this_turn.add "Containment", US
+      @game.events_this_turn.add "RedScarePurge", USSR
+
+      assert_move_accepted @game, US, Instructions::Coup.new(
+        player: US, country_name: "Bulgaria"
+      )
+
+      # 6 + 4 ops - double the stability of 3 = 4
+      assert_equal 0, @bulgaria.influence(USSR)
+      assert_equal 2, @bulgaria.influence(US)
+    end
+
     def test_free_realignment_ignores_defcon
       @game.defcon.set(2)
 

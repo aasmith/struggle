@@ -7,10 +7,6 @@ class Observers
     @observers = observers.select(&:active?)
   end
 
-  def ops_modifiers_for_player(player)
-    @observers.select { |o| OpsModifier === o && o.player == player }
-  end
-
   # Returns all active DieRollModifiers that match given player, country
   # and purpose (coup, influence, etc)
   def die_roll_modifiers(player:, country:, purpose:)

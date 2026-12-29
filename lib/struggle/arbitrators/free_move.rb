@@ -3,7 +3,7 @@ module Arbitrators
 
     fancy_accessor :player, :ops, :only
 
-    needs :observers, :guard_resolver
+    needs :ops_modifiers, :guard_resolver
 
     VALID_OPERATIONS = %i(influence realignment coup)
 
@@ -18,10 +18,9 @@ module Arbitrators
     def before_execute(move)
       # Same pre-execution insertion technique as in Arbitrators::Coup
 
-      mods = observers.ops_modifiers_for_player(player)
-
       if move.instruction.respond_to?(:ops_counter=)
-        move.instruction.ops_counter = OpsCounter.new(ops, mods)
+        move.instruction.ops_counter =
+          OpsCounter.new(ops, ops_modifiers.for(player))
       end
     end
 

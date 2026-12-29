@@ -3,7 +3,7 @@ module Events
 
     class OrtegaElectedInNicaragua < Instruction
 
-      needs :countries, :observers, :cards
+      needs :countries, :ops_modifiers, :cards
 
       def action
         instructions = []
@@ -17,7 +17,7 @@ module Events
         )
 
         card = cards.find_by_ref("OrtegaElectedInNicaragua")
-        mods = observers.ops_modifiers_for_player(USSR)
+        mods = ops_modifiers.for(USSR)
 
         free_coup = Arbitrators::FreeCoup.new(
                  player: USSR,

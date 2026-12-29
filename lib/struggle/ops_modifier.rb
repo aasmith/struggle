@@ -1,15 +1,13 @@
+# Changes the value of a card that is used for operations. If there is a
+# +region+ then it only does so when all of the points are spent there.
+
 class OpsModifier
-  include Observer
 
-  fancy_accessor :player, :amount, :countries
+  attr_reader :amount, :region
 
-  def initialize(player:, amount:, terminate: [], countries: [])
-    activate
-
-    self.player = player
-    self.amount = amount
-    self.countries = countries
-    self.observation_terminators = [*terminate]
+  def initialize(amount:, region: nil)
+    @amount = amount
+    @region = region
   end
 
   def conditional?
@@ -17,23 +15,13 @@ class OpsModifier
   end
 
   def unconditional?
-    @countries.empty?
+    region.nil?
   end
 
-  # Given the list +subset_countries+, is the modification of operations
-  # points represented by this instance valid?
-  #
-  # Always returns true if this modifier is unconditional.
-  #
-  # If the modifier is conditional, then true is only returned if:
-  #
-  # The provided list of countries is a subset of the list of countries
-  # in the modifier.
-  #
+  # Does the modifier apply when points are spent in all of these countries?
 
-  def qualifies?(subset_countries)
-    unconditional? || subset_countries.all? { |c| countries.include?(c) }
+  def qualifies?(countries)
+    unconditional? || countries.all? { |country| country.in?(region) }
   end
 
 end
-

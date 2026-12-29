@@ -7,7 +7,7 @@ module Instructions
 
     fancy_accessor :player, :card_ref, :card_action
 
-    needs :cards, :observers, :events
+    needs :cards, :ops_modifiers, :events
 
     VALID_CARD_ACTIONS = %i(event influence coup realignment space)
 
@@ -91,9 +91,7 @@ module Instructions
     end
 
     def ops_counter
-      mods = observers.ops_modifiers_for_player(player)
-
-      card.ops_counter(mods)
+      card.ops_counter(ops_modifiers.for(player))
     end
 
     def to_s

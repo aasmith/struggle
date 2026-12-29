@@ -2,7 +2,7 @@ module Events
   module CardEvents
 
     # USSR cards are worth one more for the rest of the turn, when all of the
-    # points are spent in Southeast Asia. See OpsModifiers.
+    # points are spent in Southeast Asia.
 
     class VietnamRevolts < Instruction
 
@@ -17,7 +17,8 @@ module Events
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "VietnamRevolts",
-            player: USSR
+            player: USSR,
+          modifier: OpsModifier.new(amount: 1, region: SoutheastAsia)
         )
 
         instructions << Instructions::Remove.new(

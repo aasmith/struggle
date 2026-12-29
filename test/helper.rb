@@ -149,6 +149,14 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  # Plays the event of a card that doesn't need any moves, so that its effects
+  # last for the rest of the test.
+  def put_in_effect(game, card_ref, by:)
+    game.phasing_player.player = by
+    game.engine.add_work_item game.events.find(card_ref)
+    game.hint
+  end
+
   # How many points is a card worth to the player right now? Ignores any bonus
   # for only playing in a region.
   def ops_value(game, player, card_ref)

@@ -23,7 +23,7 @@ module CardEventTests
     end
 
     def test_accumulates_with_vietnam_revolts
-      @game.events_this_turn.add "VietnamRevolts", USSR
+      put_in_effect @game, "VietnamRevolts", by: USSR
 
       assert_equal 6, ops_value_in("Vietnam", @game, USSR, "TheChinaCard")
       assert_equal 5, ops_value_in("India",   @game, USSR, "TheChinaCard")

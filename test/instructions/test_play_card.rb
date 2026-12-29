@@ -13,7 +13,7 @@ class InstructionTests::PlayCardTest < Struggle::Test
   # Both of these cards are worth 3 ops.
 
   def test_influence_is_modified
-    @game.events_this_turn.add "Containment", US
+    put_in_effect @game, "Containment", by: US
 
     play US, "DuckAndCover", INFLUENCE
 
@@ -23,7 +23,7 @@ class InstructionTests::PlayCardTest < Struggle::Test
   end
 
   def test_coup_is_modified
-    @game.events_this_turn.add "RedScarePurge", USSR
+    put_in_effect @game, "RedScarePurge", by: US
     @game.countries.find("Iran").add_influence(US, 1)
 
     play USSR, "Comecon", COUP
@@ -37,7 +37,7 @@ class InstructionTests::PlayCardTest < Struggle::Test
 
   # Worth 2 ops, which is only just enough for the first space.
   def test_space_race_is_modified
-    @game.events_this_turn.add "RedScarePurge", USSR
+    put_in_effect @game, "RedScarePurge", by: US
 
     @game.hands.add(USSR, @game.cards.find_by_ref("Fidel"))
     @game.engine.add_work_item Arbitrators::CardPlay.new(player: USSR)
@@ -50,8 +50,8 @@ class InstructionTests::PlayCardTest < Struggle::Test
   end
 
   def test_opponent_is_not_affected
-    @game.events_this_turn.add "Containment", US
-    @game.events_this_turn.add "RedScarePurge", US
+    put_in_effect @game, "Containment",   by: US
+    put_in_effect @game, "RedScarePurge", by: USSR
 
     play USSR, "Comecon", INFLUENCE
 
@@ -61,8 +61,7 @@ class InstructionTests::PlayCardTest < Struggle::Test
   end
 
   def test_region_bonus_needs_every_point_to_be_in_the_region
-    @game.events_this_turn.add "VietnamRevolts", USSR
-    @game.countries.find("Vietnam").add_influence(USSR, 1)
+    put_in_effect @game, "VietnamRevolts", by: USSR
 
     play USSR, "Comecon", INFLUENCE
 
@@ -142,8 +141,7 @@ class InstructionTests::PlayCardTest < Struggle::Test
   end
 
   def play_with_vietnam_revolts(card_ref, card_action)
-    @game.events_this_turn.add "VietnamRevolts", USSR
-    @game.countries.find("Vietnam").add_influence(USSR, 1)
+    put_in_effect @game, "VietnamRevolts", by: USSR
 
     play USSR, card_ref, card_action
   end

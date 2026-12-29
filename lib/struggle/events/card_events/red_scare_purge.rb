@@ -1,8 +1,7 @@
 module Events
   module CardEvents
 
-    # The opponent's cards are worth one less for the rest of the turn. See
-    # OpsModifiers.
+    # The opponent's cards are worth one less for the rest of the turn.
 
     class RedScarePurge < Instruction
 
@@ -13,7 +12,8 @@ module Events
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "RedScarePurge",
-            player: phasing_player.opponent
+            player: phasing_player.opponent,
+          modifier: OpsModifier.new(amount: -1)
         )
 
         instructions << Instructions::Discard.new(

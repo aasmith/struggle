@@ -1,7 +1,7 @@
 module Events
   module CardEvents
 
-    # USSR cards are worth one more for the rest of the turn. See OpsModifiers.
+    # USSR cards are worth one more for the rest of the turn.
 
     class BrezhnevDoctrine < Instruction
 
@@ -10,7 +10,8 @@ module Events
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "BrezhnevDoctrine",
-            player: USSR
+            player: USSR,
+          modifier: OpsModifier.new(amount: 1)
         )
 
         instructions << Instructions::Remove.new(

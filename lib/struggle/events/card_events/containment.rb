@@ -1,7 +1,7 @@
 module Events
   module CardEvents
 
-    # US cards are worth one more for the rest of the turn. See OpsModifiers.
+    # US cards are worth one more for the rest of the turn.
 
     class Containment < Instruction
 
@@ -10,7 +10,8 @@ module Events
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "Containment",
-            player: US
+            player: US,
+          modifier: OpsModifier.new(amount: 1)
         )
 
         instructions << Instructions::Remove.new(

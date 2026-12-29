@@ -47,8 +47,7 @@ module CardEventTests
 
     # The USSR is the phasing player, but the US is conducting operations.
     def test_free_coup_uses_the_us_modifiers
-      @game.events_this_turn.add "Containment", US
-      @game.events_this_turn.add "RedScarePurge", USSR
+      put_in_effect @game, "Containment", by: USSR
 
       assert_move_accepted @game, US, Instructions::Coup.new(
         player: US, country_name: "Bulgaria"

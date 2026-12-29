@@ -71,7 +71,7 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
   end
 
   def test_ops_are_modified
-    @events.add "RedScarePurge", US
+    @events.add "RedScarePurge", US, OpsModifier.new(amount: -1)
 
     @arb.accept @move
 

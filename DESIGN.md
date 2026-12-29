@@ -149,7 +149,11 @@ Scare/Purge card brings the total down to 5 operations points.
 
 #### Implementation
 
-See `OpsCounter` and `OpsModifier` and their test cases.
+Each card describes its own effect, by providing an `OpsModifier` when it is
+placed in effect for the turn. `OpsModifiers` finds the ones that affect a player,
+and `OpsCounter` combines them. Also see their test cases.
+
+The bonus for The China Card is part of the card itself. See `Card#ops_counter`.
 
 
 ## Changing the Value of a Die Roll

@@ -1,5 +1,3 @@
-require "set"
-
 #
 # Tracks events in effect. Emulates the 'events in effect' box
 # that was present on the board for the first edition printing.
@@ -14,11 +12,14 @@ class EventsInEffect
   include Enumerable
 
   def initialize(events = [])
-    @events = Set.new(events)
+    @events = {}
+
+    events.each { |event| add event }
   end
 
-  def add(event)
-    @events.add event
+  # An event can have a +modifier+, which describes what it changes.
+  def add(event, modifier = nil)
+    @events[event] = modifier
   end
 
   def remove(event)
@@ -26,7 +27,12 @@ class EventsInEffect
   end
 
   def each(&block)
-    @events.each(&block)
+    @events.each_key(&block)
+  end
+
+  # The modifiers of the given +type+.
+  def modifiers(type)
+    @events.values.grep(type)
   end
 
 end

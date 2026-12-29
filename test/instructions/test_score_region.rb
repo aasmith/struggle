@@ -5,7 +5,7 @@ class InstructionTests::ScoreRegionTest < Struggle::Test
   def setup
     @instruction = Instructions::ScoreRegion.new(region_name: Europe)
 
-    @instruction.observers = Observers.new([])
+    @instruction.events_in_effect = EventsInEffect.new
   end
 
   def test_europe_control_wins

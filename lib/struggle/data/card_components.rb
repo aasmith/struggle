@@ -1302,7 +1302,7 @@ Modifiers::IranContraScandal = [
 # Scoring modifiers change how one or more countries are scored whenever the
 # modifier is triggered.
 
-FormosanResolution = [
+Done::FormosanResolution = [
   AddModifier(Modifiers::FormosanResolution)
 ]
 
@@ -1676,7 +1676,7 @@ Chernobyl = [
 # This will remove the card from the player's hand, but will not add it to
 # either the discard or removed-from-play pile.
 #
-ShuttleDiplomacy = [
+Done::ShuttleDiplomacy = [
   AddModifier(Modifiers::ShuttleDiplomacy),
   Limbo(ShuttleDiplomacy)
 ]

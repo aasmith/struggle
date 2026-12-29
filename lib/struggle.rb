@@ -17,7 +17,7 @@ require "struggle/instruction"
 require "struggle/move_arbitrator"
 require "struggle/guard_resolver"
 require "struggle/guard"
-require "struggle/scoring"
+require "struggle/scoring_modifier"
 
 require "struggle/coup_modifier"
 require "struggle/realignment_modifier"

@@ -1,7 +1,6 @@
 require "helper"
 
-# TODO This test needs to test for the correct application of
-# die roll modifiers when present. (via Observers.new(...))
+# See the tests for Latin American Death Squads for die roll modifiers.
 
 class InstructionTests::CoupTest < Struggle::Test
 

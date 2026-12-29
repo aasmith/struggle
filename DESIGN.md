@@ -181,6 +181,25 @@ both players then it is placed in effect once for each of them.
 `DieRollModifiers` only decides how modifiers are combined, and shouldn't need to
 know about any specific card.
 
+## Changing How a Region is Scored
+
+ * **Formosan Resolution** scores Taiwan as a battleground while the US controls
+ it. This isn't always good for the US, as domination also needs a country that
+ isn't a battleground. Also applies to final scoring.
+ * **Shuttle Diplomacy** subtracts a battleground from the USSR, once only. It
+ doesn't apply to final scoring.
+
+Shuttle Diplomacy scores the battleground as if nobody controls it. Leaving it out
+of the region instead would be wrong: the US could gain control by controlling all
+of the others, and so could the USSR.
+
+#### Implementation
+
+Each card describes its own effect, by providing a `ScoringModifier` when it is
+placed in effect. `ScoreRegion` asks each one if it applies, how it changes the
+countries, and if anything should happen afterwards. The countries on the board
+are never changed.
+
 ## TODO
 
 ### Unaddressed Items

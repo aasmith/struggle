@@ -1,17 +1,42 @@
 module Events
   module CardEvents
 
-    class FormosanResolution < Instruction
+    # Taiwan is scored as a battleground while the US controls it, including in
+    # final scoring. It isn't one for any other purpose.
+    #
+    # Cancelled when the US plays The China Card. See SurrenderChinaCard.
 
-      needs :countries
+    class FormosanResolution < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffect.new(
+          card_ref: "FormosanResolution",
+          modifier: TaiwanIsBattleground.new
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "FormosanResolution"
+        )
 
         instructions
+      end
+
+      class TaiwanIsBattleground < ScoringModifier
+
+        def modify(countries)
+          countries.map do |country|
+            if country.name == "Taiwan" && country.controlled_by?(US)
+              log "Taiwan is scored as a battleground."
+
+              Battleground.new(country)
+            else
+              country
+            end
+          end
+        end
+
       end
 
     end

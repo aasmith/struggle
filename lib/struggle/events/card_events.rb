@@ -39,7 +39,7 @@ require_relative "card_events/europe_scoring"
 require_relative "card_events/fidel"
 require_relative "card_events/five_year_plan"
 require_relative "card_events/flower_power"                     # TODO
-require_relative "card_events/formosan_resolution"              # TODO
+require_relative "card_events/formosan_resolution"
 require_relative "card_events/glasnost"
 require_relative "card_events/grain_sales_to_soviets"           # TODO
 require_relative "card_events/how_i_learned_to_stop_worrying"
@@ -82,7 +82,7 @@ require_relative "card_events/red_scare_purge"
 require_relative "card_events/romanian_abdication"
 require_relative "card_events/sadat_expels_soviets"
 require_relative "card_events/salt_negotiations"
-require_relative "card_events/shuttle_diplomacy"                # TODO
+require_relative "card_events/shuttle_diplomacy"
 require_relative "card_events/socialist_governments"
 require_relative "card_events/solidarity"
 require_relative "card_events/south_african_unrest"

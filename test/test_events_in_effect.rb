@@ -25,5 +25,15 @@ class TestEventsInEffect < Struggle::Test
     refute @e.include? :a
   end
 
+  def test_modifiers
+    modifier = ScoringModifier.new
+
+    @e.add :b, modifier
+    assert_equal [modifier], @e.modifiers(ScoringModifier)
+
+    @e.remove :b
+    assert_empty @e.modifiers(ScoringModifier)
+  end
+
 end
 

@@ -1,11 +1,9 @@
 module Instructions
   class ScoreRegion < Instruction
 
-    include Scoring
-
     fancy_accessor :region_name
 
-    needs :countries, :observers
+    needs :countries, :events_in_effect, :final_scoring
 
     # Control of Europe wins the game, instead of being worth any points.
 
@@ -26,12 +24,6 @@ module Instructions
 
     def action
       instructions = []
-
-      modifiers = observers.scoring_modifiers
-
-      modified_countries = apply_scoring_modifiers(
-        modifiers, countries.select { |c| c.in?(region_name) }
-      )
 
       region = Region.new(modified_countries)
 
@@ -67,7 +59,25 @@ module Instructions
         end
       end
 
+      instructions.push(*modifiers.flat_map(&:after_scoring))
       instructions
+    end
+
+    # The countries in the region, after any events have changed how they should
+    # be scored.
+
+    def modified_countries
+      in_region = countries.select { |c| c.in?(region_name) }
+
+      modifiers.reduce(in_region) do |modified, modifier|
+        modifier.modify(modified)
+      end
+    end
+
+    def modifiers
+      events_in_effect.modifiers(ScoringModifier).select do |modifier|
+        modifier.applies_to?(region_name, final_scoring: final_scoring)
+      end
     end
 
   end

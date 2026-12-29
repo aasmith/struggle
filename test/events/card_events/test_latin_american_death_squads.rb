@@ -68,20 +68,8 @@ module CardEventTests
       assert_nil @game.hint
     end
 
-    # Returns the amount of influence that was removed.
     def coup(player, country_name)
-      country = @game.countries.find(country_name)
-      country.add_influence(player.opponent, 9)
-
-      @game.engine.add_work_item Arbitrators::Coup.new(
-        player: player, ops_counter: OpsCounter.new(4)
-      )
-
-      assert_move_accepted @game, player, Instructions::Coup.new(
-        player: player, country_name: country_name
-      )
-
-      9 - country.influence(player.opponent)
+      influence_removed_by_coup(@game, player, country_name)
     end
 
   end

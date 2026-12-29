@@ -862,7 +862,7 @@ UnIntervention = [
   )
 ]
 
-SaltNegotiations = [
+Done::SaltNegotiations = [
   ImproveDefcon(amount: 2),
   AddModifier(Modifiers::SaltNegotiations),
   PickFromDiscard(

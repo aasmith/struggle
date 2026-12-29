@@ -81,7 +81,7 @@ require_relative "card_events/reagan_bombs_libya"
 require_relative "card_events/red_scare_purge"
 require_relative "card_events/romanian_abdication"
 require_relative "card_events/sadat_expels_soviets"
-require_relative "card_events/salt_negotiations"                # TODO
+require_relative "card_events/salt_negotiations"
 require_relative "card_events/shuttle_diplomacy"                # TODO
 require_relative "card_events/socialist_governments"
 require_relative "card_events/solidarity"

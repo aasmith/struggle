@@ -26,8 +26,7 @@ coups and realignments.
 Emphasis is currently on getting each event implemented. About 70% complete
 so far.
 
-Other areas that need to be implemented include events that modify die rolls or
-scoring.
+Other areas that need to be implemented include events that modify scoring.
 Grepping the codebase for TODO also helps.
 
 Also see DESIGN.md.

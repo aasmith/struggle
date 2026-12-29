@@ -1,0 +1,43 @@
+module Arbitrators
+
+  # Allows a player to take one card from the discards, unless it is a scoring
+  # card. They can pass by playing a Noop instruction.
+
+  class ReclaimChoice < MoveArbitrator
+
+    fancy_accessor :player
+
+    needs :cards, :discards
+
+    def initialize(player:)
+      super
+
+      self.player = player
+    end
+
+    # There is no decision to make if there is nothing to take.
+
+    def complete?
+      super || discards.none? { |card| reclaimable?(card) }
+    end
+
+    def accepts?(move)
+      correct_player?(move) && (noop?(move) || reclaiming?(move))
+    end
+
+    def noop?(move)
+      Instructions::Noop === move.instruction
+    end
+
+    def reclaiming?(move)
+      return false unless Instructions::ReclaimCard === move.instruction
+
+      reclaimable? cards.find_by_ref(move.instruction.card_ref)
+    end
+
+    def reclaimable?(card)
+      discards.include?(card) && !card.scoring?
+    end
+
+  end
+end

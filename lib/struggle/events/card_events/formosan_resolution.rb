@@ -4,7 +4,7 @@ module Events
     # Taiwan is scored as a battleground while the US controls it, including in
     # final scoring. It isn't one for any other purpose.
     #
-    # Cancelled when the US plays The China Card. See SurrenderChinaCard.
+    # Cancelled when the US plays The China Card.
 
     class FormosanResolution < Instruction
 
@@ -24,6 +24,14 @@ module Events
       end
 
       class TaiwanIsBattleground < ScoringModifier
+
+        include CardPlayReaction
+
+        def after_card_played(card, player)
+          return [] unless card.china_card? && player.us?
+
+          [Instructions::CancelEffect.new(card_ref: "FormosanResolution")]
+        end
 
         def modify(countries)
           countries.map do |country|

@@ -39,7 +39,8 @@ module CardEventTests
     end
 
     def test_cancelled_when_the_us_plays_the_china_card
-      play_china_card US
+      @game.china_card.transfer_ready_for_play(US)
+      play US, "TheChinaCard"
 
       refute_includes @game.events_in_effect, "FormosanResolution"
 
@@ -50,7 +51,14 @@ module CardEventTests
     end
 
     def test_not_cancelled_when_the_ussr_plays_the_china_card
-      play_china_card USSR
+      play USSR, "TheChinaCard"
+
+      assert_includes @game.events_in_effect, "FormosanResolution"
+    end
+
+    def test_not_cancelled_when_the_us_plays_another_card
+      @game.hands.add(US, @game.cards.find_by_ref("DuckAndCover"))
+      play US, "DuckAndCover"
 
       assert_includes @game.events_in_effect, "FormosanResolution"
     end
@@ -71,15 +79,14 @@ module CardEventTests
       @game.victory_track.score
     end
 
-    def play_china_card(player)
-      @game.china_card.transfer_ready_for_play(player)
-
+    # Plays a card for an entire action round.
+    def play(player, card_ref)
       @game.engine.add_work_item(
         Instructions::PlayerActionRound.new(player: player)
       )
 
       assert_move_accepted @game, player, Instructions::PlayCard.new(
-        player: player, card_ref: "TheChinaCard", card_action: SPACE
+        player: player, card_ref: card_ref, card_action: SPACE
       )
 
       assert_nil @game.hint

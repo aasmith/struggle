@@ -3,9 +3,12 @@
 #
 # In the case of the China Card, it is handed to the opponent.
 #
+# As the cards have now been played, this is also when any events that are in
+# effect can react to them. See CardPlayReaction.
+#
 module Instructions
   class DisposeCurrentCards < Instruction
-    needs :current_cards
+    needs :current_cards, :events_in_effect, :phasing_player
 
     def action
       instructions = []
@@ -20,9 +23,16 @@ module Instructions
           Instructions::Discard.new(card_ref: card.ref)
 
         instructions.push remove_from_current_cards, discard_or_surrender
+        instructions.push(*reactions(card))
       end
 
       instructions
+    end
+
+    def reactions(card)
+      events_in_effect.modifiers(CardPlayReaction).flat_map do |modifier|
+        modifier.after_card_played(card, phasing_player)
+      end
     end
   end
 end

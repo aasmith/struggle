@@ -30,7 +30,7 @@ require_relative "card_events/containment"
 require_relative "card_events/cuban_missile_crisis"             # TODO
 require_relative "card_events/cultural_revolution"
 require_relative "card_events/de_gaulle_leads_france"
-require_relative "card_events/de_stalinization"                 # TODO
+require_relative "card_events/de_stalinization"
 require_relative "card_events/decolonization"
 require_relative "card_events/defectors"
 require_relative "card_events/duck_and_cover"
@@ -60,7 +60,7 @@ require_relative "card_events/marine_barracks_bombing"
 require_relative "card_events/marshall_plan"
 require_relative "card_events/middle_east_scoring"
 require_relative "card_events/missile_envy"                     # TODO
-require_relative "card_events/muslim_revolution"                # TODO
+require_relative "card_events/muslim_revolution"
 require_relative "card_events/nasser"
 require_relative "card_events/nato"
 require_relative "card_events/nixon_plays_the_china_card"
@@ -98,13 +98,13 @@ require_relative "card_events/the_china_card"
 require_relative "card_events/the_iron_lady"
 require_relative "card_events/the_reformer"                     # TODO
 require_relative "card_events/the_voice_of_america"
-require_relative "card_events/truman_doctrine"                  # TODO
+require_relative "card_events/truman_doctrine"
 require_relative "card_events/u2_incident"                      # TODO
 require_relative "card_events/un_intervention"                  # TODO
 require_relative "card_events/us_japan_mutual_defense_pact"     # TODO
 require_relative "card_events/ussuri_river_skirmish"
 require_relative "card_events/vietnam_revolts"
 require_relative "card_events/wargames"
-require_relative "card_events/warsaw_pact_formed"               # TODO
+require_relative "card_events/warsaw_pact_formed"
 require_relative "card_events/we_will_bury_you"                 # TODO
 require_relative "card_events/willy_brandt"

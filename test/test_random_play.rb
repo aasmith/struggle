@@ -159,6 +159,32 @@ class RandomPlayTest < Struggle::Test
 
         reclaims << Instructions::Noop.new
 
+      when Arbitrators::EraseInfluence
+        arbitrator.country_names.map do |name|
+          country = game.countries.find(name)
+
+          Instructions::RemoveInfluence.new(
+               influence: arbitrator.influence,
+                  amount: country.influence(arbitrator.influence),
+            country_name: name
+          )
+        end
+
+      when Arbitrators::RelocateInfluence
+        present = game.countries.select { |c| c.presence?(player) }
+
+        # There are far too many combinations to try all of them.
+        relocations = present.map do |country|
+          Instructions::RelocateInfluence.new(
+            influence: player,
+               amount: 1,
+                 from: country.name,
+                   to: all_country_names.sample(random: rng)
+          )
+        end
+
+        relocations << Instructions::Noop.new
+
       when Arbitrators::RemoveInfluence
         present = arbitrator.country_names.select do |name|
           game.countries.find(name).presence?(arbitrator.influence)

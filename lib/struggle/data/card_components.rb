@@ -57,7 +57,7 @@ Done::Decolonization = [
   Discard(Decolonization)
 ]
 
-TrumanDoctrine = [
+Done::TrumanDoctrine = [
   Arb::EraseInfluence(
     player: US,
     influence: USSR,
@@ -213,7 +213,7 @@ Done::PanamaCanalReturned = [
   )
 ]
 
-MuslimRevolution = [
+Done::MuslimRevolution = [
   # a special remove influence arbitrator:
   # only accepts RemoveInfluence where amount is equal to influence
   # TODO find other "remove all influence from n" (where n is a choice) cases
@@ -441,7 +441,7 @@ Done::MarshallPlan = [
   )
 ]
 
-WarsawPactFormed = [
+Done::WarsawPactFormed = [
   Either(
     Arb::EraseInfluence(
       player: USSR,
@@ -1480,7 +1480,7 @@ OlympicGames = [
 
 ## Custom Functions
 
-DeStalinization = [
+Done::DeStalinization = [
   RelocateInfluence(
     player: USSR,
     influence: USSR,

@@ -10,8 +10,10 @@ class Cards
 
   def find_by_ref(ref)
     detect { |card| card.ref == ref } or
-      raise "Couldnt find card with reference #{ref.inspect}"
+      raise CardNotFoundError, "No card found with reference #{ref.inspect}"
   end
+
+  CardNotFoundError = Class.new(RuntimeError)
 
   def each(&block)
     @cards.each(&block)

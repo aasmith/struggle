@@ -77,6 +77,18 @@ class InstructionTests::PlayCardTest < Struggle::Test
     assert_nil @game.hint, "Should only be worth 3 ops elsewhere"
   end
 
+  # References have to be exact. The game should still be waiting afterwards.
+  def test_card_that_does_not_exist_is_rejected
+    @game.hands.add(USSR, @game.cards.find_by_ref("Fidel"))
+    @game.engine.add_work_item Arbitrators::CardPlay.new(player: USSR)
+
+    ["fidel", "Nonsense", nil].each do |card_ref|
+      assert_move_rejected @game, USSR, play_card(USSR, card_ref, EVENT)
+    end
+
+    assert_move_accepted @game, USSR, play_card(USSR, "Fidel", EVENT)
+  end
+
   # Stopping before all of the points are spent. See Pending Rulings in
   # RULINGS.md.
 

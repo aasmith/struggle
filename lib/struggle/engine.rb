@@ -61,15 +61,20 @@ class Engine
 
   # Is the move allowed, and is it what the arbitrator is waiting for?
   #
-  # A country that doesn't exist is a mistake by the player, so the move should
-  # be rejected like any other. The arbitrator has already been taken off the
-  # stack, so would be lost if this raised an error.
+  # A country or card that doesn't exist is a mistake by the player, so the move
+  # should be rejected like any other. The arbitrator has already been taken off
+  # the stack, so would be lost if this raised an error.
 
   def acceptable?(move, arbitrator)
     permitted?(move) && arbitrator.accepts?(move)
+
   rescue Countries::CountryNotFoundError => error
     log error.message
+    false
 
+  rescue Cards::CardNotFoundError
+    # Doesn't say which card, as it could give away the player's headline.
+    log "No card found with that reference"
     false
   end
 

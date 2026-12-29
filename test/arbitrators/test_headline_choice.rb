@@ -70,6 +70,14 @@ class ArbitratorTests::HeadlineChoiceTest < Struggle::Test
     assert_move_rejected @game, USSR, choose(USSR, "DuckAndCover")
   end
 
+  def test_card_that_does_not_exist_is_rejected
+    hold USSR, "Fidel"
+    wait_for_choice USSR
+
+    assert_move_rejected @game, USSR, choose(USSR, "fidel")
+    assert_move_accepted @game, USSR, choose(USSR, "Fidel")
+  end
+
   def test_opponent_cannot_choose
     hold USSR, "Fidel"
     hold US,   "DuckAndCover"

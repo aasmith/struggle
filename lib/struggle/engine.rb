@@ -59,6 +59,20 @@ class Engine
     end
   end
 
+  # Is the move allowed, and is it what the arbitrator is waiting for?
+  #
+  # A country that doesn't exist is a mistake by the player, so the move should
+  # be rejected like any other. The arbitrator has already been taken off the
+  # stack, so would be lost if this raised an error.
+
+  def acceptable?(move, arbitrator)
+    permitted?(move) && arbitrator.accepts?(move)
+  rescue Countries::CountryNotFoundError => error
+    log error.message
+
+    false
+  end
+
   def add_stack_modifier(mod)
     @stack_modifiers << mod
   end
@@ -103,7 +117,7 @@ class Engine
         elsif work_item.complete?
           @history << work_item
 
-        elsif move && permitted?(move) && work_item.accepts?(move)
+        elsif move && acceptable?(move, work_item)
 
           injector.inject(move.instruction)
 

@@ -9,23 +9,23 @@ class InstructionTests::RealignmentTest < Struggle::Test
   def setup
     # a -- b -- c
     three_countries = [
-      ["A Country", 1, false, "Region", ["B Country"]],
-      ["B Country", 1, false, "Region", ["A Country", "C Country"]],
-      ["C Country", 1, false, "Region", ["B Country"]]
+      ["A", 1, false, "Region", ["B"]],
+      ["B", 1, false, "Region", ["A", "C"]],
+      ["C", 1, false, "Region", ["B"]]
     ]
 
     # US -- a -- b -- c -- d -- e -- USSR
     five_countries = [
-      ["A Country", 1, false, "Region", ["B Country"], "US"],
-      ["B Country", 1, false, "Region", ["A Country", "C Country"]],
-      ["C Country", 1, false, "Region", ["B Country", "D Country"]],
-      ["D Country", 1, false, "Region", ["C Country", "E Country"]],
-      ["E Country", 1, false, "Region", ["D Country"], "USSR"],
+      ["A", 1, false, "Region", ["B"], "US"],
+      ["B", 1, false, "Region", ["A", "C"]],
+      ["C", 1, false, "Region", ["B", "D"]],
+      ["D", 1, false, "Region", ["C", "E"]],
+      ["E", 1, false, "Region", ["D"], "USSR"],
     ]
 
     # -- a --
     one_country = [
-      ["A Country", 1, false, "Region", []]
+      ["A", 1, false, "Region", []]
     ]
 
     @three_countries = Countries.new(three_countries)
@@ -76,7 +76,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     assert_equal USSR, instruction.influence
     assert_equal 4,    instruction.amount
 
-    assert_equal "A Country", instruction.country_name
+    assert_equal "A", instruction.country_name
   end
 
   def test_some_influence_removed
@@ -96,7 +96,7 @@ class InstructionTests::RealignmentTest < Struggle::Test
     assert_equal US, instruction.influence
     assert_equal 2,  instruction.amount
 
-    assert_equal "A Country", instruction.country_name
+    assert_equal "A", instruction.country_name
   end
 
   def test_bonuses_more_influence_in_target_country

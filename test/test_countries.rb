@@ -7,7 +7,7 @@ class TestCountries < Struggle::Test
   end
 
   def test_data_loading
-    peru = @countries.find(:peru)
+    peru = @countries.find("Peru")
 
     refute peru.battleground?
     refute peru.adjacent_superpower
@@ -17,7 +17,7 @@ class TestCountries < Struggle::Test
     assert_equal [SouthAmerica], peru.regions
     assert_equal %w(Ecuador Bolivia Chile), peru.neighbors
 
-    poland = @countries.find(:poland)
+    poland = @countries.find("Poland")
 
     assert poland.battleground?
 
@@ -40,22 +40,21 @@ class TestCountries < Struggle::Test
     assert_empty missing
   end
 
-  def test_find_unambiguous
-    assert @countries.find(:west_germany)
-  end
+  # Anything that compares names, such as NATO, relies on there only being one way
+  # to refer to a country.
+  def test_find_needs_the_exact_name
+    assert_equal "West Germany", @countries.find("West Germany").name
 
-  def test_find_ambiguous
-    assert_raises(Countries::AmbiguousNameError) { @countries.find(:west) }
-  end
-
-  def test_find_not_found
-    assert_raises(Countries::CountryNotFoundError) { @countries.find(:xyz) }
+    ["west germany", "West", "West_Germany", :"West Germany", "", nil].
+      each do |name|
+        assert_raises(Countries::CountryNotFoundError) { @countries.find(name) }
+      end
   end
 
   def test_dup
     d = @countries.dup
 
-    refute_same d.find(:poland), @countries.find(:poland),
+    refute_same d.find("Poland"), @countries.find("Poland"),
       "Each country should be duplicated"
   end
 end

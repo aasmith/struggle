@@ -27,7 +27,6 @@ module CardEventTests
       assert_move_rejected @game, USSR, relocate("Poland", "Cuba", 3)
       assert_move_accepted @game, USSR, relocate("Poland", "Cuba", 2)
       assert_move_rejected @game, USSR, relocate("Poland", "Cuba", 1)
-      assert_move_rejected @game, USSR, relocate("Poland", "cuba", 1)
     end
 
     def test_not_to_countries_that_the_us_controls

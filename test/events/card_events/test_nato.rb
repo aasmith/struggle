@@ -65,6 +65,24 @@ module CardEventTests
       assert_move_accepted game, USSR, play_card(:coup)
     end
 
+    def test_protected_country_cannot_be_reached_by_another_name
+      game = game_with_nato
+      game.countries.find("Honduras").add_influence(US, 1)
+
+      assert_move_accepted game, USSR, play_card(:coup)
+
+      ["Italy", "italy", "Ital"].each do |name|
+        assert_move_rejected game, USSR, coup(name)
+      end
+
+      # The game should still be waiting for a country.
+      assert_move_accepted game, USSR, coup("Honduras")
+    end
+
+    def coup(country_name)
+      Instructions::Coup.new(player: USSR, country_name: country_name)
+    end
+
     def test_realignment_finishes_when_only_protected_countries_remain
       game = game_with_nato(die: ProgrammedDie.new(6, 1))
       game.countries.find("Honduras").add_influence(US, 1)

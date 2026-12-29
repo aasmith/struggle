@@ -8,23 +8,23 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   def setup
     # a -- b -- c
     three_countries = [
-      ["A Country", 1, false, "Region", ["B Country"]],
-      ["B Country", 1, false, "Region", ["A Country", "C Country"]],
-      ["C Country", 1, false, "Region", ["B Country"]]
+      ["a", 1, false, "Region", ["b"]],
+      ["b", 1, false, "Region", ["a", "c"]],
+      ["c", 1, false, "Region", ["b"]]
     ]
 
     # US -- a -- b -- c -- d -- e -- USSR
     five_countries = [
-      ["A Country", 1, false, "Region", ["B Country"], "US"],
-      ["B Country", 1, false, "Region", ["A Country", "C Country"]],
-      ["C Country", 1, false, "Region", ["B Country", "D Country"]],
-      ["D Country", 1, false, "Region", ["C Country", "E Country"]],
-      ["E Country", 1, false, "Region", ["D Country"], "USSR"],
+      ["a", 1, false, "Region", ["b"], "US"],
+      ["b", 1, false, "Region", ["a", "c"]],
+      ["c", 1, false, "Region", ["b", "d"]],
+      ["d", 1, false, "Region", ["c", "e"]],
+      ["e", 1, false, "Region", ["d"], "USSR"],
     ]
 
     # -- a --
     one_country = [
-      ["A Country", 1, false, "Region", []]
+      ["a", 1, false, "Region", []]
     ]
 
     @three_countries = Countries.new(three_countries)
@@ -41,7 +41,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   # USSR adds 1 inf to c == fail
 
   def test_influence_cannot_sneak_outside_of_initial_country_placements
-    @three_countries.find(:a).add_influence(USSR, 1)
+    @three_countries.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -70,7 +70,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   # USSR adds 1 inf to a == fail
 
   def test_influence_can_always_be_placed_adjacent_to_own_superpower
-    @five_countries.find(:c).add_influence(USSR, 1)
+    @five_countries.find("c").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -106,8 +106,8 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   # c: US 3, USSR 4
 
   def test_influence_changes_in_price_as_opponent_loses_control
-    @one_country.find(:a).add_influence(US, 3)
-    @one_country.find(:a).add_influence(USSR, 1)
+    @one_country.find("a").add_influence(US, 3)
+    @one_country.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -145,8 +145,8 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   end
 
   def test_price_of_influence_changes_in_one_large_move
-    @one_country.find(:a).add_influence(US, 3)
-    @one_country.find(:a).add_influence(USSR, 1)
+    @one_country.find("a").add_influence(US, 3)
+    @one_country.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -167,8 +167,8 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   end
 
   def test_insufficient_influence
-    @one_country.find(:a).add_influence(US, 10)
-    @one_country.find(:a).add_influence(USSR, 1)
+    @one_country.find("a").add_influence(US, 10)
+    @one_country.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -199,8 +199,8 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     #
     # [US: 4, USSR: 5]
 
-    @one_country.find(:a).add_influence(US, 4)
-    @one_country.find(:a).add_influence(USSR, 1)
+    @one_country.find("a").add_influence(US, 4)
+    @one_country.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
@@ -234,7 +234,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   end
 
   def test_invalid_amount
-    @one_country.find(:a).add_influence(USSR, 1)
+    @one_country.find("a").add_influence(USSR, 1)
 
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,

@@ -8,7 +8,7 @@ module Events
       def action
         instructions = []
 
-        egypt = countries.find(:egypt)
+        egypt = countries.find("Egypt")
 
         instructions << Instructions::AddInfluence.new(
           influence: USSR,

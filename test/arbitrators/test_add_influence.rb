@@ -6,14 +6,14 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
     @arbitrator = Arbitrators::AddInfluence.new(
       player: USSR,
       influence: USSR,
-      country_names: [:east_germany, :west_germany],
+      country_names: ["East Germany", "West Germany"],
       total_influence: 6
     )
 
     @limit_arb = Arbitrators::AddInfluence.new(
       player: USSR,
       influence: USSR,
-      country_names: %i(a b c d e),
+      country_names: %w(a b c d e),
       total_influence: 4,
       limit_per_country: 2
     )
@@ -21,7 +21,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
     @total_arb = Arbitrators::AddInfluence.new(
       player: USSR,
       influence: USSR,
-      country_names: %i(a b c d e),
+      country_names: %w(a b c d e),
       total_influence: 4,
       total_countries: 2
     )
@@ -32,7 +32,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 6
       )
     )
@@ -60,7 +60,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 4
       )
     )
@@ -79,14 +79,14 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :nonexistant,
+        country_name: "nonexistant",
         amount: 6
       )
     )
 
     refute @arbitrator.accepts?(move), "The country should be invalid"
 
-    move.instruction.country_name = :east_germany
+    move.instruction.country_name = "East Germany"
     assert @arbitrator.accepts?(move)
   end
 
@@ -95,7 +95,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: US,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 6
       )
     )
@@ -111,7 +111,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 0
       )
     )
@@ -130,7 +130,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 7
       )
     )
@@ -146,7 +146,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: US,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 6
       )
     )
@@ -162,7 +162,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: USSR,
-        country_name: :east_germany,
+        country_name: "East Germany",
         amount: 6
       )
     )
@@ -171,7 +171,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
 
     move.instruction = Instructions::AddInfluence.new(
       influence: USSR,
-      country_name: :east_germany,
+      country_name: "East Germany",
       amount: 6
     )
 
@@ -183,7 +183,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :a,
+        country_name: "a",
         amount: 3
       )
     )
@@ -203,7 +203,7 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: USSR,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
@@ -211,12 +211,12 @@ class ArbitratorTests::AddInfluenceTest < Struggle::Test
     assert @total_arb.accepts?(move)
     @total_arb.accept move
 
-    move.instruction.country_name = :b
+    move.instruction.country_name = "b"
 
     assert @total_arb.accepts?(move)
     @total_arb.accept move
 
-    move.instruction.country_name = :c
+    move.instruction.country_name = "c"
 
     refute @total_arb.accepts?(move), "Too many countries influenced"
   end

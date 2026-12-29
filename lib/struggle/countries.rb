@@ -13,25 +13,15 @@ class Countries
   end
 
   ##
-  # Looks through the given array of countries for an unambiguous
-  # match on country name. Name can be a String or Symbol.
+  # Finds a country by name. This has to be the exact name, as there should only
+  # be one way to refer to a country. Otherwise, anything that compares names
+  # could be avoided by using a different one.
   #
   # Not finding a country with the given name is considered an error.
   #
   def find(name)
-    name = /^#{name.to_s.gsub('_', ' ')}/i
-
-    results = @countries.select do |country|
-      country.name =~ name
-    end
-
-    if results.size == 1
-      return results.first
-    elsif results.size > 1
-      raise AmbiguousNameError, "#{name.inspect} is ambiguous"
-    else
+    @countries.detect { |country| country.name == name } or
       raise CountryNotFoundError, "No country found for #{name.inspect}"
-    end
   end
 
   def each(&block)
@@ -42,7 +32,6 @@ class Countries
     "<Countries ...>"
   end
 
-  AmbiguousNameError = Class.new(ArgumentError)
   CountryNotFoundError = Class.new(RuntimeError)
 end
 

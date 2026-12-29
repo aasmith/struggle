@@ -6,14 +6,14 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     @arbitrator = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: [:a, :b],
+      country_names: ["a", "b"],
       total_influence: 6
     )
 
     @limit_arb = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: %i(a b c d e),
+      country_names: %w(a b c d e),
       total_influence: 4,
       limit_per_country: 2
     )
@@ -21,18 +21,18 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     @total_arb = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: %i(a b c d e),
+      country_names: %w(a b c d e),
       total_influence: 4,
       total_countries: 2
     )
 
     # US -- a -- b -- c -- d -- e -- USSR
     five_countries = [
-      ["A Country", 1, false, "Region", ["B Country"], "US"],
-      ["B Country", 1, false, "Region", ["A Country", "C Country"]],
-      ["C Country", 1, false, "Region", ["B Country", "D Country"]],
-      ["D Country", 1, false, "Region", ["C Country", "E Country"]],
-      ["E Country", 1, false, "Region", ["D Country"], "USSR"],
+      ["a", 1, false, "Region", ["b"], "US"],
+      ["b", 1, false, "Region", ["a", "c"]],
+      ["c", 1, false, "Region", ["b", "d"]],
+      ["d", 1, false, "Region", ["c", "e"]],
+      ["e", 1, false, "Region", ["d"], "USSR"],
     ]
 
     @five_countries = Countries.new(five_countries)
@@ -49,7 +49,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 6
       )
     )
@@ -81,7 +81,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 4
       )
     )
@@ -104,14 +104,14 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :nonexistant,
+        country_name: "nonexistant",
         amount: 6
       )
     )
 
     refute @arbitrator.accepts?(move), "The country should be invalid"
 
-    move.instruction.country_name = :a
+    move.instruction.country_name = "a"
     assert @arbitrator.accepts?(move)
   end
 
@@ -122,7 +122,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: USSR,
-        country_name: :a,
+        country_name: "a",
         amount: 6
       )
     )
@@ -140,7 +140,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 0
       )
     )
@@ -152,13 +152,13 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_cannot_remove_more_than_the_country_has
-    @five_countries.find(:a).add_influence(US, 2)
+    @five_countries.find("a").add_influence(US, 2)
 
     move = Move.new(
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 3
       )
     )
@@ -176,7 +176,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 7
       )
     )
@@ -194,7 +194,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: US,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 6
       )
     )
@@ -212,7 +212,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::AddInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 6
       )
     )
@@ -221,7 +221,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
 
     move.instruction = Instructions::RemoveInfluence.new(
       influence: US,
-      country_name: :a,
+      country_name: "a",
       amount: 6
     )
 
@@ -235,7 +235,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 3
       )
     )
@@ -258,7 +258,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
@@ -268,12 +268,12 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     assert @total_arb.accepts?(move)
     @total_arb.accept move
 
-    move.instruction.country_name = :b
+    move.instruction.country_name = "b"
 
     assert @total_arb.accepts?(move)
     @total_arb.accept move
 
-    move.instruction.country_name = :c
+    move.instruction.country_name = "c"
 
     refute @total_arb.accepts?(move), "Too many countries influenced"
   end
@@ -309,7 +309,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     arb = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: [:a, :b, :c, :d],
+      country_names: ["a", "b", "c", "d"],
       total_influence: 2
     )
 
@@ -319,14 +319,14 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
 
     move.instruction.countries = @five_countries
 
-    @five_countries.find(:a).add_influence(US, 1)
+    @five_countries.find("a").add_influence(US, 1)
 
     assert arb.accepts?(move)
     arb.accept(move)
@@ -338,7 +338,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     arb = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: [:a, :b, :c, :d],
+      country_names: ["a", "b", "c", "d"],
       total_influence: 2,
       limit_per_country: 1
     )
@@ -349,14 +349,14 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
 
     move.instruction.countries = @five_countries
 
-    @five_countries.find(:a).add_influence(US, 2)
+    @five_countries.find("a").add_influence(US, 2)
 
     assert arb.accepts?(move)
     arb.accept(move)
@@ -368,7 +368,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
     arb = Arbitrators::RemoveInfluence.new(
       player: USSR,
       influence: US,
-      country_names: [:a, :b, :c, :d],
+      country_names: ["a", "b", "c", "d"],
       total_influence: 3,
       limit_per_country: 1,
       total_countries: 2
@@ -380,16 +380,16 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
 
     move.instruction.countries = @five_countries
 
-    @five_countries.find(:a).add_influence(US, 1)
-    @five_countries.find(:b).add_influence(US, 1)
-    @five_countries.find(:c).add_influence(US, 1)
+    @five_countries.find("a").add_influence(US, 1)
+    @five_countries.find("b").add_influence(US, 1)
+    @five_countries.find("c").add_influence(US, 1)
 
     assert arb.accepts?(move)
     arb.accept(move)
@@ -400,7 +400,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :b,
+        country_name: "b",
         amount: 1
       )
     )
@@ -420,7 +420,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def test_complete_when_influence_is_in_fewer_countries_than_allowed
-    @five_countries.find(:a).add_influence(US, 1)
+    @five_countries.find("a").add_influence(US, 1)
 
     refute @total_arb.complete?
 
@@ -428,7 +428,7 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
       player: USSR,
       instruction: Instructions::RemoveInfluence.new(
         influence: US,
-        country_name: :a,
+        country_name: "a",
         amount: 1
       )
     )
@@ -442,15 +442,15 @@ class ArbitratorTests::RemoveInfluenceTest < Struggle::Test
   end
 
   def populate_wildy
-    @five_countries.find(:a).add_influence(US,   10)
-    @five_countries.find(:b).add_influence(US,   10)
-    @five_countries.find(:c).add_influence(US,   10)
-    @five_countries.find(:d).add_influence(US,   10)
-    @five_countries.find(:e).add_influence(US,   10)
-    @five_countries.find(:a).add_influence(USSR, 10)
-    @five_countries.find(:b).add_influence(USSR, 10)
-    @five_countries.find(:c).add_influence(USSR, 10)
-    @five_countries.find(:d).add_influence(USSR, 10)
-    @five_countries.find(:e).add_influence(USSR, 10)
+    @five_countries.find("a").add_influence(US,   10)
+    @five_countries.find("b").add_influence(US,   10)
+    @five_countries.find("c").add_influence(US,   10)
+    @five_countries.find("d").add_influence(US,   10)
+    @five_countries.find("e").add_influence(US,   10)
+    @five_countries.find("a").add_influence(USSR, 10)
+    @five_countries.find("b").add_influence(USSR, 10)
+    @five_countries.find("c").add_influence(USSR, 10)
+    @five_countries.find("d").add_influence(USSR, 10)
+    @five_countries.find("e").add_influence(USSR, 10)
   end
 end

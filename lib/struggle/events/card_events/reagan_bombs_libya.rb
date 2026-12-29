@@ -8,7 +8,7 @@ module Events
       def action
         instructions = []
 
-        libya = countries.find(:libya)
+        libya = countries.find("Libya")
 
         instructions << Instructions::AwardVictoryPoints.new(
           player: US,

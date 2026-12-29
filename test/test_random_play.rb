@@ -121,7 +121,12 @@ class RandomPlayTest < Struggle::Test
     end
 
     def can_stop?(arbitrator)
-      Arbitrators::ChangeInfluence === arbitrator && arbitrator.optional
+      case arbitrator
+      when Arbitrators::ChangeInfluence
+        arbitrator.optional
+      when Arbitrators::StoppingEarly
+        arbitrator.ops_counter.any_spent?
+      end
     end
 
     def move(arbitrator, instruction)

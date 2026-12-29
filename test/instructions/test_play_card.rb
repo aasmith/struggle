@@ -78,6 +78,86 @@ class InstructionTests::PlayCardTest < Struggle::Test
     assert_nil @game.hint, "Should only be worth 3 ops elsewhere"
   end
 
+  # Stopping before all of the points are spent. See Pending Rulings in
+  # RULINGS.md.
+
+  def test_can_stop_placing_influence_after_one_point
+    play USSR, "Comecon", INFLUENCE
+
+    assert_move_rejected @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, USSR, add_influence(USSR, "Finland")
+
+    assert_move_rejected @game, US,   Instructions::Noop.new
+    assert_move_accepted @game, USSR, Instructions::Noop.new
+
+    assert_influence @game, "Finland", ussr: 1
+    assert_nil @game.hint
+  end
+
+  def test_can_stop_realigning_after_one_point
+    add_us_influence "Italy"
+    play USSR, "Comecon", REALIGNMENT
+
+    assert_move_rejected @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, USSR, realign("Italy")
+
+    assert_move_rejected @game, US,   Instructions::Noop.new
+    assert_move_accepted @game, USSR, Instructions::Noop.new
+
+    assert_nil @game.hint
+  end
+
+  def test_region_bonus_cannot_be_used_to_realign_elsewhere
+    add_us_influence "Thailand", "Italy"
+    play_with_vietnam_revolts "Comecon", REALIGNMENT
+
+    3.times { assert_move_accepted @game, USSR, realign("Thailand") }
+
+    assert_move_rejected @game, USSR, realign("Italy")
+    assert_move_accepted @game, USSR, realign("Thailand")
+
+    assert_nil @game.hint
+  end
+
+  # There is a point left after paying double twice with a 4 op card.
+  def test_play_ends_when_the_region_bonus_is_not_enough_for_influence
+    add_us_influence "Vietnam", "Thailand", "Laos/Cambodia"
+    play_with_vietnam_revolts "NuclearTestBan", INFLUENCE
+
+    2.times { assert_move_accepted @game, USSR, add_influence(USSR, "Vietnam") }
+
+    assert_nil @game.hint
+  end
+
+  def test_play_ends_when_there_is_nowhere_in_the_region_to_realign
+    add_us_influence "Thailand", "Italy"
+    play_with_vietnam_revolts "Comecon", REALIGNMENT
+
+    3.times { assert_move_accepted @game, USSR, realign("Thailand") }
+
+    thailand = @game.countries.find("Thailand")
+    thailand.remove_influence(US, thailand.influence(US))
+
+    assert_nil @game.hint
+  end
+
+  def play_with_vietnam_revolts(card_ref, card_action)
+    @game.events_this_turn.add "VietnamRevolts", USSR
+    @game.countries.find("Vietnam").add_influence(USSR, 1)
+
+    play USSR, card_ref, card_action
+  end
+
+  def add_us_influence(*country_names)
+    country_names.each do |country_name|
+      @game.countries.find(country_name).add_influence(US, 10)
+    end
+  end
+
+  def realign(country_name)
+    Instructions::Realignment.new(player: USSR, country_name: country_name)
+  end
+
   def play(player, card_ref, card_action)
     @game.engine.add_work_item play_card(player, card_ref, card_action)
   end

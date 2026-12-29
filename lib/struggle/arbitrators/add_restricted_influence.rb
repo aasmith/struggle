@@ -1,5 +1,8 @@
 module Arbitrators
   class AddRestrictedInfluence < MoveArbitrator
+
+    include StoppingEarly
+
     fancy_accessor :player, :influence, :ops_counter
 
     needs :countries, :original_countries
@@ -39,6 +42,8 @@ module Arbitrators
     end
 
     def before_execute(move)
+      return if noop?(move)
+
       country = countries.find(move.instruction.country_name)
 
       @operation_points_to_deduct =
@@ -46,6 +51,8 @@ module Arbitrators
     end
 
     def after_execute(move)
+      return complete if noop?(move)
+
       country = countries.find(move.instruction.country_name)
 
       sequence = [country] * @operation_points_to_deduct
@@ -55,13 +62,28 @@ module Arbitrators
       complete if ops_counter.done?
     end
 
+    # Once nothing is affordable there is nothing left for the player to decide,
+    # even if there are still points to spend.
+
+    def complete?
+      super || nothing_affordable?
+    end
+
     def accepts?(move)
+      return true if stopping_early?(move)
+
       add_influence?(move) &&
         correct_player?(move) &&
         valid_country?(move) &&
         valid_influence?(move) &&
         valid_amount?(move) &&
         within_spending_limit?(move)
+    end
+
+    def nothing_affordable?
+      original_countries.none? do |country|
+        accessible?(country) && affordable?(1, countries.find(country.name))
+      end
     end
 
     def add_influence?(move)
@@ -79,13 +101,18 @@ module Arbitrators
     #
 
     def valid_country?(move)
-      country   = original_countries.find(move.instruction.country_name)
-      neighbors = country.neighbors.lazy.map { |n| original_countries.find(n) }
+      accessible? original_countries.find(move.instruction.country_name)
+    end
 
+    # The country should be from +original_countries+.
+
+    def accessible?(country)
       return true if country.presence?(player)
       return true if country.adjacent_superpower?(player)
-      return true if neighbors.any? { |n| n.presence?(player) }
-      return false
+
+      original_countries.any? do |other|
+        other.presence?(player) && country.neighbor?(other)
+      end
     end
 
     def valid_influence?(move)
@@ -97,9 +124,12 @@ module Arbitrators
     end
 
     def within_spending_limit?(move)
-      amount  = move.instruction.amount
       country = countries.find(move.instruction.country_name)
 
+      affordable?(move.instruction.amount, country)
+    end
+
+    def affordable?(amount, country)
       price = price_of_influence(amount, country)
 
       sequence = [country] * price

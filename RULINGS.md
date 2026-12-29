@@ -159,3 +159,15 @@ ASAP, or can the player withhold it until the next AR?
 Will assume that the player *must* play the scoring card ASAP, as a player
 cannot forgo the playing of a card per Section 5.0.
 
+---
+
+When placing influence or making realignment rolls, does the player have to use
+all of the Operations points? The rules don't say that they do, or that they can
+stop early. It matters most for realignment rolls, as they can remove the
+player's own influence.
+
+Will assume that the player can stop at any time, once they have used at least
+one point. They can't use none at all, as that would avoid playing an opponent's
+card for operations, which Ruling #2 requires. This also means that a bonus for
+using all points in a region doesn't have to be used.
+

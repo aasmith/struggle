@@ -261,6 +261,7 @@ end
 class SimpleOpsCounter
   def initialize(amount)
     @amount = amount
+    @any_spent = false
   end
 
   def accepts?(things)
@@ -269,10 +270,15 @@ class SimpleOpsCounter
 
   def accept(things)
     @amount -= things.size
+    @any_spent = true
   end
 
   def done?
     @amount.zero?
+  end
+
+  def any_spent?
+    @any_spent
   end
 end
 

@@ -1,6 +1,8 @@
 module Arbitrators
   class Realignment < MoveArbitrator
 
+    include StoppingEarly
+
     fancy_accessor :player, :ops_counter, :country_names
 
     needs :countries, :defcon, :engine
@@ -14,6 +16,8 @@ module Arbitrators
     end
 
     def before_execute(move)
+      return if noop?(move)
+
       country = countries.find(move.instruction.country_name)
 
       ops_counter.accept([country])
@@ -22,7 +26,7 @@ module Arbitrators
     end
 
     def after_execute(move)
-      complete if ops_counter.done?
+      complete if noop?(move) || ops_counter.done?
     end
 
     # Once there is nowhere left to realign there is nothing left for the
@@ -33,9 +37,7 @@ module Arbitrators
     end
 
     def accepts?(move)
-      # No need to see if the move is affordable -- each realignment
-      # costs one point, and the arbitrator will be marked as complete
-      # as soon as all points are spent.
+      return true if stopping_early?(move)
 
       realignment?(move) && correct_player?(move) && valid_country?(move)
     end
@@ -52,10 +54,12 @@ module Arbitrators
     end
 
     # Is the opponent in the country, and is the country free of DEFCON
-    # restrictions?
+    # restrictions? Can the points that are left be spent there?
 
     def realignable?(country)
-      country.presence?(player.opponent) && !defcon_affects?(country)
+      country.presence?(player.opponent) &&
+        !defcon_affects?(country) &&
+        ops_counter.accepts?([country])
     end
 
     def defcon_affects?(country)

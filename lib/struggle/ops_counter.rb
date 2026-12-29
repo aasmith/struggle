@@ -84,6 +84,12 @@ class OpsCounter
     end
   end
 
+  # Has at least one point been used?
+
+  def any_spent?
+    @used_countries.any?
+  end
+
   # Determines how many ops points are available if all points were to
   # be spent in the specified country. This is useful for determining
   # ops points where points need to be known in advance, rather than

@@ -8,9 +8,7 @@ module Events
       def action
         instructions = []
 
-        instructions << Instructions::DegradeDefcon.new(
-          cause: self
-        )
+        instructions << Instructions::DegradeDefcon.new
 
         # The award depends on DEFCON after it has been degraded, which won't
         # have happened yet. If that takes it to 1, the game ends before

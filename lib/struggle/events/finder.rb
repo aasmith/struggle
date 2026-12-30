@@ -1,35 +1,23 @@
 module Events
 
-  # Finds and instantiates events that are stored in the Events module.
+  # Finds and instantiates events that are stored in the CardEvents module.
   class Finder
 
     def initialize(injector)
       @injector = injector
     end
 
+    # Every card has an event, so this should never fail.
+    #
     # The +player+ is the one who is playing the event. Only needed if they might
     # not be the phasing player. See NeutralEvent.
 
-    def find(event_name, action = EVENT, player: nil)
-      # Spacing a card never does anything extra.
-      return if action == SPACE
-
-      namespace = case action
-                  when INFLUENCE, COUP, REALIGNMENT then OperationsEvents
-                  when EVENT                        then CardEvents
-                  else raise ArgumentError, "Invalid action #{action.inspect}"
-                  end
-
-      if namespace.constants.include? event_name.to_sym
-        event_class = namespace.const_get(event_name)
-        build event_class, player
-
-      elsif action == EVENT
-        # Event lookup should never fail. For other actions it is normal to
-        # find nothing, as few cards do anything extra when not played for
-        # the event.
-        fail "Event for #{event_name}:#{action} not found"
+    def find(card_ref, player: nil)
+      unless CardEvents.constants.include?(card_ref.to_sym)
+        fail "Event for #{card_ref} not found"
       end
+
+      build CardEvents.const_get(card_ref), player
     end
 
     def build(event_class, player)

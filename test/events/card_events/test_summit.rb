@@ -21,7 +21,7 @@ module CardEventTests
     def test_defcon_can_be_degraded
       game = game_with_rolls(us: 4, ussr: 3)
 
-      assert_move_accepted game, US, Instructions::DegradeDefcon.new(cause: nil)
+      assert_move_accepted game, US, Instructions::DegradeDefcon.new
 
       assert_equal 4, game.defcon.value
     end

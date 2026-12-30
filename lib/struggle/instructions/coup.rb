@@ -46,7 +46,7 @@ module Instructions
       end
 
       if affects_defcon?(country)
-        instructions << Instructions::DegradeDefcon.new(cause: self)
+        instructions << Instructions::DegradeDefcon.new
       end
 
       # award mil ops

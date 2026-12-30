@@ -38,14 +38,10 @@ module Instructions
 
       instructions.push(*reactions) unless second_half?
 
-      # Get the instructions for the event. There aren't any if the card is
-      # being played for operations.
-      #
-      # Execute these instructions (if any) before delegating to the
-      # influence/coup/realignment/space methods below.
+      # Delegates to one of the event/influence/coup/realignment/space methods
+      # below.
 
-      instructions.push(*events.find(card_ref, card_action, player: player))
-      instructions.push(*send(card_action))
+      instructions << send(card_action)
       instructions
     end
 
@@ -65,9 +61,8 @@ module Instructions
       current_cards.include?(card)
     end
 
-    # Nothing else to do.
     def event
-      []
+      events.find(card_ref, player: player)
     end
 
     def influence

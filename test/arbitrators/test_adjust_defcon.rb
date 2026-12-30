@@ -9,7 +9,7 @@ class ArbitratorTests::AdjustDefconTest < Struggle::Test
 
     @move = EmptyMove.new(
       player: US,
-      instruction: Instructions::DegradeDefcon.new(cause: nil)
+      instruction: Instructions::DegradeDefcon.new
     )
   end
 

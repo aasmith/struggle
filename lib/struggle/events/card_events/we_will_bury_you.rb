@@ -12,9 +12,7 @@ module Events
       def action
         instructions = []
 
-        instructions << Instructions::DegradeDefcon.new(
-          cause: self
-        )
+        instructions << Instructions::DegradeDefcon.new
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "WeWillBuryYou",

@@ -1,28 +1,24 @@
 module Instructions
+
+  # Each player has an action round, starting with the USSR. For an extra one, see
+  # OptionalActionRound.
+
   class ActionRound < Instruction
 
-    fancy_accessor :players, :number, :optional
+    fancy_accessor :number
 
-    def initialize(players: [USSR, US], number:, optional: false)
+    def initialize(number:)
       super
 
-      self.players = players
       self.number = number
-      self.optional = optional
     end
 
     def action
-      instructions = []
-
-      players.each do |player|
-        instructions << PlayerActionRound.new(
-          player: player,
-          optional: optional
-        )
-      end
-
-      instructions << ActionRoundEnd.new(number: number)
-      instructions
+      [
+        PlayerActionRound.new(player: USSR),
+        PlayerActionRound.new(player: US),
+        ActionRoundEnd.new(number: number)
+      ]
     end
 
   end

@@ -284,7 +284,7 @@ class RandomPlayTest < Struggle::Test
       when Arbitrators::AdjustDefcon
         [
           Instructions::ImproveDefcon.new(amount: 1),
-          Instructions::DegradeDefcon.new(cause: nil),
+          Instructions::DegradeDefcon.new,
           Instructions::Noop.new
         ]
 

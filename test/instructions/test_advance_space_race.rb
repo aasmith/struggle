@@ -24,19 +24,10 @@ class InstructionTests::AdvanceSpaceRaceTest < Struggle::Test
   def test_advance
     instructions = @advance.action
 
-    advertisement, vp_award = instructions
+    assert_equal 1, @race.position(USSR)
+    assert_equal 1, instructions.size
 
-    assert_equal 2, instructions.size
-
-    assert_instance_of Instructions::SpaceRaceAdvancement, advertisement
-    assert_instance_of Instructions::AwardVictoryPoints, vp_award
-
-    assert_equal USSR,   advertisement.player
-    assert_equal 1,      advertisement.position
-    assert_equal :first, advertisement.first_or_second
-
-    assert_equal USSR, vp_award.player
-    assert_equal 2,    vp_award.amount
+    assert_award_vp 2, USSR, instructions.first
   end
 
   def test_second_advancer_gets_lesser_reward
@@ -44,19 +35,24 @@ class InstructionTests::AdvanceSpaceRaceTest < Struggle::Test
 
     instructions = @advance.action
 
-    advertisement, vp_award = instructions
+    assert_equal 1, @race.position(USSR)
+    assert_equal 1, instructions.size
 
-    assert_equal 2, instructions.size
+    assert_award_vp 1, USSR, instructions.first
+  end
 
-    assert_instance_of Instructions::SpaceRaceAdvancement, advertisement
-    assert_instance_of Instructions::AwardVictoryPoints, vp_award
+  def test_multiple_advances_log_every_space
+    @race.advance(US)
 
-    assert_equal USSR,    advertisement.player
-    assert_equal 1,       advertisement.position
-    assert_equal :second, advertisement.first_or_second
+    lines = []
+    @jump.define_singleton_method(:log) { |line| lines << line }
+    @jump.action
 
-    assert_equal USSR, vp_award.player
-    assert_equal 1,    vp_award.amount
+    assert_equal [
+      "USSR is second to reach 'Earth Satellite' (position 1) on the Space Race.",
+      "USSR is first to reach 'Animal in Space' (position 2) on the Space Race.",
+      "USSR is first to reach 'Man in Space' (position 3) on the Space Race."
+    ], lines
   end
 
   def test_multiple_advances_only_gets_last_vp

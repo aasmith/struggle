@@ -9,19 +9,13 @@ class InstructionTests::CoupTest < Struggle::Test
   def test_successful_battleground_coup_degrades_defcon
     successful_coup battleground_country
 
-    degrade, others = @instructions.grep I::DegradeDefcon
-
-    assert_nil others, "Should only be one DegradeDefcon"
-    assert_instance_of I::Coup, degrade.cause
+    assert_equal 1, @instructions.grep(I::DegradeDefcon).size
   end
 
   def test_failed_battleground_coup_degrades_defcon
     failed_coup battleground_country
 
-    degrade, others = @instructions.grep I::DegradeDefcon
-
-    assert_nil others, "Should only be one DegradeDefcon"
-    assert_instance_of I::Coup, degrade.cause
+    assert_equal 1, @instructions.grep(I::DegradeDefcon).size
   end
 
   def test_successful_non_battleground_coup_doesnt_degrade_defcon

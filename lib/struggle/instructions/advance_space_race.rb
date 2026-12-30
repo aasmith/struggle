@@ -32,11 +32,12 @@ module Instructions
       spaces.times do
         first_or_second = space_race.advance(player)
 
-        instructions << SpaceRaceAdvancement.new(
-          player: player,
-          position: space_race.position(player),
-          first_or_second: first_or_second
-        )
+        log "%4s is %s to reach '%s' (position %s) on the Space Race." % [
+          player,
+          first_or_second,
+          space_race.position_name(player),
+          space_race.position(player)
+        ]
       end
 
       reward = VP_REWARDS[space_race.position(player)]

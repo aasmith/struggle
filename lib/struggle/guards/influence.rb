@@ -1,16 +1,12 @@
 module Guards
 
-  # This class doesnt really care about anything until we start
-  # checking permission modifiers.
+  # A player can always choose to place influence, as this can't leave the game
+  # waiting for a move that nobody can make.
+  #
+  # An event can restrict where it goes, such as Chernobyl. If that leaves nowhere
+  # at all, then Arbitrators::AddRestrictedInfluence is complete straight away.
 
   class Influence < Guard
-
-    # TODO check permission modifiers for AddRestrictedInfluence
-    # (hint: it's Chernobyl)
-    #
-    # Other than permission modifiers, I can't think of anything else
-    # that could prevent a player from placing influence at least
-    # somewhere on the board.
 
     def allows?
       true

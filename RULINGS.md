@@ -262,6 +262,9 @@ the assumptions that have been made.
  * The USSR gains 3 VP as the US plays a card in that round, before anything else
    happens, or when the US passes. Any VP that the US gains before that round is
    awarded as normal.
+ * If the card is an event that could bring up another card, such as Star Wars, then
+   UN Intervention can still be played in that round. The USSR only gains 3 VP once
+   another card is played, or the round is over.
  * If the US doesn't have another action round before the end of the game, then the
    3 VP are never awarded.
  * Only the US can stop it by playing UN Intervention. It makes no difference if
@@ -282,7 +285,8 @@ assumptions.
  * Flower Power applies to a war card that the US plays because of any of these. The
    exception is when Missile Envy gives the US a USSR war card. Its event doesn't
    happen, so see Ruling #9.
- * UN Intervention counts for U2 Incident, as long as it is played for the event.
+ * UN Intervention counts for U2 Incident, as long as it is played for the event. It
+   also stops We Will Bury You if this happens in the next US action round.
  * Defectors works in the same way as when it is drawn by Five Year Plan. The US
    gains 1 VP in a USSR action round, see Ruling #8. In the headline phase, it
    cancels the USSR headline if that hasn't happened yet.
@@ -303,6 +307,8 @@ assumptions.
    isn't one, then Star Wars is still removed.
  * UN Intervention can't be chosen during the headline phase, or if the US doesn't
    have a card with a USSR event to play with it.
+ * An event that is prevented can't be chosen, such as NATO before Marshall Plan or
+   Warsaw Pact Formed.
  * The chosen card is removed or discarded as usual, once its event has happened.
 
 #### Missile Envy
@@ -322,5 +328,9 @@ assumptions.
  * They no longer have to use it if it leaves their hand first, for example because
    of Terrorism.
  * They can't be forced to hold a scoring card, per rule 10.1.5. If there is no
-   other time to play one, then they can play it instead of Missile Envy.
+   other time to play one, then they can play it instead of Missile Envy. They still
+   have to use Missile Envy in the round after that, even if it is in the next turn.
+ * An extra action round counts as the next one. They can still pass, but if they
+   play a card then it has to be Missile Envy. If they pass, then they have to use it
+   in the round after that.
 

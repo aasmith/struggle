@@ -26,6 +26,20 @@ module CardEventTests
       end
     end
 
+    def test_un_intervention_counts_when_chosen_by_star_wars
+      put_in_effect @game, "U2Incident", by: USSR
+
+      @game.space_race.advance(US)
+      @game.discards << @game.cards.find_by_ref("UnIntervention")
+
+      start_action_round @game, US, holding: %w(StarWars Comecon)
+
+      assert_move_accepted @game, US, play_card(US, "StarWars", EVENT)
+      assert_move_accepted @game, US, play_card(US, "UnIntervention", EVENT)
+
+      assert_equal(-2, @game.victory_track.score)
+    end
+
     def test_un_intervention_has_to_be_played_for_the_event
       put_in_effect @game, "U2Incident", by: USSR
 

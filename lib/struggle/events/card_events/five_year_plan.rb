@@ -3,7 +3,7 @@ module Events
 
     class FiveYearPlan < Instruction
 
-      needs :events, :hands, :rng
+      needs :hands, :rng
 
       def action
         instructions = []
@@ -23,7 +23,11 @@ module Events
           if card.us?
             log "The card contains a US event."
 
-            instructions.push(*events.find(card.ref))
+            instructions << Instructions::PlayCard.new(
+                   player: US,
+                 card_ref: card.ref,
+              card_action: EVENT
+            )
           else
             log "The card does not contain a US event."
           end

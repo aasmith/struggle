@@ -170,6 +170,9 @@ class RandomPlayTest < Struggle::Test
           )
         end
 
+      when Events::CardEvents::StarWars::DiscardedEventChoice
+        play_cards(arbitrator, game.discards.map { |card| [card.ref, EVENT] })
+
       when Arbitrators::ReclaimChoice
         reclaims = game.discards.map do |card|
           Instructions::ReclaimCard.new(player: player, card_ref: card.ref)

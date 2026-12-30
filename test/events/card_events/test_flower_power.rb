@@ -77,6 +77,18 @@ module CardEventTests
       assert_equal(-2, @game.victory_track.score)
     end
 
+    # Even when it's the USSR who plays Star Wars.
+    def test_applies_to_a_war_card_chosen_by_star_wars
+      @game.space_race.advance(US)
+      @game.discards << @game.cards.find_by_ref("IndoPakistaniWar")
+
+      play USSR, "StarWars", EVENT
+
+      assert_move_accepted @game, US, play_card(US, "IndoPakistaniWar", EVENT)
+
+      assert_equal(-2, @game.victory_track.score)
+    end
+
     def test_no_vp_when_the_war_card_is_spaced
       play US, "KoreanWar", SPACE
 

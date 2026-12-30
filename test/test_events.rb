@@ -26,7 +26,7 @@ class EventsTest < Struggle::Test
 
   # Only removed when the event has an effect, which it doesn't on an empty board
   # at DEFCON 5. Otherwise they are discarded. Both have tests for this.
-  CONDITIONALLY_REMOVED = %w(KitchenDebates Wargames)
+  CONDITIONALLY_REMOVED = %w(KitchenDebates StarWars Wargames)
 
   def test_all_events_dump_card
     each_event do |name, instructions|

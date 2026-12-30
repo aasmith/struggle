@@ -60,6 +60,72 @@ module CardEventTests
       assert_equal(-3, @game.victory_track.score)
     end
 
+    # Star Wars could bring up UN Intervention, so the USSR has to wait and see.
+
+    def test_un_intervention_stops_it_when_chosen_by_star_wars
+      play_star_wars discards: %w(UnIntervention), holding: %w(KoreanWar)
+
+      assert_equal 0, @game.victory_track.score
+
+      assert_move_accepted @game, US, play_card(US, "UnIntervention", EVENT)
+      assert_move_accepted @game, US, discard(US, "KoreanWar")
+
+      assert_nil @game.hint
+      assert_equal 0, @game.victory_track.score
+
+      pass US
+      assert_equal 0, @game.victory_track.score, "Should be over"
+    end
+
+    # The US would otherwise reach 20 VP first.
+    def test_ussr_gains_three_vp_before_another_event_chosen_by_star_wars
+      @game.victory_track.award(US, 19)
+
+      play_star_wars discards: %w(UnIntervention AnEvilEmpire),
+                      holding: %w(KoreanWar)
+
+      assert_move_accepted @game, US, play_card(US, "AnEvilEmpire", EVENT)
+
+      assert_nil @game.hint
+      assert_equal 17, @game.victory_track.score
+      assert_nil @game.victory.winner
+    end
+
+    def test_ussr_gains_three_vp_after_the_round_if_star_wars_does_nothing
+      play_star_wars discards: [], holding: []
+
+      assert_nil @game.hint
+      assert_equal(-3, @game.victory_track.score)
+    end
+
+    # Five Year Plan could bring up Star Wars.
+    def test_ussr_gains_three_vp_before_an_event_drawn_by_five_year_plan
+      @game.victory_track.award(US, 19)
+      give_cards @game, USSR, "AnEvilEmpire"
+
+      play_action_round US, "FiveYearPlan", EVENT
+
+      assert_equal 17, @game.victory_track.score
+      assert_nil @game.victory.winner
+    end
+
+    # The game ends in the middle of the round, so the USSR can't be left waiting.
+    # The US gives it another 6 VP.
+    def test_ussr_gains_three_vp_before_wargames_ends_the_game
+      @game.victory_track.award(US, 8)
+      @game.defcon.set(2)
+
+      start_action_round @game, US, holding: %w(Wargames)
+
+      assert_move_accepted @game, US, play_card(US, "Wargames", EVENT)
+      assert_move_accepted @game, US,
+        Instructions::WargamesAwardVpAndEndGame.new
+
+      assert_nil @game.hint
+      assert_equal(-1, @game.victory_track.score)
+      assert_equal USSR, @game.victory.winner
+    end
+
     # When the US plays the card, it's the round after this one that matters.
     def test_starts_in_the_next_round_when_the_us_plays_the_card
       [[EVENT, INFLUENCE], [INFLUENCE, EVENT]].each do |card_actions|
@@ -124,6 +190,18 @@ module CardEventTests
       end
 
       assert_nil @game.hint, "The action round should be over"
+    end
+
+    def play_star_wars(discards:, holding:)
+      @game.space_race.advance(US)
+
+      discards.each do |card_ref|
+        @game.discards << @game.cards.find_by_ref(card_ref)
+      end
+
+      start_action_round @game, US, holding: ["StarWars", *holding]
+
+      assert_move_accepted @game, US, play_card(US, "StarWars", EVENT)
     end
 
     def play_un_intervention(player)

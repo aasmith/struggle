@@ -1,11 +1,4 @@
 class MoveArbitrator < WorkItem
-  def initialize(**args)
-    super
-
-    @stashed_moves = []
-    @executed_moves = []
-  end
-
   def accepts?(move)
     raise NotImplementedError
   end
@@ -25,22 +18,6 @@ class MoveArbitrator < WorkItem
 
   # Override in subclasses.
   def before_execute(move)
-  end
-
-  def stash(move)
-    @stashed_moves.push move
-  end
-
-  def execute_next_stashed_move
-    return unless move = @stashed_moves.pop
-
-    results = *accept(move)
-    @executed_moves.push move
-
-    # There are some things to put on the engine stack, so
-    # stop executing stuff here and let the engine run the
-    # new stuff we are about to give it.
-    results
   end
 
   def correct_player?(move)

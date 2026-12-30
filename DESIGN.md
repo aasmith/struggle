@@ -20,7 +20,20 @@ controlling interaction with the game. Such roles include: enforcing the
 placement of influence within specified parameters (i.e.  USSR to place 4
 USSR influence in Eastern Europe); coups; realignments; etc.
 
-TODO DOC Modifiers/Observers: Stack, Permission
+## Events That Stay in Effect
+
+An event that changes something later on provides a **modifier** when it is placed
+in effect, either until it is cancelled or for the rest of the turn. Other code asks
+for every modifier of a certain type when it needs them, and never for a specific
+event. For example, `Instructions::Coup` asks for each `CoupModifier` that affects
+the player.
+
+Some modifiers change a value, such as `OpsModifier` and `ScoringModifier`. Others
+limit what a player can do, such as `CardRestriction` and `Trap`, or do something
+when a card is played, such as `CardPlayReaction`.
+
+**Permission modifiers** are different, as they belong to the engine. They can reject
+any move before an arbitrator gets to see it.
 
 ## Card Disposal
 

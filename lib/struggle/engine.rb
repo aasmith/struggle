@@ -8,10 +8,8 @@ class Engine
     @work_items = Stack.new
 
     @history = []
-    @observers = []
 
     @permission_modifiers = []
-    @stack_modifiers = []
 
     # Provide a default injector that does nothing.
     self.injector = NullInjector.new(nil)
@@ -26,20 +24,6 @@ class Engine
 
   def halt
     @work_items.clear
-  end
-
-  ## Observers
-
-  def add_observer(observer)
-    @observers << observer
-  end
-
-  def notify_observers(work_item)
-    @observers.each { |o| o.notify(work_item) }
-  end
-
-  def observers
-    Observers.new(@observers)
   end
 
   ## Modifiers
@@ -97,17 +81,6 @@ class Engine
     false
   end
 
-  def add_stack_modifier(mod)
-    @stack_modifiers << mod
-  end
-
-  def notify_stack_modifiers(move)
-    @stack_modifiers.each do |mod|
-      # TODO Change this interface. Put the stuff into @work_items ourselves.
-      mod.notify(:on, move, @work_items)
-    end
-  end
-
   def accept(move)
     d "ENTERING STACK LOOP"
 
@@ -124,8 +97,6 @@ class Engine
 
           results = package_results work_item.execute
 
-          notify_observers(work_item)
-
           @history << work_item
 
           push_onto_stack(*results) if all_work_items? results
@@ -133,12 +104,8 @@ class Engine
         end
 
       elsif MoveArbitrator === work_item
-        results = package_results work_item.execute_next_stashed_move
 
-        if all_work_items? results
-          push_onto_stack(*results)
-
-        elsif work_item.complete?
+        if work_item.complete?
           @history << work_item
 
         elsif move && acceptable_anytime?(move, work_item)
@@ -159,20 +126,9 @@ class Engine
 
           push_onto_stack work_item
 
-          stack_modified = @work_items.monitor do
-            notify_stack_modifiers(move)
-          end
+          results = package_results work_item.accept(move)
 
-          if stack_modified
-            # stack has been modified, save the move inside
-            # the current work item, and continue the loop again
-            # from the top.
-            work_item.stash move
-          else
-            results = package_results work_item.accept(move)
-
-            push_onto_stack(*results) if all_work_items? results
-          end
+          push_onto_stack(*results) if all_work_items? results
 
           # Move has been used for this iteration, don't leave it lying
           # around for the next one.

@@ -183,61 +183,6 @@ class TestEngine < Struggle::Test
 
   ### MODIFIERS
 
-  # Engine stack, with one stack modifier:
-  #
-  # [arbitrator]
-  #
-  # Add a move, the modifier fires, and the stack becomes
-  #
-  # [mod-new-instr, arbitrator(with stashed move)]
-  #
-  # Execution should still continue until the stack becomes
-  #
-  # [nested-instr]
-  #
-  # [instruction1, instruction2]
-  #
-  # []
-  #
-  def test_resumed_arbitrators_can_return_instructions
-    instructions = []
-
-    instruction1 = LambdaInstruction.new { instructions << "ex1" }
-    instruction2 = LambdaInstruction.new { instructions << "ex2" }
-    nested_instr = NestingInstruction.new(instruction1, instruction2)
-
-    arbitrator = MoveAcceptor.new
-
-    move = Move.new
-    move.player = USSR
-    move.instruction = nested_instr
-
-    new_instruction = EmptyInstruction.new
-
-    mod = StackModifier.new(new_instruction)
-
-    e = Engine.new
-    e.add_stack_modifier mod
-    e.add_work_item arbitrator
-
-    e.accept move
-
-    assert_nil e.peek!, "Engine should be empty"
-
-    assert new_instruction.complete?
-
-    assert nested_instr.complete?
-    assert instruction1.complete?
-    assert instruction2.complete?
-
-    assert move.executed?
-
-    assert_equal %w(ex1 ex2), instructions, "Instructions should be in order"
-
-    assert arbitrator.complete?, "Original arbitrator should be complete"
-
-  end
-
   def test_permission_modifier_denies_move
     arbitrator = MoveAcceptor.new
     move = EmptyMove.new
@@ -269,57 +214,6 @@ class TestEngine < Struggle::Test
     refute e.peek, "Should be nothing left"
 
     refute instruction.complete?, "Should never execute"
-  end
-
-  # Engine stack, with one stack modifier:
-  #
-  # [orig-arb]
-  #
-  # Upon move, the modifier fires and the stack becomes
-  #
-  # [new-instr, new-arb, orig-arb]
-  #
-  # This game will now need one extra move to empty the stack.
-  #
-  def test_stack_modifier_adds_items_to_stack
-    orig_arbitrator = MoveAcceptor.new label: :orig
-    orig_move = EmptyMove.new label: :orig
-
-    new_instruction = EmptyInstruction.new
-    new_arbitrator = MoveAcceptor.new label: :new
-
-    mod = StackModifier.new(new_instruction, new_arbitrator)
-
-    new_move = EmptyMove.new label: :new
-
-    e = Engine.new
-    e.add_stack_modifier mod
-    e.add_work_item orig_arbitrator
-
-    e.accept orig_move
-
-    refute orig_arbitrator.complete?,
-      "Original arbitrator should not be complete"
-
-    refute orig_move.executed?,
-      "Original move should not be executed"
-
-    assert new_instruction.complete?,
-      "Newly inserted instruction should be complete"
-
-    assert_equal new_arbitrator, e.peek,
-      "Newly inserted arbitrator should be top of stack"
-
-    e.accept new_move
-
-    assert new_instruction.complete?, "New instruction should be complete"
-    assert new_arbitrator.complete?, "New move should complete new arbitrator"
-    assert new_move.executed?, "New move should be executed"
-
-    assert orig_arbitrator.complete?, "Original arb should be complete"
-    assert orig_move.executed?, "Original move should be executed"
-
-    refute e.peek, "Should be nothing left in stack"
   end
 
   def test_work_items_are_injected

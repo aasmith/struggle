@@ -76,10 +76,6 @@ class Game
     hands.get(player)
   end
 
-  def observers
-    @engine.observers
-  end
-
   def timeline
     case
     when turn.number.nil? && action_round.number.nil?

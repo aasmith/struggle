@@ -16,7 +16,6 @@ module GuardTests
       @guard = Guards::Realignment.new(@move)
 
       @guard.countries = [presence, presence, empty]
-      @guard.observers = Observers.new([])
       @guard.defcon    = BlanketDefcon.new(prevents_everything: false)
       @guard.engine    = Engine.new
     end

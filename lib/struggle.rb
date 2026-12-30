@@ -8,8 +8,6 @@ require "struggle/stack"
 require "struggle/engine"
 require "struggle/injection"
 require "struggle/arguments"
-require "struggle/observer"
-require "struggle/observers"
 
 require "struggle/move"
 require "struggle/work_item"
@@ -41,9 +39,6 @@ require "struggle/arbitrators"
 require "struggle/guards"
 require "struggle/events"
 require "struggle/modifiers"
-
-# TODO delete or graduate components out of here.
-require "struggle/models"
 
 require "struggle/data/countries"
 

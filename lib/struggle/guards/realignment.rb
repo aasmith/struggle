@@ -1,7 +1,7 @@
 module Guards
   class Realignment < Guard
 
-    needs :countries, :defcon, :observers
+    needs :countries, :defcon
 
     # All countries where the opponent has influence.
 

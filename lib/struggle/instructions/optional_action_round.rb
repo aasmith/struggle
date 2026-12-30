@@ -1,15 +1,13 @@
 module Instructions
 
   # An eighth action round for the player, if they qualify. They can pass
-  # instead of playing a card.
-  #
-  # Qualifying in more than one way still only gives a single action round.
+  # instead of playing a card. See RoundsLeft.
 
   class OptionalActionRound < Instruction
 
     fancy_accessor :player
 
-    needs :space_race, :events_this_turn
+    needs :rounds_left
 
     def initialize(player:)
       super
@@ -18,7 +16,7 @@ module Instructions
     end
 
     def action
-      if reached_space_station? || given_by_event?
+      if rounds_left.extra_round?(player)
         log "%4s gets an extra Action Round." % player
 
         PlayerActionRound.new(player: player, optional: true)
@@ -27,12 +25,5 @@ module Instructions
       end
     end
 
-    def reached_space_station?
-      space_race.bonus?(player, SpaceRace::SPACE_STATION)
-    end
-
-    def given_by_event?
-      events_this_turn.modifiers(player, ExtraActionRound).any?
-    end
   end
 end

@@ -59,7 +59,7 @@ require_relative "card_events/lone_gunman"
 require_relative "card_events/marine_barracks_bombing"
 require_relative "card_events/marshall_plan"
 require_relative "card_events/middle_east_scoring"
-require_relative "card_events/missile_envy"                     # TODO
+require_relative "card_events/missile_envy"
 require_relative "card_events/muslim_revolution"
 require_relative "card_events/nasser"
 require_relative "card_events/nato"

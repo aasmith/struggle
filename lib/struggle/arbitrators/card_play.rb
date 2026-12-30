@@ -2,9 +2,11 @@ module Arbitrators
 
   class CardPlay < MoveArbitrator
 
+    include EventRequirements
+
     fancy_accessor :player, :optional
 
-    needs :deck, :china_card, :hands, :cards, :guard_resolver, :events_in_effect
+    needs :deck, :china_card, :cards, :guard_resolver, :events_in_effect
 
     # used for tracking state over two-instruction plays
     attr_accessor :previous_card, :previous_action
@@ -82,7 +84,8 @@ module Arbitrators
       return false if incorrect_player?(move)
       return false if eventing_china_card?(move)
       return false if operating_scoring_card?(move)
-      return false if missing_opponent_card?(move)
+      return false if missing_event_requirements?(move)
+      return false if restricted?(move)
 
       playing_valid_card_allowed_by_guard?(move) ||
         (noop?(move) && !must_play?)
@@ -188,17 +191,31 @@ module Arbitrators
       card.scoring? && OPERATIONS.include?(move.instruction.card_action)
     end
 
-    # Rejects an event that has to be played along with one of the opponent's
-    # cards, if the player doesn't have any.
+    # Rejects an event that needs something else, such as one of the opponent's
+    # cards to go with it.
 
-    def missing_opponent_card?(move)
+    def missing_event_requirements?(move)
       return false unless Instructions::PlayCard === move.instruction
       return false unless move.instruction.card_action == EVENT
 
       card = cards.find_by_ref(move.instruction.card_ref)
 
-      card.needs_opponent_card? &&
-        hands.hand(player).none? { |held| held.side == player.opponent }
+      !event_requirements_met?(card, player)
+    end
+
+    # Rejects a card if an event says that the player has to use another one. Makes
+    # no difference to the second part, as the card has already been chosen.
+
+    def restricted?(move)
+      return false if second_part? || !card_play?(move)
+
+      restrictions.any? do |restriction|
+        !restriction.allows_play?(move.instruction, player)
+      end
+    end
+
+    def restrictions
+      events_in_effect.modifiers(CardRestriction)
     end
 
     alias optional? optional

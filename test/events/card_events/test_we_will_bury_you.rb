@@ -112,6 +112,28 @@ module CardEventTests
       assert_equal 0, @game.victory_track.score
     end
 
+    def test_un_intervention_stops_it_when_it_comes_from_missile_envy
+      give_cards @game, USSR, "UnIntervention"
+      start_action_round @game, US, holding: %w(MissileEnvy KoreanWar)
+
+      assert_move_accepted @game, US, play_card(US, "MissileEnvy", EVENT)
+      assert_move_accepted @game, US, discard(US, "KoreanWar")
+
+      assert_nil @game.hint
+      assert_equal 0, @game.victory_track.score
+    end
+
+    # Nothing goes with UN Intervention, so its event doesn't happen.
+    def test_un_intervention_does_not_stop_it_without_a_ussr_card
+      give_cards @game, USSR, "UnIntervention"
+      start_action_round @game, US, holding: %w(MissileEnvy)
+
+      assert_move_accepted @game, US, play_card(US, "MissileEnvy", EVENT)
+
+      assert_nil @game.hint
+      assert_equal(-3, @game.victory_track.score)
+    end
+
     def test_ussr_gains_three_vp_after_the_round_if_the_us_returns_the_card
       give_cards @game, USSR, "UnIntervention"
       start_action_round @game, US, holding: %w(GrainSalesToSoviets)

@@ -11,7 +11,7 @@ module Arbitrators
 
     fancy_accessor :player
 
-    needs :cards, :hands
+    needs :cards, :hands, :events_in_effect
 
     def initialize(player:)
       super
@@ -30,7 +30,15 @@ module Arbitrators
     def valid_card?(move)
       card = cards.find_by_ref(move.instruction.card_ref)
 
-      hands.hand(player).include?(card) && !card.prevent_in_headline?
+      hands.hand(player).include?(card) &&
+        !card.prevent_in_headline? &&
+        !restricted?(card)
+    end
+
+    def restricted?(card)
+      events_in_effect.modifiers(CardRestriction).any? do |restriction|
+        !restriction.allows_headline?(card, player)
+      end
     end
 
   end

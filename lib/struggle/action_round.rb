@@ -3,8 +3,13 @@
 # back to the start.
 
 class ActionRound
+
+  # The number of action rounds in this turn, without any extra ones.
+  attr_accessor :total
+
   def initialize
     @round = nil
+    @total = nil
   end
 
   def advance
@@ -19,6 +24,11 @@ class ActionRound
 
   def number
     @round
+  end
+
+  # How many are left this turn, including the current one?
+  def left
+    [total - number + 1, 0].max
   end
 
 end

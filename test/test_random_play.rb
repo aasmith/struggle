@@ -170,6 +170,13 @@ class RandomPlayTest < Struggle::Test
           )
         end
 
+      when Events::CardEvents::MissileEnvy::ExchangeChoice
+        arbitrator.card_refs.map do |card_ref|
+          Events::CardEvents::MissileEnvy::ExchangeCard.new(
+            player: player, card_ref: card_ref
+          )
+        end
+
       when Events::CardEvents::StarWars::DiscardedEventChoice
         play_cards(arbitrator, game.discards.map { |card| [card.ref, EVENT] })
 

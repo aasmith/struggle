@@ -39,9 +39,11 @@ module Events
 
       class DiscardedEventChoice < MoveArbitrator
 
+        include EventRequirements
+
         fancy_accessor :player
 
-        needs :cards, :discards, :hands, :headline_phase, :engine
+        needs :cards, :discards, :engine
 
         def initialize(player:)
           super
@@ -79,13 +81,8 @@ module Events
         def playable?(card)
           discards.include?(card) &&
             !card.scoring? &&
-            !(headline_phase && card.prevent_in_headline?) &&
-            !(card.needs_opponent_card? && !opponent_card_in_hand?) &&
+            event_requirements_met?(card, player) &&
             permitted?(card)
-        end
-
-        def opponent_card_in_hand?
-          hands.hand(player).any? { |card| card.side == player.opponent }
         end
 
         # The event could be prevented, such as NATO.

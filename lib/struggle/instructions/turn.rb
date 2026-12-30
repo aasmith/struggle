@@ -4,6 +4,8 @@ module Instructions
 
     fancy_accessor :num_cards, :num_rounds
 
+    needs :action_round
+
     def initialize(num_cards:, num_rounds:)
       super
 
@@ -13,6 +15,8 @@ module Instructions
 
     def action
       instructions = []
+
+      action_round.total = num_rounds
 
       instructions << ImproveDefcon.new(amount: 1)
       instructions << DealCards.new(target: num_cards)

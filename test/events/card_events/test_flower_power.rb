@@ -97,6 +97,26 @@ module CardEventTests
       assert_equal(-2, @game.victory_track.score)
     end
 
+    def test_applies_to_a_neutral_war_card_from_missile_envy
+      give_cards @game, USSR, "IndoPakistaniWar"
+
+      play US, "MissileEnvy", EVENT
+      assert_equal(-2, @game.victory_track.score)
+    end
+
+    # The US only gets the operations, so the event doesn't happen. See Ruling #9.
+    def test_no_vp_for_a_ussr_war_card_from_missile_envy
+      give_cards @game, USSR, "KoreanWar"
+
+      play US, "MissileEnvy", EVENT
+
+      assert_move_accepted @game, US, Instructions::FreeMove.new(
+        player: US, operation: :influence
+      )
+
+      assert_equal 0, @game.victory_track.score
+    end
+
     def test_no_vp_when_the_war_card_is_spaced
       play US, "KoreanWar", SPACE
 

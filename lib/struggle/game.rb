@@ -6,7 +6,7 @@ class Game
               :die, :injector, :guard_resolver, :events, :events_in_effect,
               :events_this_turn, :action_round, :headline_phase, :headlines,
               :original_countries, :final_scoring, :ops_modifiers,
-              :die_roll_modifiers
+              :die_roll_modifiers, :rounds_left
 
   # Uses a fair die, unless given another. A loaded die is handy for tests.
   #
@@ -37,6 +37,7 @@ class Game
     @events_this_turn = EventsThisTurn.new
     @ops_modifiers = OpsModifiers.new(events_this_turn)
     @die_roll_modifiers = DieRollModifiers.new(events_this_turn)
+    @rounds_left = RoundsLeft.new(action_round, space_race, events_this_turn)
     @original_countries = OriginalCountries.new
 
     @hands = Hands.new

@@ -49,8 +49,6 @@ module Events
 
         fancy_accessor :player, :card_ref, :if_returned
 
-        needs :headline_phase
-
         def initialize(player:, card_ref:, if_returned:)
           super(player: player)
 
@@ -71,10 +69,6 @@ module Events
           [take_card, *super]
         end
 
-        def accepts?(move)
-          super && !prevented_in_headline?(move)
-        end
-
         # Can the player return the card? Not once they have begun to play it.
 
         def must_play?
@@ -85,16 +79,14 @@ module Events
           move.instruction.card_ref == card_ref
         end
 
-        def prevented_in_headline?(move)
-          return false unless headline_phase && card_play?(move)
-
-          move.instruction.card_action == EVENT &&
-            cards.find_by_ref(card_ref).prevent_in_headline?
-        end
-
-        # This isn't a new action round, so nothing is waiting for it.
+        # This isn't a new action round, so nothing is waiting for it, or says which
+        # card to use.
 
         def reactions_to(move)
+          []
+        end
+
+        def restrictions
           []
         end
 

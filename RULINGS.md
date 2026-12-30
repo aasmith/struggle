@@ -324,7 +324,10 @@ assumptions.
  * If the event of the exchanged card is prevented, such as NATO, then nothing
    happens. It can't be used for operations instead.
  * If the exchanged card has the opponent's event, then its operations can't be used
-   for the space race. See Ruling #6.
+   for the space race. See Ruling #6. As with other free moves, the player doesn't
+   have to use them.
+ * Nor can the exchanged card be used for the event if it is UN Intervention, and it
+   is the headline phase, or the player has no card to go with it. Nothing happens.
  * The opponent can use Missile Envy for the space race in their next action round,
    as that is a normal card play. They can't use it as a headline instead.
  * They no longer have to use it if it leaves their hand first, for example because

@@ -123,6 +123,21 @@ module CardEventTests
       assert_equal 0, @game.victory_track.score
     end
 
+    def test_un_intervention_stops_it_when_used_with_a_card_drawn_by_grain_sales
+      give_cards @game, USSR, "KoreanWar"
+      start_action_round @game, US,
+        holding: %w(GrainSalesToSoviets UnIntervention)
+
+      assert_move_accepted @game, US,
+        play_card(US, "GrainSalesToSoviets", EVENT)
+
+      assert_move_accepted @game, US, play_card(US, "UnIntervention", EVENT)
+      assert_move_accepted @game, US, discard(US, "KoreanWar")
+
+      assert_nil @game.hint
+      assert_equal 0, @game.victory_track.score
+    end
+
     def test_un_intervention_stops_it_when_it_comes_from_missile_envy
       give_cards @game, USSR, "UnIntervention"
       start_action_round @game, US, holding: %w(MissileEnvy KoreanWar)

@@ -349,8 +349,12 @@ assumptions.
  * The US plays the card following all of the normal rules. If it is a USSR card
    played for operations, then its event also happens. It can be used for the space
    race, which counts towards the number of attempts the US has each turn.
- * UN Intervention can be played for the event with a USSR card from the US hand, but
-   not during the headline phase.
+ * If UN Intervention is drawn, then it can be played for the event with a USSR card
+   from the US hand.
+ * If a USSR card is drawn, then the US can play UN Intervention from their own hand
+   with it (FAQ v5, card 32). It has to be used with the drawn card, not another one
+   from their hand.
+ * Neither is possible during the headline phase.
  * If the card is returned, or the USSR has none, then the operations of Grain Sales
    to Soviets can't be used for the space race. See Ruling #6.
 

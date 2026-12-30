@@ -44,6 +44,9 @@ module Events
       # Waits for the player to play a card from their opponent's hand, following
       # the same rules as if it was their own. They can return it by playing a Noop
       # instruction.
+      #
+      # If it has their opponent's event, then they can play UN Intervention from
+      # their own hand to go with it.
 
       class DrawnCardPlay < Arbitrators::CardPlay
 
@@ -60,6 +63,7 @@ module Events
 
         def accept(move)
           return [*super, if_returned] if noop?(move)
+          return use_with_un_intervention(super) if own_un_intervention?(move)
 
           take_card = Instructions::RemoveCardFromHand.new(
               player: player.opponent,
@@ -67,6 +71,34 @@ module Events
           )
 
           [take_card, *super]
+        end
+
+        # The +results+ are from playing UN Intervention. It has to be used with this
+        # card, even if the player is holding another one that is suitable.
+
+        def use_with_un_intervention(results)
+          results.grep(UnIntervention).each { |event| event.card_ref = card_ref }
+
+          [KeepCard.new(player: player, card_ref: card_ref), *results]
+        end
+
+        def accepts?(move)
+          super || own_un_intervention?(move)
+        end
+
+        # Is the player using UN Intervention from their own hand to cancel the event
+        # of this card? It isn't allowed in the headline phase.
+
+        def own_un_intervention?(move)
+          return false if second_part? || headline_phase
+          return false unless card_play?(move) && correct_player?(move)
+          return false unless move.instruction.card_action == EVENT
+
+          card = cards.find_by_ref(move.instruction.card_ref)
+
+          card.ref == "UnIntervention" &&
+            hands.hand(player).include?(card) &&
+            cards.find_by_ref(card_ref).side == player.opponent
         end
 
         # Can the player return the card? Not once they have begun to play it.
@@ -88,6 +120,31 @@ module Events
 
         def restrictions
           []
+        end
+
+      end
+
+      # Moves the drawn card to the player's own hand, as that is where cards are
+      # played from.
+
+      class KeepCard < Instruction
+
+        fancy_accessor :player, :card_ref
+
+        needs :cards, :hands
+
+        def initialize(player:, card_ref:)
+          super
+
+          self.player = player
+          self.card_ref = card_ref
+        end
+
+        def action
+          card = cards.find_by_ref(card_ref)
+
+          hands.remove(player.opponent, card)
+          hands.add(player, card)
         end
 
       end

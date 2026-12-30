@@ -533,11 +533,21 @@ class RandomPlayTest < Struggle::Test
       if arbitrator.previous_card
         second_plays(arbitrator)
       elsif Events::CardEvents::GrainSalesToSoviets::DrawnCardPlay === arbitrator
-        play_cards(arbitrator,
-                   OPERATIONS_OR_EVENT.map { |a| [arbitrator.card_ref, a] })
+        drawn_card_plays(arbitrator)
       else
         first_plays(arbitrator)
       end
+    end
+
+    # The player can also use UN Intervention from their own hand.
+    def drawn_card_plays(arbitrator)
+      plays = OPERATIONS_OR_EVENT.map { |a| [arbitrator.card_ref, a] }
+
+      if game.hand(arbitrator.player).map(&:ref).include?("UnIntervention")
+        plays << ["UnIntervention", EVENT]
+      end
+
+      play_cards(arbitrator, plays)
     end
 
     def first_plays(arbitrator)

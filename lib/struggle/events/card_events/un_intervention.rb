@@ -9,10 +9,15 @@ module Events
 
       include NeutralEvent
 
+      # The only card that can be played with it. The player can choose any suitable
+      # card from their hand if there isn't one.
+
+      fancy_accessor :card_ref
+
       def action
         instructions = []
 
-        instructions << OpponentCardPlay.new(player: player)
+        instructions << OpponentCardPlay.new(player: player, card_ref: card_ref)
 
         instructions << Instructions::Discard.new(
           card_ref: "UnIntervention"
@@ -32,14 +37,15 @@ module Events
         # Not the space race, see Ruling #6.
         CARD_ACTIONS = [INFLUENCE, COUP, REALIGNMENT]
 
-        fancy_accessor :player
+        fancy_accessor :player, :card_ref
 
         needs :cards, :hands, :guard_resolver
 
-        def initialize(player:)
+        def initialize(player:, card_ref: nil)
           super
 
           self.player = player
+          self.card_ref = card_ref
         end
 
         def before_execute(move)
@@ -49,8 +55,13 @@ module Events
         def accepts?(move)
           correct_player?(move) &&
             (playing?(move) || discarding?(move)) &&
+            suitable_card?(move) &&
             opponent_card_in_hand?(move) &&
             guard_allows?(move)
+        end
+
+        def suitable_card?(move)
+          card_ref.nil? || move.instruction.card_ref == card_ref
         end
 
         def playing?(move)

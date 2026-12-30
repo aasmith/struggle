@@ -178,6 +178,84 @@ module CardEventTests
       assert_move_accepted @game, US, play("UnIntervention", INFLUENCE)
     end
 
+    # UN Intervention can also be in the US hand. It cancels the event of the drawn
+    # card, so Fidel is discarded instead of removed.
+    def test_us_can_use_their_own_un_intervention_with_the_drawn_card
+      draw_with_un_intervention "Fidel"
+
+      assert_move_accepted @game, US, play("UnIntervention", EVENT)
+      assert_move_accepted @game, US, play("Fidel", INFLUENCE)
+      assert_move_accepted @game, US, add_influence(US, "Canada", 2)
+
+      assert_nil @game.hint
+      assert_influence @game, "Cuba"
+
+      assert_empty @game.hand(US)
+      assert_empty @game.hand(USSR)
+      assert_equal %w(Fidel GrainSalesToSoviets UnIntervention), discards
+    end
+
+    def test_un_intervention_cannot_be_used_with_another_card_instead
+      draw_with_un_intervention "Fidel", also_holding: "Nasser"
+
+      assert_move_accepted @game, US, play("UnIntervention", EVENT)
+
+      assert_move_rejected @game, US, play("Nasser", INFLUENCE)
+      assert_move_rejected @game, US, discard(US, "Nasser")
+      assert_move_accepted @game, US, discard(US, "Fidel")
+
+      assert_nil @game.hint
+      assert_equal %w(Nasser), @game.hand(US).map(&:ref)
+    end
+
+    # There has to be a USSR event to cancel.
+    def test_un_intervention_cannot_be_used_when_the_drawn_card_is_not_a_ussr_card
+      %w(DuckAndCover NuclearTestBan).each do |card_ref|
+        draw_with_un_intervention card_ref, also_holding: "Nasser"
+
+        assert_move_rejected @game, US, play("UnIntervention", EVENT)
+      end
+    end
+
+    def test_un_intervention_cannot_be_used_once_the_drawn_card_is_played
+      draw_with_un_intervention "Fidel"
+
+      assert_move_accepted @game, US, play("Fidel", EVENT)
+      assert_move_rejected @game, US, play("UnIntervention", EVENT)
+    end
+
+    def test_un_intervention_is_only_used_for_the_event
+      draw_with_un_intervention "Fidel"
+
+      assert_move_rejected @game, US, play("UnIntervention", INFLUENCE)
+    end
+
+    def test_us_cannot_use_their_own_un_intervention_in_the_headline_phase
+      @game = Game.new
+      @game.engine.add_work_item Instructions::HeadlinePhase.new
+
+      choose_headline @game, USSR, "CapturedNaziScientist"
+
+      give_cards @game, USSR, "Fidel"
+      give_cards @game, US,   "UnIntervention"
+
+      choose_headline @game, US, "GrainSalesToSoviets"
+
+      assert_move_rejected @game, US, play("UnIntervention", EVENT)
+      assert_move_accepted @game, US, play("Fidel", INFLUENCE)
+    end
+
+    # In a US action round, with UN Intervention in the US hand.
+    def draw_with_un_intervention(card_ref, also_holding: [])
+      @game = Game.new
+      give_cards @game, USSR, card_ref
+
+      start_action_round @game, US,
+        holding: ["GrainSalesToSoviets", "UnIntervention", *also_holding]
+
+      assert_move_accepted @game, US, play("GrainSalesToSoviets", EVENT)
+    end
+
     def test_ussr_uses_the_operations_after_the_event
       @game = Game.new
       start_action_round @game, USSR, holding: %w(GrainSalesToSoviets Fidel)

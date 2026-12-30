@@ -97,6 +97,18 @@ module CardEventTests
       assert_equal(-2, @game.victory_track.score)
     end
 
+    # As above, the event of the war card is cancelled.
+    def test_no_vp_for_a_drawn_war_card_played_with_un_intervention
+      give_cards @game, USSR, "KoreanWar"
+
+      play US, "GrainSalesToSoviets", EVENT, holding: "UnIntervention"
+
+      assert_move_accepted @game, US, play_card(US, "UnIntervention", EVENT)
+      assert_move_accepted @game, US, play_card(US, "KoreanWar", INFLUENCE)
+
+      assert_equal 0, @game.victory_track.score
+    end
+
     def test_applies_to_a_neutral_war_card_from_missile_envy
       give_cards @game, USSR, "IndoPakistaniWar"
 

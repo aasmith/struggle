@@ -11,7 +11,7 @@ module Events
         instructions << Arbitrators::War.new(
                    player: player,
             country_names: %w(India Pakistan),
-          war_instruction: Instructions::IndoPakistaniWar
+          war_instruction: Invasion
         )
 
         instructions << Instructions::Discard.new(
@@ -19,6 +19,14 @@ module Events
         )
 
         instructions
+      end
+
+      class Invasion < Instructions::WarInvasion
+
+        def military_ops;  2    end
+        def vp_award;      2    end
+        def victory_range; 4..6 end
+
       end
 
     end

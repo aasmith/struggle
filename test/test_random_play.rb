@@ -252,7 +252,7 @@ class RandomPlayTest < Struggle::Test
       when Instructions::SetDefcon
         instruction.amount == 1
 
-      when Instructions::DegradeDefcon, Instructions::BoycottOlympicGames
+      when Instructions::DegradeDefcon, Events::CardEvents::OlympicGames::Boycott
         game.defcon.value == 2
       end
     end

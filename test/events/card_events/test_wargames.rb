@@ -25,7 +25,6 @@ module CardEventTests
       arb, _ = instructions
 
       assert_equal US, arb.player
-      assert_equal Events::CardEvents::Wargames::INPUTS, arb.allows
     end
 
     # The USSR plays the card, so the US is given 6 VP. Whoever is then ahead
@@ -76,7 +75,7 @@ module CardEventTests
       game.victory_track.award(player, vp)
 
       assert_move_accepted game, USSR,
-        Instructions::WargamesAwardVpAndEndGame.new
+        Events::CardEvents::Wargames::AwardVpAndEndGame.new
 
       assert_nil game.hint, "The US should not get to play"
 

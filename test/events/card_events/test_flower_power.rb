@@ -184,8 +184,9 @@ module CardEventTests
     end
 
     def invade(country_name)
-      assert_move_accepted @game, US,
-        Instructions::IndoPakistaniWar.new(country_name: country_name)
+      war = Events::CardEvents::IndoPakistaniWar::Invasion
+
+      assert_move_accepted @game, US, war.new(country_name: country_name)
     end
 
   end

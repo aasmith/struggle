@@ -7,6 +7,8 @@ require "helper"
 
 class NeutralEventTest < Struggle::Test
 
+  include Events::CardEvents
+
   def test_event_belongs_to_the_player
     play "NuclearTestBan"
 
@@ -17,7 +19,7 @@ class NeutralEventTest < Struggle::Test
   def test_player_fights_the_war
     play "IndoPakistaniWar", die: OneSidedDie.new(6)
 
-    war = Instructions::IndoPakistaniWar.new(country_name: "India")
+    war = IndoPakistaniWar::Invasion.new(country_name: "India")
 
     assert_move_rejected @game, USSR, war
     assert_move_accepted @game, US,   war
@@ -31,8 +33,8 @@ class NeutralEventTest < Struggle::Test
   def test_player_sponsors_the_olympic_games
     play "OlympicGames", die: ProgrammedDie.new(3, 4)
 
-    assert_move_rejected @game, US,   Instructions::SupportOlympicGames.new
-    assert_move_accepted @game, USSR, Instructions::SupportOlympicGames.new
+    assert_move_rejected @game, US,   OlympicGames::Participate.new
+    assert_move_accepted @game, USSR, OlympicGames::Participate.new
 
     assert_equal 2, @game.victory_track.score
   end
@@ -40,7 +42,7 @@ class NeutralEventTest < Struggle::Test
   def test_player_gets_the_free_move_from_a_boycott
     play "OlympicGames"
 
-    assert_move_accepted @game, USSR, Instructions::BoycottOlympicGames.new
+    assert_move_accepted @game, USSR, OlympicGames::Boycott.new
 
     assert_move_accepted @game, US, Instructions::FreeMove.new(
       player: US, operation: :influence
@@ -51,7 +53,7 @@ class NeutralEventTest < Struggle::Test
   def test_phasing_player_still_loses_at_defcon_one
     play "OlympicGames", defcon: 2
 
-    assert_move_accepted @game, USSR, Instructions::BoycottOlympicGames.new
+    assert_move_accepted @game, USSR, OlympicGames::Boycott.new
 
     assert_nil @game.hint
     assert_equal US, @game.victory.winner
@@ -62,7 +64,7 @@ class NeutralEventTest < Struggle::Test
     play "Wargames", defcon: 2
     @game.victory_track.award(US, 7)
 
-    end_game = Instructions::WargamesAwardVpAndEndGame.new
+    end_game = Wargames::AwardVpAndEndGame.new
 
     assert_move_rejected @game, USSR, end_game
     assert_move_accepted @game, US,   end_game

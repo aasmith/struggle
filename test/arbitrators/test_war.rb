@@ -6,12 +6,12 @@ class ArbitratorTests::WarTest < Struggle::Test
     @arb = Arbitrators::War.new(
       player: US,
       country_names: %w(a b),
-      war_instruction: Instructions::IranIraqWar
+      war_instruction: Events::CardEvents::IranIraqWar::Invasion
     )
 
     @move = EmptyMove.new(
       player: US,
-      instruction: Instructions::IranIraqWar.new(
+      instruction: Events::CardEvents::IranIraqWar::Invasion.new(
         country_name: "b"
       )
     )

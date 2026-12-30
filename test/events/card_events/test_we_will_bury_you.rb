@@ -183,7 +183,7 @@ module CardEventTests
 
       assert_move_accepted @game, US, play_card(US, "Wargames", EVENT)
       assert_move_accepted @game, US,
-        Instructions::WargamesAwardVpAndEndGame.new
+        Events::CardEvents::Wargames::AwardVpAndEndGame.new
 
       assert_nil @game.hint
       assert_equal(-1, @game.victory_track.score)

@@ -3,8 +3,35 @@ require "helper"
 module CardEventTests
   class OlympicGamesTest < Struggle::Test
 
+    # The USSR is the sponsor.
     def setup
       @game = game_with_event("OlympicGames")
+    end
+
+    # The sponsor rolls first, and adds two.
+
+    def test_sponsor_wins_two_vp_with_the_higher_roll
+      assert_equal(-2, score_after_rolling(3, 4))
+    end
+
+    def test_participant_wins_two_vp_with_the_higher_roll
+      assert_equal 2, score_after_rolling(3, 6)
+    end
+
+    # The first two rolls are a tie.
+    def test_ties_are_rolled_again
+      assert_equal 2, score_after_rolling(4, 6, 1, 6)
+    end
+
+    def score_after_rolling(*rolls)
+      game = game_with_event("OlympicGames", die: ProgrammedDie.new(*rolls))
+
+      assert_move_accepted game, US,
+        Events::CardEvents::OlympicGames::Participate.new
+
+      assert_nil game.hint
+
+      game.victory_track.score
     end
 
     def test_boycott_gives_sponsor_a_free_move
@@ -35,7 +62,8 @@ module CardEventTests
     end
 
     def boycott
-      assert_move_accepted @game, US, Instructions::BoycottOlympicGames.new
+      assert_move_accepted @game, US,
+        Events::CardEvents::OlympicGames::Boycott.new
     end
 
     def free_move(operation)

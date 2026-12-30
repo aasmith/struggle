@@ -7,12 +7,6 @@ module Events
 
       needs :defcon
 
-      # The event is optional, but it is all or nothing.
-      INPUTS = [
-        Instructions::WargamesAwardVpAndEndGame,
-        Instructions::Noop
-      ]
-
       def action
         instructions = []
 
@@ -21,9 +15,11 @@ module Events
             player
           ]
 
+          # The event is optional, but it is all or nothing.
+
           instructions << Arbitrators::Basic.new(
-             player: player,
-             allows: INPUTS
+            player: player,
+            allows: [AwardVpAndEndGame, Instructions::Noop]
           )
 
           instructions << Instructions::Remove.new(
@@ -42,6 +38,38 @@ module Events
         end
 
         instructions
+      end
+
+      # The +player+ gives their opponent 6 VP. Arbitrators::Basic sets the player.
+
+      class AwardVpAndEndGame < Instruction
+
+        fancy_accessor :player
+
+        def action
+          instructions = []
+
+          log "%4s chooses to award %s 6 VP and end the game!" % [
+            player,
+            player.opponent
+          ]
+
+          instructions << Instructions::AwardVictoryPoints.new(
+            player: player.opponent,
+            amount: 6
+          )
+
+          # This may not happen if the VP award leads to a VP-based victory.
+
+          instructions << Instructions::DeclareLeaderAsWinner.new(
+            reason: "Wargames"
+          )
+
+          instructions << Instructions::EndGame.new
+
+          instructions
+        end
+
       end
 
     end

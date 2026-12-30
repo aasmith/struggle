@@ -3,14 +3,16 @@ require "helper"
 module CardEventTests
   class BrushWarTest < Struggle::Test
 
+    Invasion = Events::CardEvents::BrushWar::Invasion
+
     def test_lost_on_two
-      result = invade(Instructions::BrushWar, "Nicaragua", roll: 2)
+      result = invade(Invasion, "Nicaragua", roll: 2)
 
       assert_war_loss "Nicaragua", result, military_ops: 3
     end
 
     def test_won_on_three
-      result = invade(Instructions::BrushWar, "Nicaragua", roll: 3)
+      result = invade(Invasion, "Nicaragua", roll: 3)
 
       assert_war_victory "Nicaragua", result, vp: 1, military_ops: 3
     end
@@ -35,7 +37,7 @@ module CardEventTests
     end
 
     def brush_war(country_name)
-      Instructions::BrushWar.new(country_name: country_name)
+      Invasion.new(country_name: country_name)
     end
 
   end

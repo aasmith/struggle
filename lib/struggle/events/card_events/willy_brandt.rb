@@ -3,38 +3,27 @@ module Events
 
     class WillyBrandt < Instruction
 
-      needs :events_in_effect
-
       def action
         instructions = []
 
-        if events_in_effect.include?("TearDownThisWall")
+        instructions << Instructions::PlaceInEffect.new(
+          card_ref: "WillyBrandt"
+        )
 
-          log "Tear Down This Wall is in effect."
-          log "Willy Brandt event will not be triggered."
+        instructions << Instructions::AwardVictoryPoints.new(
+          player: USSR,
+          amount: 1
+        )
 
-        else
+        instructions << Instructions::AddInfluence.new(
+             influence: USSR,
+                amount: 1,
+          country_name: "West Germany"
+        )
 
-          instructions << Instructions::PlaceInEffect.new(
-            card_ref: "WillyBrandt"
-          )
-
-          instructions << Instructions::AwardVictoryPoints.new(
-            player: USSR,
-            amount: 1
-          )
-
-          instructions << Instructions::AddInfluence.new(
-               influence: USSR,
-                  amount: 1,
-            country_name: "West Germany"
-          )
-
-          instructions << Instructions::Remove.new(
-            card_ref: "WillyBrandt"
-          )
-
-        end
+        instructions << Instructions::Remove.new(
+          card_ref: "WillyBrandt"
+        )
 
         instructions
       end

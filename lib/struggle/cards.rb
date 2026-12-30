@@ -80,6 +80,7 @@ class Cards
         phase: :early,
         ops: 3,
         side: USSR,
+        prevented_by: "TheIronLady",
       ),
       Card.new(
         ref: "Fidel",
@@ -133,6 +134,7 @@ class Cards
         phase: :early,
         ops: 2,
         side: USSR,
+        prevented_by: "CampDavidAccords",
       ),
       Card.new(
         ref: "Comecon",
@@ -206,7 +208,8 @@ class Cards
         ops: 4,
         side: US,
         remove_after_event: true,
-        display_after_event: true
+        display_after_event: true,
+        needs_event: %w(MarshallPlan WarsawPactFormed)
       ),
       Card.new(
         ref: "IndependentReds",
@@ -516,7 +519,8 @@ class Cards
         ops: 2,
         side: USSR,
         remove_after_event: true,
-        display_after_event: true
+        display_after_event: true,
+        prevented_by: "TearDownThisWall"
       ),
       Card.new(
         ref: "MuslimRevolution",
@@ -551,7 +555,8 @@ class Cards
         ops: 4,
         side: USSR,
         remove_after_event: true,
-        display_after_event: true
+        display_after_event: true,
+        prevented_by: "AnEvilEmpire"
       ),
       Card.new(
         ref: "U2Incident",
@@ -569,6 +574,7 @@ class Cards
         phase: :mid,
         ops: 3,
         side: USSR,
+        prevented_by: "NorthSeaOil",
       ),
       Card.new(
         ref: "LoneGunman",
@@ -927,6 +933,7 @@ class Cards
         ops: 2,
         side: US,
         remove_after_event: true,
+        needs_event: %w(JohnPaulIiElectedPope),
       ),
       Card.new(
         ref: "IranIraqWar",

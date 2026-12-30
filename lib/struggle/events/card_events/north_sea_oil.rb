@@ -19,11 +19,6 @@ module Events
           modifier: ExtraActionRound.new
         )
 
-        instructions << Instructions::PreventPlayOfEvent.new(
-          card_ref: "Opec",
-            reason: "North Sea Oil is in effect."
-        )
-
         instructions << Instructions::Remove.new(
           card_ref: "NorthSeaOil"
         )

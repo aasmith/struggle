@@ -8,28 +8,19 @@ module Events
 
     class FlowerPower < Instruction
 
-      needs :events_in_effect, :current_cards
+      needs :prevented_events, :current_cards
 
       def action
         instructions = []
 
-        if events_in_effect.include?("AnEvilEmpire")
-          log "An Evil Empire is in effect, Flower Power event will not execute"
+        instructions << Instructions::PlaceInEffect.new(
+          card_ref: "FlowerPower",
+          modifier: WarCardProtest.new(prevented_events, current_cards)
+        )
 
-          instructions << Instructions::Discard.new(
-            card_ref: "FlowerPower"
-          )
-
-        else
-          instructions << Instructions::PlaceInEffect.new(
-            card_ref: "FlowerPower",
-            modifier: WarCardProtest.new(events_in_effect, current_cards)
-          )
-
-          instructions << Instructions::Remove.new(
-            card_ref: "FlowerPower"
-          )
-        end
+        instructions << Instructions::Remove.new(
+          card_ref: "FlowerPower"
+        )
 
         instructions
       end
@@ -42,8 +33,8 @@ module Events
           ArabIsraeliWar KoreanWar BrushWar IndoPakistaniWar IranIraqWar
         )
 
-        def initialize(events_in_effect, current_cards)
-          @events_in_effect = events_in_effect
+        def initialize(prevented_events, current_cards)
+          @prevented_events = prevented_events
           @current_cards = current_cards
         end
 
@@ -63,12 +54,10 @@ module Events
           [Instructions::AwardVictoryPoints.new(player: USSR, amount: 2)]
         end
 
-        # See Ruling #9.
+        # Such as Arab-Israeli War after Camp David Accords. See Ruling #9.
 
         def event_cancelled?(card)
-          played_with_un_intervention? ||
-            card.ref == "ArabIsraeliWar" &&
-              @events_in_effect.include?("CampDavidAccords")
+          played_with_un_intervention? || @prevented_events.include?(card)
         end
 
         # The current cards are only those from this action round. There is no

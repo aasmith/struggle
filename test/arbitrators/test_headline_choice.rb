@@ -40,10 +40,6 @@ class ArbitratorTests::HeadlineChoiceTest < Struggle::Test
     hold US, "Nato"
     wait_for_choice US
 
-    @game.engine.add_work_item Instructions::PreventPlayOfEvent.new(
-      card_ref: "Nato", reason: "Marshall Plan has not been played."
-    )
-
     assert_move_accepted @game, US, choose(US, "Nato")
   end
 

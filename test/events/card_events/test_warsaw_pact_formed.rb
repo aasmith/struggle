@@ -55,9 +55,8 @@ module CardEventTests
         assert_move_accepted @game, USSR, remove_influence(US, name, 2)
       end
 
-      put_in_effect @game, "Nato", by: US
-
-      assert_includes @game.events_in_effect, "Nato"
+      assert_nil @game.hint
+      assert_event_allowed @game, US, "Nato"
     end
 
   end

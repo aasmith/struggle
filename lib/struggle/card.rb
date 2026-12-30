@@ -4,6 +4,10 @@ class Card
               :always_evaluate_first, :prevent_in_headline,
               :needs_opponent_card
 
+  # The event only happens after one of the events in +needs_event+, and never after
+  # the one that it is +prevented_by+. These are card refs, see PreventedEvents.
+  attr_reader :needs_event, :prevented_by
+
   alias always_evaluate_first? always_evaluate_first
   alias prevent_in_headline?   prevent_in_headline
   alias needs_opponent_card?   needs_opponent_card

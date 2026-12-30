@@ -24,16 +24,8 @@ module CardEventTests
     end
 
     def test_allows_solidarity
-      @game.engine.add_work_item(
-        Instructions::PreventPlayOfEvent.new(
-          card_ref: "Solidarity", reason: "Test"
-        )
-      )
-
       assert_nil @game.hint
-
-      assert_includes @game.events_in_effect, "JohnPaulIiElectedPope"
-      assert_empty @game.engine.permission_modifiers
+      assert_event_allowed @game, US, "Solidarity"
     end
 
   end

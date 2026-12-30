@@ -26,13 +26,5 @@ module CardEventTests
       assert_move_rejected @game, USSR, remove_influence(US, "Poland")
     end
 
-    def test_nothing_happens_after_the_iron_lady
-      @game.events_in_effect.add "TheIronLady"
-
-      assert_nil @game.hint
-
-      assert_influence @game, "France", us: 3
-    end
-
   end
 end

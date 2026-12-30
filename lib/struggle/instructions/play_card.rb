@@ -8,7 +8,7 @@ module Instructions
     fancy_accessor :player, :card_ref, :card_action
 
     needs :cards, :ops_modifiers, :events, :current_cards,
-          :events_in_effect, :events_this_turn
+          :events_in_effect, :events_this_turn, :prevented_events
 
     VALID_CARD_ACTIONS = %i(event influence coup realignment space)
 
@@ -61,8 +61,17 @@ module Instructions
       current_cards.include?(card)
     end
 
+    # A prevented event can still come up, such as when it's the opponent's card, or a
+    # headline. Nothing happens, and the card is discarded.
+
     def event
-      events.find(card_ref, player: player)
+      if prevented_events.include?(card)
+        log prevented_events.reason(card)
+
+        Discard.new(card_ref: card_ref)
+      else
+        events.find(card_ref, player: player)
+      end
     end
 
     def influence

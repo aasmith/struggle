@@ -79,7 +79,6 @@ module CardEventTests
 
     def test_prevented_events_cannot_be_chosen
       add_to_discards "Nato", "Fidel"
-      prevent "Nato"
 
       assert_move_rejected @game, US, choose("Nato")
       assert_move_accepted @game, US, choose("Fidel")
@@ -98,7 +97,6 @@ module CardEventTests
     # Otherwise the game would wait for a move that isn't allowed.
     def test_nothing_to_choose_when_every_event_is_prevented
       add_to_discards "Nato"
-      prevent "Nato"
 
       assert_nil @game.hint
     end
@@ -173,12 +171,6 @@ module CardEventTests
       card_refs.each do |card_ref|
         @game.discards << @game.cards.find_by_ref(card_ref)
       end
-    end
-
-    def prevent(card_ref)
-      @game.engine.add_work_item Instructions::PreventPlayOfEvent.new(
-        card_ref: card_ref, reason: "Because."
-      )
     end
 
     def start_headlines(ussr:)

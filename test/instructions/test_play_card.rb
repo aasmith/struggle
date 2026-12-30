@@ -89,6 +89,30 @@ class InstructionTests::PlayCardTest < Struggle::Test
     assert_move_accepted @game, USSR, play_card(USSR, "Fidel", EVENT)
   end
 
+  # The player doesn't always get to choose whether the event happens. It could be
+  # their opponent's card, or their headline.
+
+  def test_prevented_event_does_nothing_and_the_card_is_discarded
+    play USSR, "Nato", EVENT
+
+    assert_nil @game.hint
+
+    refute_includes @game.events_in_effect, "Nato"
+    assert_equal %w(Nato), @game.discards.map(&:ref)
+    assert_empty @game.removed
+  end
+
+  # The USSR would otherwise get to remove US influence.
+  def test_event_prevented_by_another_does_nothing
+    add_us_influence "Italy"
+    put_in_effect @game, "TheIronLady", by: US
+
+    play US, "SocialistGovernments", EVENT
+
+    assert_nil @game.hint
+    assert_equal %w(SocialistGovernments), @game.discards.map(&:ref)
+  end
+
   # Stopping before all of the points are spent. See Pending Rulings in
   # RULINGS.md.
 

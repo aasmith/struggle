@@ -78,8 +78,6 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
 
   # Both cards are worth 4 ops, so the US goes first.
   def test_first_headline_can_allow_the_second
-    prevent_nato
-
     headline USSR, "Nato"
     headline US,   "MarshallPlan"
 
@@ -90,8 +88,6 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
   end
 
   def test_prevented_headline_does_nothing
-    prevent_nato
-
     headline USSR, "Fidel"
     headline US,   "Nato"
 
@@ -158,13 +154,6 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
     assert @game.headline_phase.active?
 
     choose_headline @game, player, card_ref
-  end
-
-  # As happens when the game is set up.
-  def prevent_nato
-    @game.engine.add_work_item Instructions::PreventPlayOfEvent.new(
-      card_ref: "Nato", reason: "Marshall Plan has not been played."
-    )
   end
 
   def play_comecon

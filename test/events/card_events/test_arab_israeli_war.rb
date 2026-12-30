@@ -33,21 +33,10 @@ module CardEventTests
       assert won? play(roll: 5, us_controls: ["Israel"])
     end
 
-    # The US may still trigger the event, by playing the card for operations.
-    def test_nothing_happens_after_camp_david_accords
-      game = play(roll: 6, in_effect: "CampDavidAccords")
-
-      assert_influence game, "Israel", us: 2
-
-      assert_equal 0, game.victory_track.score
-      assert_equal 0, game.military_ops.value(USSR)
-    end
-
     # The US always has some influence in Israel to begin with.
-    def play(roll:, us_controls: [], in_effect: nil)
+    def play(roll:, us_controls: [])
       game = game_with_event("ArabIsraeliWar", die: OneSidedDie.new(roll))
       game.countries.find("Israel").add_influence(US, 2)
-      game.events_in_effect.add(in_effect) if in_effect
 
       us_controls.each { |name| take_control(game, US, name) }
 

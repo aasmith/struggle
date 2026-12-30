@@ -92,10 +92,6 @@ module CardEventTests
     def test_prevented_event_cannot_be_played
       give_cards @game, USSR, "Nato"
 
-      @game.engine.add_work_item Instructions::PreventPlayOfEvent.new(
-        card_ref: "Nato", reason: "Marshall Plan has not been played."
-      )
-
       assert_move_rejected @game, US, play("Nato", EVENT)
       assert_move_accepted @game, US, play("Nato", INFLUENCE)
     end

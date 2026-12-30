@@ -191,8 +191,11 @@ module Arbitrators
       card.scoring? && OPERATIONS.include?(move.instruction.card_action)
     end
 
-    # Rejects an event that needs something else, such as one of the opponent's
-    # cards to go with it.
+    # Rejects an event that is prevented, or that needs something else, such as one
+    # of the opponent's cards to go with it.
+    #
+    # The event of an opponent's card is always accepted, even if it will do nothing.
+    # It is half of playing the card, so the game would otherwise be stuck.
 
     def missing_event_requirements?(move)
       return false unless Instructions::PlayCard === move.instruction
@@ -200,7 +203,12 @@ module Arbitrators
 
       card = cards.find_by_ref(move.instruction.card_ref)
 
-      !event_requirements_met?(card, player)
+      return false if card.side == player.opponent
+      return false if event_requirements_met?(card, player)
+
+      explain_if_prevented card
+
+      true
     end
 
     # Rejects a card if an event says that the player has to use another one. Makes

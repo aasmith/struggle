@@ -92,6 +92,7 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     @arb.china_card = ChinaCard.new
     @arb.guard_resolver = FixedGuardResolver.new(AgreeableGuard.new)
     @arb.events_in_effect = EventsInEffect.new
+    @arb.prevented_events = PreventedEvents.new(cards, @arb.events_in_effect)
 
     # Give the USSR two cards
     @arb.hands.add(USSR, @arb.cards.find_by_ref("SocialistGovernments"))

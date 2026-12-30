@@ -11,28 +11,6 @@ $logging = false
 TEST_CARDS = Cards.new.freeze
 
 module Assertions
-  def assert_instruction(thing)
-    assert_kind_of Instruction, thing
-  end
-
-  def assert_permission_added(permission_name, instruction)
-    assert_instruction instruction
-    assert_instance_of Instructions::AddPermissionModifier, instruction
-    assert_equal permission_name, instruction.modifier_name
-  end
-
-  def assert_placed_in_effect(card_ref, instruction)
-    assert_instruction instruction
-    assert_instance_of Instructions::PlaceInEffect, instruction
-    assert_equal card_ref, instruction.card_ref
-  end
-
-  def assert_removed_from_play(card_ref, instruction)
-    assert_instruction instruction
-    assert_instance_of Instructions::Remove, instruction
-    assert_equal card_ref, instruction.card_ref
-  end
-
   def assert_discard(card_ref, instruction)
     assert_kind_of Instructions::Discard, instruction
     assert_equal card_ref, instruction.card_ref
@@ -104,6 +82,16 @@ module Assertions
 
     assert_move_rejected game, player, event
     assert_move_accepted game, player, influence
+  end
+
+  # Gives a player one of their own cards, expecting that it can be played for the
+  # event.
+  def assert_event_allowed(game, player, card_ref)
+    start_action_round game, player, holding: [card_ref]
+
+    assert_move_accepted game, player, Instructions::PlayCard.new(
+      player: player, card_ref: card_ref, card_action: EVENT
+    )
   end
 
   def assert_influence(game, country_name, us: 0, ussr: 0)

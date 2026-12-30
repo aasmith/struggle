@@ -43,7 +43,7 @@ module Events
 
         fancy_accessor :player
 
-        needs :cards, :discards, :engine
+        needs :cards, :discards
 
         def initialize(player:)
           super
@@ -72,32 +72,26 @@ module Events
         end
 
         def accepts?(move)
+          return false unless choosing_event?(move) && correct_player?(move)
+
+          card = cards.find_by_ref(move.instruction.card_ref)
+
+          return true if playable?(card)
+
+          explain_if_prevented card
+
+          false
+        end
+
+        def choosing_event?(move)
           Instructions::PlayCard === move.instruction &&
-            move.instruction.card_action == EVENT &&
-            correct_player?(move) &&
-            playable?(cards.find_by_ref(move.instruction.card_ref))
+            move.instruction.card_action == EVENT
         end
 
         def playable?(card)
           discards.include?(card) &&
             !card.scoring? &&
-            event_requirements_met?(card, player) &&
-            permitted?(card)
-        end
-
-        # The event could be prevented, such as NATO. That only stops the player it
-        # belongs to, as their opponent can still play the card for operations. So
-        # for a USSR event, this asks if the USSR could play it.
-
-        def permitted?(card)
-          owner = card.side || player
-
-          engine.permitted? Move.new(
-            player: owner,
-            instruction: Instructions::PlayCard.new(
-              player: owner, card_ref: card.ref, card_action: EVENT
-            )
-          )
+            event_requirements_met?(card, player)
         end
 
       end

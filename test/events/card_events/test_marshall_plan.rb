@@ -31,16 +31,10 @@ module CardEventTests
     end
 
     def test_allows_nato
-      @game.engine.add_work_item(
-        Instructions::PreventPlayOfEvent.new(card_ref: "Nato", reason: "Test")
-      )
-
       place_in_seven_countries
 
       assert_nil @game.hint
-
-      assert_includes @game.events_in_effect, "MarshallPlan"
-      assert_empty @game.engine.permission_modifiers
+      assert_event_allowed @game, US, "Nato"
     end
 
     def place_in_seven_countries

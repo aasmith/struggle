@@ -3,41 +3,33 @@ module Events
 
     class Opec < Instruction
 
-      needs :events_in_effect, :countries
+      needs :countries
 
       def action
         instructions = []
 
-        if events_in_effect.include?("NorthSeaOil")
+        vp = 0
+        opec_countries = ["Egypt", "Iran", "Libya", "Saudi Arabia",
+                          "Iraq", "Gulf States", "Venezuela"]
 
-          log "North Sea Oil is in effect, OPEC event will not execute"
+        opec_countries.each do |country_name|
+          country = countries.find(country_name)
 
-        else
+          if country.controlled_by?(USSR)
+            log "USSR gets 1 Victory Point for control of %s" % [
+              country_name
+            ]
 
-          vp = 0
-          opec_countries = ["Egypt", "Iran", "Libya", "Saudi Arabia",
-                            "Iraq", "Gulf States", "Venezuela"]
-
-          opec_countries.each do |country_name|
-            country = countries.find(country_name)
-
-            if country.controlled_by?(USSR)
-              log "USSR gets 1 Victory Point for control of %s" % [
-                country_name
-              ]
-
-              vp += 1
-            end
-
+            vp += 1
           end
 
-          if vp > 0
-            instructions << Instructions::AwardVictoryPoints.new(
-              player: USSR,
-              amount: vp
-            )
-          end
+        end
 
+        if vp > 0
+          instructions << Instructions::AwardVictoryPoints.new(
+            player: USSR,
+            amount: vp
+          )
         end
 
         instructions << Instructions::Discard.new(

@@ -3,43 +3,24 @@ require "helper"
 module CardEventTests
   class OpecTest < Struggle::Test
 
-    def test_nothing_happens_when_north_sea_oil_in_effect
-      event = Events::CardEvents::Opec.new
-      event.events_in_effect = EventsInEffect.new(["NorthSeaOil"])
-
-      instructions = event.execute
-
-      assert_equal [Instructions::Discard], instructions.map(&:class)
-    end
-
-    def test_vp_award
-
-      countries = Countries.new(
-        generate_countries(
-          "Egypt", "Iran", "Libya", "Saudi Arabia",
-          "Iraq", "Gulf States", "Venezuela"
-        )
+    # Israel isn't on the list, and the US controls Egypt.
+    def test_ussr_gets_one_vp_for_each_country_it_controls
+      game = play_with_control(
+        Events::CardEvents::Opec,
+          us: ["Egypt"],
+        ussr: ["Libya", "Iran", "Iraq", "Israel"]
       )
 
-      countries.find("Libya").add_influence(USSR, 5)
-      countries.find("Iran").add_influence(USSR, 5)
-      countries.find("Iraq").add_influence(USSR, 5)
+      assert_equal(-3, game.victory_track.score)
+      assert_equal %w(Opec), game.discards.map(&:ref)
+    end
 
-      event = Events::CardEvents::Opec.new
-      event.events_in_effect = EventsInEffect.new()
-      event.countries = countries
+    def test_no_vp_without_control
+      game = play_with_control(Events::CardEvents::Opec)
 
-      instructions = event.execute
-
-      assert_equal [Instructions::AwardVictoryPoints, Instructions::Discard],
-        instructions.map(&:class)
-
-      award, _ = instructions
-
-      assert_equal USSR, award.player
-      assert_equal 3, award.amount
+      assert_equal 0, game.victory_track.score
+      assert_equal %w(Opec), game.discards.map(&:ref)
     end
 
   end
 end
-

@@ -85,6 +85,16 @@ module CardEventTests
       assert_move_accepted @game, US, choose("Fidel")
     end
 
+    # The US could play the card for operations, when the event does nothing. Here it
+    # would be a way to avoid choosing a real event.
+    def test_prevented_ussr_events_cannot_be_chosen
+      add_to_discards "Opec", "Fidel"
+      put_in_effect @game, "NorthSeaOil", by: US
+
+      assert_move_rejected @game, US, choose("Opec")
+      assert_move_accepted @game, US, choose("Fidel")
+    end
+
     # Otherwise the game would wait for a move that isn't allowed.
     def test_nothing_to_choose_when_every_event_is_prevented
       add_to_discards "Nato"

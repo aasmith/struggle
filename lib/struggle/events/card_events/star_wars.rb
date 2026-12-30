@@ -85,13 +85,17 @@ module Events
             permitted?(card)
         end
 
-        # The event could be prevented, such as NATO.
+        # The event could be prevented, such as NATO. That only stops the player it
+        # belongs to, as their opponent can still play the card for operations. So
+        # for a USSR event, this asks if the USSR could play it.
 
         def permitted?(card)
+          owner = card.side || player
+
           engine.permitted? Move.new(
-            player: player,
+            player: owner,
             instruction: Instructions::PlayCard.new(
-              player: player, card_ref: card.ref, card_action: EVENT
+              player: owner, card_ref: card.ref, card_action: EVENT
             )
           )
         end

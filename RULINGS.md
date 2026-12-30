@@ -323,7 +323,7 @@ assumptions.
  * UN Intervention can't be chosen during the headline phase, or if the US doesn't
    have a card with a USSR event to play with it.
  * An event that is prevented can't be chosen, such as NATO before Marshall Plan or
-   Warsaw Pact Formed.
+   Warsaw Pact Formed. This includes USSR events, such as OPEC after North Sea Oil.
  * The chosen card is removed or discarded as usual, once its event has happened.
 
 #### Missile Envy

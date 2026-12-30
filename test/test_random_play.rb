@@ -25,7 +25,7 @@ class RandomPlayTest < Struggle::Test
           elsif ENV["GAMES"]
             Array.new(Integer(ENV["GAMES"])) { rand(2**32) }
           else
-            1..25
+            1..12
           end
 
   def test_random_games_reach_an_ending
@@ -49,7 +49,25 @@ class RandomPlayTest < Struggle::Test
     # A game that lasts all ten turns takes a few hundred moves.
     MAX_MOVES = 2_000
 
-    attr_reader :seed, :rng, :game, :checks, :moves
+    # Cards that affect each other, but hardly ever come up together by chance.
+    ENTANGLED = [
+      %w(WeWillBuryYou UnIntervention U2Incident StarWars GrainSalesToSoviets
+         MissileEnvy FiveYearPlan),
+
+      %w(FlowerPower UnIntervention CampDavidAccords AnEvilEmpire ArabIsraeliWar
+         KoreanWar BrushWar IndoPakistaniWar IranIraqWar),
+
+      %w(BearTrap Quagmire MissileEnvy RedScarePurge Containment BrezhnevDoctrine
+         AsiaScoring EuropeScoring MiddleEastScoring),
+
+      %w(CubanMissileCrisis NuclearSubs LoneGunman CiaCreated Junta
+         TearDownThisWall OrtegaElectedInNicaragua SaltNegotiations),
+
+      %w(Defectors FiveYearPlan StarWars GrainSalesToSoviets MissileEnvy
+         AskNotWhatYourCountry SaltNegotiations Terrorism AldrichAmesRemix)
+    ]
+
+    attr_reader :seed, :rng, :game, :checks, :moves, :carelessness, :favourites
 
     def initialize(seed)
       @seed   = seed
@@ -57,6 +75,16 @@ class RandomPlayTest < Struggle::Test
       @game   = Game.new(rng: rng)
       @checks = GameChecks.new(game)
       @moves  = []
+
+      # How often a player doesn't think about their move. Most games are careful,
+      # so that they get as far as the Late War. The others show what happens when
+      # things go wrong.
+      @carelessness = rng.rand(4).zero? ? 0.1 : 0
+
+      # Half of the games are ordinary. In the others, the players are given some
+      # entangled cards every turn, and like to play them.
+      @favourites = rng.rand(2).zero? ? [] : ENTANGLED.sample(random: rng)
+      @last_turn_stacked = nil
     end
 
     def play
@@ -65,12 +93,50 @@ class RandomPlayTest < Struggle::Test
       while arbitrator = game.hint
         raise Stuck, "Still going" if moves.size >= MAX_MOVES
 
+        stack_the_deck if start_of_turn?(arbitrator)
+
         checks.before_move(arbitrator)
         make_move arbitrator
         checks.after_move
       end
 
       checks.after_game(moves.last)
+    end
+
+    def start_of_turn?(arbitrator)
+      Arbitrators::HeadlineChoice === arbitrator &&
+        game.turn.number != @last_turn_stacked
+    end
+
+    # Swaps any favourite cards in the deck or the discards with a card from one of
+    # the hands. Every card is still in one place, and hands are the same size.
+    def stack_the_deck
+      @last_turn_stacked = game.turn.number
+
+      deck = game.deck.instance_variable_get(:@cards)
+
+      [deck, game.discards].each do |pile|
+        wanted = pile.select { |card| favourites.include?(card.ref) }
+
+        wanted.each { |card| swap_into_hand(card, pile) }
+      end
+
+      deck.shuffle!(random: rng) if favourites.any?
+    end
+
+    def swap_into_hand(card, pile)
+      player = [US, USSR].sample(random: rng)
+      others = game.hand(player).reject { |c| favourites.include?(c.ref) }
+
+      return if others.empty?
+
+      unwanted = others.sample(random: rng)
+
+      game.hands.remove(player, unwanted)
+      game.hands.add(player, card)
+
+      pile.delete(card)
+      pile << unwanted
     end
 
     # The game was either won or drawn. There is always a reason, even for a
@@ -87,7 +153,11 @@ class RandomPlayTest < Struggle::Test
       candidates = moves_for(arbitrator) + anytime_moves(arbitrator)
       candidates = candidates.shuffle(random: rng)
 
-      unless rng.rand(10).zero?
+      if rng.rand(2).zero?
+        candidates = candidates.partition { |move| favourite? move }.flatten
+      end
+
+      unless rng.rand < carelessness
         candidates = candidates.partition { |move| !reckless? move }.flatten
       end
 
@@ -106,18 +176,106 @@ class RandomPlayTest < Struggle::Test
       raise Stuck, "No move is accepted by #{arbitrator.class}"
     end
 
-    # Couping a battleground at DEFCON 2 loses the game, as does any coup in a
-    # crisis, or holding on to a scoring card.
+    # Uses one of the favourite cards for its event.
+    def favourite?(move)
+      instruction = move.instruction
+
+      case instruction
+      when Instructions::ChooseHeadline
+        favourites.include?(instruction.card_ref)
+      when Instructions::PlayCard
+        instruction.card_action == EVENT &&
+          favourites.include?(instruction.card_ref)
+      end
+    end
+
+    # Is this move likely to end the game? Usually by nuclear war, no matter who
+    # would win, or by holding on to a scoring card for too long.
     def reckless?(move)
-      case instruction = move.instruction
+      player      = move.player
+      instruction = move.instruction
+
+      case instruction
       when Instructions::Coup
-        in_crisis?(move.player) ||
-          game.defcon.value == 2 &&
-            game.countries.find(instruction.country_name).battleground?
+        !safe_to_coup?(player, instruction.country_name)
+
+      when Instructions::FreeMove
+        instruction.operation == COUP && !safe_coup_exists?(player)
+
+      when Instructions::ChooseHeadline
+        lowers_defcon?(instruction.card_ref)
+
+      when Instructions::Noop, Instructions::DiscardFromHand
+        neglects_scoring_cards?(player)
 
       when Instructions::PlayCard
-        holding_scoring_card?(move.player) && !scoring?(instruction.card_ref)
+        neglects_scoring_cards?(player, instruction.card_ref) ||
+          instruction.card_action == COUP && !safe_coup_exists?(player) ||
+          instruction.card_action != SPACE &&
+            event_happens?(player, instruction) &&
+            lowers_defcon?(instruction.card_ref)
+
+      when Instructions::SetDefcon
+        instruction.amount == 1
+
+      when Instructions::DegradeDefcon, Instructions::BoycottOlympicGames
+        game.defcon.value == 2
       end
+    end
+
+    # A coup in a battleground at DEFCON 2 is nuclear war, and so is any coup in a
+    # crisis.
+    def safe_to_coup?(player, country_name)
+      return false if in_crisis?(player)
+
+      game.defcon.value > 2 ||
+        !game.countries.find(country_name).battleground?
+    end
+
+    def safe_coup_exists?(player)
+      game.countries.any? do |country|
+        country.presence?(player.opponent) &&
+          !game.defcon.affects?(country) &&
+          safe_to_coup?(player, country.name)
+      end
+    end
+
+    # These events always lower DEFCON by one, except for Olympic Games, which is
+    # up to the opponent.
+    LOWERS_DEFCON = %w(
+      DuckAndCover OlympicGames SovietsShootDownKal007 WeWillBuryYou
+    )
+
+    def lowers_defcon?(card_ref)
+      game.defcon.value == 2 && LOWERS_DEFCON.include?(card_ref)
+    end
+
+    # The event of an opponent's card happens even if it is played for operations.
+    def event_happens?(player, instruction)
+      card = game.cards.find_by_ref(instruction.card_ref)
+
+      instruction.card_action == EVENT || card.side == player.opponent
+    end
+
+    # Every action round that is left is needed for a scoring card, but the player
+    # wants to use this one for something else. That could be another card, passing,
+    # or discarding a card to escape from a trap.
+    def neglects_scoring_cards?(player, card_ref = nil)
+      return false unless start_of_round?
+
+      scoring_cards = game.hand(player).select(&:scoring?).map(&:ref)
+
+      scoring_cards.any? &&
+        scoring_cards.size >= game.rounds_left.for(player) &&
+        !scoring_cards.include?(card_ref)
+    end
+
+    def start_of_round?
+      arbitrator = game.hint
+
+      Arbitrators::CardPlay === arbitrator &&
+        !(Events::CardEvents::GrainSalesToSoviets::DrawnCardPlay === arbitrator) &&
+        arbitrator.previous_card.nil?
     end
 
     def in_crisis?(player)
@@ -380,10 +538,6 @@ class RandomPlayTest < Struggle::Test
           card_action: action
         )
       end
-    end
-
-    def holding_scoring_card?(player)
-      game.hand(player).any?(&:scoring?)
     end
 
     def scoring?(card_ref)

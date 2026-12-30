@@ -167,6 +167,22 @@ class TestEngine < Struggle::Test
     assert arbitrator.complete?
   end
 
+  # A bug in an arbitrator should be noticed, but the player shouldn't get to skip
+  # the move that they were meant to make.
+  def test_still_waiting_after_an_error_while_checking_a_move
+    faulty = FaultyArbitrator.new
+    later  = MoveAcceptor.new
+    move   = EmptyMove.new
+
+    e = Engine.new
+    e.add_work_item faulty, later
+
+    assert_raises(FaultyArbitrator::Fault) { e.accept move }
+
+    refute move.executed?
+    assert_equal faulty, e.peek
+  end
+
   def test_halt_abandons_remaining_work
     e = Engine.new
 
@@ -216,6 +232,12 @@ class TestEngine < Struggle::Test
     end
 
     def accepts?(move) move end # true if move is not nil
+  end
+
+  class FaultyArbitrator < MoveArbitrator
+    Fault = Class.new(StandardError)
+
+    def accepts?(move) raise Fault end
   end
 
   # Only marks itself as complete once it has accepted two moves.

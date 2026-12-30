@@ -42,8 +42,7 @@ class Engine
   end
 
   # A country or card that doesn't exist is a mistake by the player, so the move
-  # should be rejected like any other. The arbitrator has already been taken off
-  # the stack, so would be lost if this raised an error.
+  # should be rejected like any other.
 
   def reject_mistakes
     yield
@@ -58,10 +57,16 @@ class Engine
     false
   end
 
+  # Works through the stack until there is an arbitrator that needs another move.
+  #
+  # An arbitrator stays on the stack until it is complete. Checking a move doesn't
+  # change anything, so if that raises an error then the game is still waiting for
+  # the same thing.
+
   def accept(move)
     d "ENTERING STACK LOOP"
 
-    while work_item = @work_items.pop do
+    while work_item = @work_items.peek do
 
       debug_start_of_iteration(work_item, move)
 
@@ -69,6 +74,8 @@ class Engine
       injector.inject(move)
 
       if Instruction === work_item
+
+        @work_items.pop
 
         results = package_results work_item.execute
 
@@ -79,13 +86,11 @@ class Engine
       elsif MoveArbitrator === work_item
 
         if work_item.complete?
+          @work_items.pop
+
           @history << work_item
 
         elsif move && acceptable_anytime?(move, work_item)
-
-          # The arbitrator is still waiting, so goes back underneath whatever
-          # this leads to.
-          push_onto_stack work_item
 
           results = package_results move.execute
 
@@ -97,8 +102,6 @@ class Engine
 
           injector.inject(move.instruction)
 
-          push_onto_stack work_item
-
           results = package_results work_item.accept(move)
 
           push_onto_stack(*results) if all_work_items? results
@@ -107,14 +110,13 @@ class Engine
           # around for the next one.
           move = nil
 
-        # Not able to accept this move, put the item back and stop the loop.
+        # Not able to accept this move, so keep waiting.
         else
           if move
             log "The move by %s was rejected" % [move.player]
             log move
           end
 
-          push_onto_stack work_item
           break
 
         end

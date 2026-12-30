@@ -43,14 +43,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   def test_influence_cannot_sneak_outside_of_initial_country_placements
     @three_countries.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(5)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @three_countries
+    arb = arbitrator(@three_countries, ops: 5)
 
     assert arb.accepts?(add_influence_to("b")),
       "Should allow influence into a neighbor"
@@ -73,14 +66,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   def test_influence_can_always_be_placed_adjacent_to_own_superpower
     @five_countries.find("c").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(5)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @five_countries
+    arb = arbitrator(@five_countries, ops: 5)
 
     assert arb.accepts?(add_influence_to("e")),
       "Should allow influence from own superpower"
@@ -111,14 +97,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     @one_country.find("a").add_influence(US, 3)
     @one_country.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(5)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @one_country
+    arb = arbitrator(@one_country, ops: 5)
 
     ## Add 1 influence at a cost of 2 points.
 
@@ -151,14 +130,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     @one_country.find("a").add_influence(US, 3)
     @one_country.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(5)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @one_country
+    arb = arbitrator(@one_country, ops: 5)
 
     ## Add all 3 influence at once, for a cost of 5 (2 + 2 + 1)
 
@@ -174,14 +146,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     @one_country.find("a").add_influence(US, 10)
     @one_country.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(5)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @one_country
+    arb = arbitrator(@one_country, ops: 5)
 
     refute arb.accepts?(add_influence_to("a", amount: 3)),
       "It should be too expensive to place 3 markers, needing 6 points"
@@ -207,15 +172,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
     @one_country.find("a").add_influence(US, 4)
     @one_country.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(7)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @one_country
-
+    arb = arbitrator(@one_country, ops: 7)
 
     ## Add 2 influence at a cost of 4 points.
 
@@ -242,14 +199,7 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
   def test_invalid_amount
     @one_country.find("a").add_influence(USSR, 1)
 
-    arb = Arbitrators::AddRestrictedInfluence.new(
-      player: USSR,
-      influence: USSR,
-      ops_counter: SimpleOpsCounter.new(1)
-    )
-
-    arb.events_this_turn = EventsThisTurn.new
-    arb.countries = @one_country
+    arb = arbitrator(@one_country, ops: 1)
 
     refute arb.accepts?(add_influence_to("a", amount: 2)),
       "Should reject a move that places too much influence"
@@ -265,36 +215,45 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
 
   end
 
-  # The engine sets the countries again before every move.
-  def test_original_countries_never_change
+  def test_checking_a_move_does_not_place_any_influence
+    @one_country.find("a").add_influence(USSR, 1)
+
+    arb = arbitrator(@one_country, ops: 5)
+
+    assert arb.accepts?(add_influence_to("a", amount: 3))
+    refute arb.accepts?(add_influence_to("a", amount: 6))
+
+    assert_equal 1, @one_country.find("a").influence(USSR)
+  end
+
+  # Waits for the USSR to place influence, as if an action round has just begun
+  # with these countries.
+
+  def arbitrator(countries, ops:)
+    @countries = countries
+
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
       influence: USSR,
-      ops_counter: SimpleOpsCounter.new(3)
+      ops_counter: SimpleOpsCounter.new(ops)
     )
 
-    arb.countries = "initial_value"
-    arb.countries = nv = "new_value"
-
-    assert_equal "initial_value", arb.original_countries,
-      "original countries should never change after initial assignment"
-
-    assert_equal "new_value", arb.countries,
-      "countries should follow the board"
-
-    refute_same nv, arb.countries,
-      "countries should be dup'd upon assignment"
+    arb.events_this_turn   = EventsThisTurn.new
+    arb.original_countries = countries.dup
+    arb.countries          = countries
+    arb
   end
 
   def add_influence_to(name, amount: 1)
-    EmptyMove.new(
-      player: USSR,
-      instruction: Instructions::AddInfluence.new(
-        influence: USSR,
-        country_name: name,
-        amount: amount
-      )
+    instruction = Instructions::AddInfluence.new(
+      influence: USSR,
+      country_name: name,
+      amount: amount
     )
+
+    instruction.countries = @countries
+
+    Move.new(player: USSR, instruction: instruction)
   end
 
 end

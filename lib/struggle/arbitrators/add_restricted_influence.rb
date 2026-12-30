@@ -7,31 +7,11 @@ module Arbitrators
 
     needs :countries, :original_countries, :events_this_turn
 
-    # The 'working set' for countries during the execution of this
-    # arbitrator.
+    # Where influence can be placed depends on +original_countries+, which are the
+    # countries as they were at the start of the action round, or headline. This
+    # prevents influence creep. See Instructions::SnapshotCountries.
     #
-    # The countries snapshot is used for calculating influence cost as
-    # placement of influence changes throughout the play.
-    #
-    # The countries snapshot is updated when adding influence
-    # to a country where influence is already placed. This keeps cost
-    # calculation accurate as influence quantity changes.
-
-    attr_accessor :countries_snapshot
-
-    # The state of the countries at the start of the action round, or headline.
-    # Outside of those, this is when the arbitrator is first invoked instead.
-    #
-    # Used to detect influence creep.
-    #
-    # The countries in this list should never be updated.
-
-    undef original_countries
-      def original_countries
-        @original_countries || @initial_countries
-      end
-
-    attr_reader :operation_points_to_deduct
+    # What it costs depends on +countries+, which are how they are right now.
 
     def initialize(player:, influence:, ops_counter:)
       super
@@ -46,20 +26,14 @@ module Arbitrators
 
       country = countries.find(move.instruction.country_name)
 
-      @operation_points_to_deduct =
-        add_influence_with_price!(move.instruction.amount, country)
+      # Has to be worked out first, as placing the influence changes the price.
+      price = price_of_influence(move.instruction.amount, country)
+
+      ops_counter.accept([country] * price)
     end
 
     def after_execute(move)
-      return complete if noop?(move)
-
-      country = countries.find(move.instruction.country_name)
-
-      sequence = [country] * @operation_points_to_deduct
-
-      ops_counter.accept(sequence)
-
-      complete if ops_counter.done?
+      complete if noop?(move) || ops_counter.done?
     end
 
     # Once nothing is affordable there is nothing left for the player to decide,
@@ -141,55 +115,25 @@ module Arbitrators
     def affordable?(amount, country)
       price = price_of_influence(amount, country)
 
-      sequence = [country] * price
-
-      ops_counter.accepts?(sequence)
+      ops_counter.accepts?([country] * price)
     end
 
-    # Adds the specified number of influence markers to the country using
-    # the current price of influence for each increment.
+    # The cost of placing this many influence markers in the country. They are
+    # placed one at a time, as the price of each one depends on those before it.
     #
-    # Returns the cost placing influence.
-    #
-    # Careful, this method has side effects -- actually places influence
-    # into the country.
+    # Uses a copy of the country, so nothing is actually placed.
 
-    def add_influence_with_price!(num_markers, country)
-      spent = 0
+    def price_of_influence(num_markers, country)
+      country = country.dup
 
-      while num_markers > 0 do
-        spent += country.price_of_influence(influence)
+      num_markers.times.sum do
+        price = country.price_of_influence(influence)
 
-        num_markers -= 1
         country.add_influence(influence, 1)
+
+        price
       end
-
-      spent
     end
-
-    # Non-destructive version of 'add_influence_with_price!'.
-
-    def add_influence_with_price(num_markers, country)
-      add_influence_with_price!(num_markers, country.dup)
-    end
-
-    alias price_of_influence add_influence_with_price
-
-    # Overwrite the countries setter to store snapshots of the countries.
-    # Duplicated so that changes are not written back to the game state.
-    #
-    # The working set always starts from the current state of the board, as
-    # influence can be removed between moves. See AnytimeMove. The initial state
-    # is only stored once.
-
-    undef countries=
-      def countries=(countries)
-        self.countries_snapshot = countries.dup
-        @initial_countries    ||= countries.dup
-      end
-
-    undef countries
-    alias countries countries_snapshot
 
   end
 

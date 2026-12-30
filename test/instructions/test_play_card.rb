@@ -169,7 +169,10 @@ class InstructionTests::PlayCardTest < Struggle::Test
   end
 
   def play(player, card_ref, card_action)
-    @game.engine.add_work_item play_card(player, card_ref, card_action)
+    @game.engine.add_work_item(
+      Instructions::SnapshotCountries.new,
+      play_card(player, card_ref, card_action)
+    )
   end
 
 end

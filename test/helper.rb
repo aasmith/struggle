@@ -94,8 +94,7 @@ module Assertions
   # Gives a player one of their own cards, expecting that it can't be played for
   # the event. It should still be possible to play it for operations.
   def assert_event_prevented(game, player, card_ref)
-    game.hands.add(player, game.cards.find_by_ref(card_ref))
-    game.engine.add_work_item Arbitrators::CardPlay.new(player: player)
+    start_action_round game, player, holding: [card_ref]
 
     event, influence = [EVENT, INFLUENCE].map do |card_action|
       Instructions::PlayCard.new(
@@ -133,8 +132,17 @@ class Struggle::Test < Minitest::Test
   # A new game that is about to play the given card's event.
   def game_with_event(card_ref, **args)
     game = Game.new(**args)
-    game.engine.add_work_item game.events.find(card_ref)
+    play_event game, card_ref
     game
+  end
+
+  # Plays the event as if it's the start of an action round or headline, so that
+  # influence can be placed afterwards.
+  def play_event(game, card_ref, **args)
+    game.engine.add_work_item(
+      Instructions::SnapshotCountries.new,
+      game.events.find(card_ref, **args)
+    )
   end
 
   def add_influence(player, country_name, amount = 1)

@@ -89,7 +89,8 @@ class NeutralEventTest < Struggle::Test
     @game = Game.new(**args)
     @game.defcon.set(defcon)
     @game.phasing_player.player = USSR
-    @game.engine.add_work_item @game.events.find(card_ref, player: US)
+
+    play_event @game, card_ref, player: US
   end
 
 end

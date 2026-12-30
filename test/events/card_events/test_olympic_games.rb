@@ -4,8 +4,7 @@ module CardEventTests
   class OlympicGamesTest < Struggle::Test
 
     def setup
-      @game = Game.new
-      @game.engine.add_work_item Events::CardEvents::OlympicGames.new
+      @game = game_with_event("OlympicGames")
     end
 
     def test_boycott_gives_sponsor_a_free_move

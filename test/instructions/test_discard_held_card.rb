@@ -67,8 +67,4 @@ class InstructionTests::DiscardHeldCardTest < Struggle::Test
     end
   end
 
-  def discard(player, card_ref)
-    Instructions::DiscardFromHand.new(player: player, card_ref: card_ref)
-  end
-
 end

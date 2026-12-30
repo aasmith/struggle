@@ -19,6 +19,7 @@ class InstructionTests::DealCardsTest < Struggle::Test
     instruction.deck  = deck
     instruction.hands = hands
     instruction.discards = []
+    instruction.events_this_turn = EventsThisTurn.new
 
     instruction.action
 
@@ -47,6 +48,7 @@ class InstructionTests::DealCardsTest < Struggle::Test
     instruction.deck  = deck
     instruction.hands = hands
     instruction.discards = []
+    instruction.events_this_turn = EventsThisTurn.new
 
     instruction.action
 
@@ -72,6 +74,7 @@ class InstructionTests::DealCardsTest < Struggle::Test
     instruction.deck  = deck
     instruction.hands = hands
     instruction.discards = []
+    instruction.events_this_turn = EventsThisTurn.new
 
     instruction.action
 
@@ -96,6 +99,7 @@ class InstructionTests::DealCardsTest < Struggle::Test
     instruction.deck  = deck
     instruction.hands = hands
     instruction.discards = discards
+    instruction.events_this_turn = EventsThisTurn.new
 
     instruction.action
 
@@ -104,6 +108,19 @@ class InstructionTests::DealCardsTest < Struggle::Test
 
     assert discards.empty?,
       "Adding discards to the deck should empty the source array"
+  end
+
+  # A new turn ends any events like this before dealing, so it only matters for
+  # events that draw cards.
+  def test_new_cards_are_shown_if_the_hand_is_revealed
+    game = Game.new
+    game.deck.add TEST_CARDS.first(4)
+    game.events_this_turn.add "AldrichAmesRemix", US, RevealedHand.new
+
+    instruction = Instructions::DealCards.new(target: 2)
+    game.injector.inject(instruction)
+
+    assert_equal [US], instruction.action.map(&:player)
   end
 
   # A hand that shares.

@@ -114,9 +114,5 @@ module CardEventTests
         play_card(player, "UnIntervention", EVENT)
     end
 
-    def discard(player, card_ref)
-      Instructions::DiscardFromHand.new(player: player, card_ref: card_ref)
-    end
-
   end
 end

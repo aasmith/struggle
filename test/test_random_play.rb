@@ -146,12 +146,20 @@ class RandomPlayTest < Struggle::Test
           Instructions::ChooseHeadline.new(player: player, card_ref: card.ref)
         end
 
-      when Arbitrators::DiscardChoice
-        discards = game.hand(player).map do |card|
-          Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
-        end
+      when Arbitrators::DiscardChoice, Arbitrators::DiscardToPrevent
+        discards_from_hand(player) << Instructions::Noop.new
 
-        discards << Instructions::Noop.new
+      when Events::CardEvents::AldrichAmesRemix::OpponentDiscardChoice
+        discards_from_hand(player.opponent)
+
+      when Events::CardEvents::LatinAmericanDebtCrisis::DoubleInfluence
+        arbitrator.country_names.map do |name|
+          Instructions::AddInfluence.new(
+               influence: player,
+                  amount: game.countries.find(name).influence(player),
+            country_name: name
+          )
+        end
 
       when Events::CardEvents::UnIntervention::OpponentCardPlay
         game.hand(player).flat_map do |card|
@@ -252,6 +260,12 @@ class RandomPlayTest < Struggle::Test
 
       else
         raise Stuck, "Don't know how to play #{arbitrator.class}"
+      end
+    end
+
+    def discards_from_hand(player)
+      game.hand(player).map do |card|
+        Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
       end
     end
 

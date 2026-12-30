@@ -21,6 +21,7 @@ require "struggle/scoring_modifier"
 require "struggle/card_play_reaction"
 require "struggle/action_round_reaction"
 require "struggle/extra_action_round"
+require "struggle/revealed_hand"
 
 require "struggle/coup_modifier"
 require "struggle/realignment_modifier"

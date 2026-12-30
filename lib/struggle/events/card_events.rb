@@ -7,23 +7,23 @@ end
 
 require_relative "card_events/abm_treaty"
 require_relative "card_events/africa_scoring"
-require_relative "card_events/aldrich_ames_remix"               # TODO
+require_relative "card_events/aldrich_ames_remix"
 require_relative "card_events/allende"
 require_relative "card_events/alliance_for_progress"
 require_relative "card_events/an_evil_empire"
 require_relative "card_events/arab_israeli_war"
 require_relative "card_events/arms_race"
 require_relative "card_events/asia_scoring"
-require_relative "card_events/ask_not_what_your_country"        # TODO
+require_relative "card_events/ask_not_what_your_country"
 require_relative "card_events/bear_trap"                        # TODO
-require_relative "card_events/blockade"                         # TODO
+require_relative "card_events/blockade"
 require_relative "card_events/brezhnev_doctrine"
 require_relative "card_events/brush_war"
 require_relative "card_events/camp_david_accords"
 require_relative "card_events/captured_nazi_scientist"
 require_relative "card_events/central_america_scoring"
 require_relative "card_events/chernobyl"
-require_relative "card_events/cia_created"                      # TODO
+require_relative "card_events/cia_created"
 require_relative "card_events/colonial_rear_guards"
 require_relative "card_events/comecon"
 require_relative "card_events/containment"
@@ -53,9 +53,9 @@ require_relative "card_events/junta"
 require_relative "card_events/kitchen_debates"
 require_relative "card_events/korean_war"
 require_relative "card_events/latin_american_death_squads"
-require_relative "card_events/latin_american_debt_crisis"       # TODO
+require_relative "card_events/latin_american_debt_crisis"
 require_relative "card_events/liberation_theology"
-require_relative "card_events/lone_gunman"                      # TODO
+require_relative "card_events/lone_gunman"
 require_relative "card_events/marine_barracks_bombing"
 require_relative "card_events/marshall_plan"
 require_relative "card_events/middle_east_scoring"

@@ -1,15 +1,24 @@
 module Events
   module CardEvents
 
-    class LoneGunman < Instruction
+    # The US reveals its hand, then the USSR gets a free move worth one operation.
+    # See Ruling #10.
 
-      needs :countries
+    class LoneGunman < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::RevealHand.new(player: US)
+
+        instructions << Arbitrators::FreeMove.new(
+          player: USSR,
+             ops: 1
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "LoneGunman"
+        )
 
         instructions
       end

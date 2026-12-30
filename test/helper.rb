@@ -155,10 +155,20 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  def discard(player, card_ref)
+    Instructions::DiscardFromHand.new(player: player, card_ref: card_ref)
+  end
+
+  def give_cards(game, player, *card_refs)
+    card_refs.each do |card_ref|
+      game.hands.add(player, game.cards.find_by_ref(card_ref))
+    end
+  end
+
   # Starts an action round for the player, after adding cards to their hand. The
   # game then waits for them to play one.
   def start_action_round(game, player, holding: [])
-    holding.each { |ref| game.hands.add(player, game.cards.find_by_ref(ref)) }
+    give_cards game, player, *holding
 
     game.engine.add_work_item(
       Instructions::PlayerActionRound.new(player: player)

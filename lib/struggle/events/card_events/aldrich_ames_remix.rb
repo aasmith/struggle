@@ -1,17 +1,65 @@
 module Events
   module CardEvents
 
-    class AldrichAmesRemix < Instruction
+    # The US reveals its hand for the rest of the turn, and the USSR chooses one of
+    # the cards to be discarded.
 
-      needs :countries
+    class AldrichAmesRemix < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::RevealHand.new(player: US)
+
+        instructions << Instructions::PlaceInEffectThisTurn.new(
+          card_ref: "AldrichAmesRemix",
+            player: US,
+          modifier: RevealedHand.new
+        )
+
+        instructions << OpponentDiscardChoice.new(player: USSR)
+
+        instructions << Instructions::Remove.new(
+          card_ref: "AldrichAmesRemix"
+        )
 
         instructions
+      end
+
+      # Waits for the player to choose a card from their opponent's hand. They
+      # can't decline, but there is nothing to choose if the hand is empty.
+
+      class OpponentDiscardChoice < MoveArbitrator
+
+        fancy_accessor :player
+
+        needs :cards, :hands
+
+        def initialize(player:)
+          super
+
+          self.player = player
+        end
+
+        def complete?
+          super || hands.hand(player.opponent).empty?
+        end
+
+        # The player makes the move, but it's their opponent who is discarding.
+
+        def accepts?(move)
+          Instructions::DiscardFromHand === move.instruction &&
+            move.player == player &&
+            move.instruction.player == player.opponent &&
+            in_opponent_hand?(move)
+        end
+
+        def in_opponent_hand?(move)
+          card = cards.find_by_ref(move.instruction.card_ref)
+
+          hands.hand(player.opponent).include?(card)
+        end
+
       end
 
     end

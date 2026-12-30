@@ -180,6 +180,26 @@ References:
 This also applies to a war card that the US plays with UN Intervention, as that
 cancels its event.
 
+### Ruling #10 - CIA Created and Lone Gunman only reveal a hand once (Official)
+
+Does the hand stay revealed for the rest of the turn? What happens if the player
+gains new cards later in the turn?
+
+References:
+
+Official FAQ, card 26 (CIA Created)
+
+#### Thus Resolved As:
+
+> "The effect of the card is not ongoing. The USSR only needs to reveal his hand at the time the CIA CREATED card is played."
+
+The FAQ also says that both cards work in the same way:
+
+> "This card and Lone Gunman (# 62) both work in the same manner."
+
+This doesn't apply to Aldrich Ames Remix. Its card text keeps the US hand revealed
+for the rest of the turn.
+
 ## Pending Rulings
 
 *Items that need a ruling.*

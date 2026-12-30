@@ -48,6 +48,25 @@ class RefereeTest < Struggle::Test
     assert_disagrees "US can't reach Ecuador", add_influence(US, "Ecuador")
   end
 
+  # Romania is next to Turkey. The US had influence there when the round began, but
+  # then removed it to cancel the crisis. Only the start of the round matters.
+  def test_influence_next_to_a_country_that_was_given_up_during_the_round
+    prepare(rolls: []) do
+      influence "Turkey", us: 2
+      put_in_effect @game, "CubanMissileCrisis", by: USSR
+    end
+
+    start_action_round @game, US, holding: %w(DuckAndCover)
+
+    make_move Events::CardEvents::CubanMissileCrisis::RemoveMissiles.new(
+      player: US, country_name: "Turkey"
+    )
+
+    make_move play_card(US, "DuckAndCover", INFLUENCE)
+
+    assert_agrees add_influence(US, "Romania")
+  end
+
   ## The value of a card
 
   # The same examples as in DESIGN.md.

@@ -123,6 +123,10 @@ class Referee
   # as a lot can happen before it waits again.
 
   def before_move(arbitrator)
+    # A player can do something else first, such as cancel the Cuban Missile Crisis.
+    # The game then waits for the same card again, but it isn't a new round.
+    still_waiting = arbitrator.equal?(@arbitrator)
+
     @arbitrator = arbitrator
 
     @board  = Board.new(game.countries)
@@ -142,7 +146,7 @@ class Referee
     @space_race = players.to_h { |p| [p, game.space_race.position(p)] }
     @attempts   = players.to_h { |p| [p, game.space_race.attempts(p)] }
 
-    @start_of_round = @board if start_of_round?
+    @start_of_round = @board if start_of_round? && !still_waiting
     @starting_board = game.headline_phase.active? ? headline_start : @start_of_round
   end
 

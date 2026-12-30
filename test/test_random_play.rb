@@ -293,6 +293,9 @@ class RandomPlayTest < Struggle::Test
     def card_plays(arbitrator)
       if arbitrator.previous_card
         second_plays(arbitrator)
+      elsif Events::CardEvents::GrainSalesToSoviets::DrawnCardPlay === arbitrator
+        play_cards(arbitrator,
+                   OPERATIONS_OR_EVENT.map { |a| [arbitrator.card_ref, a] })
       else
         first_plays(arbitrator)
       end

@@ -89,6 +89,14 @@ module CardEventTests
       assert_equal(-2, @game.victory_track.score)
     end
 
+    def test_applies_to_a_war_card_drawn_by_grain_sales
+      play USSR, "GrainSalesToSoviets", EVENT, holding: "KoreanWar"
+
+      assert_move_accepted @game, US, play_card(US, "KoreanWar", INFLUENCE)
+
+      assert_equal(-2, @game.victory_track.score)
+    end
+
     def test_no_vp_when_the_war_card_is_spaced
       play US, "KoreanWar", SPACE
 

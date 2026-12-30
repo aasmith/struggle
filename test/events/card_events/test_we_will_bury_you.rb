@@ -98,6 +98,37 @@ module CardEventTests
       assert_equal(-3, @game.victory_track.score)
     end
 
+    def test_un_intervention_stops_it_when_drawn_by_grain_sales
+      give_cards @game, USSR, "UnIntervention"
+      start_action_round @game, US, holding: %w(GrainSalesToSoviets KoreanWar)
+
+      assert_move_accepted @game, US,
+        play_card(US, "GrainSalesToSoviets", EVENT)
+
+      assert_move_accepted @game, US, play_card(US, "UnIntervention", EVENT)
+      assert_move_accepted @game, US, discard(US, "KoreanWar")
+
+      assert_nil @game.hint
+      assert_equal 0, @game.victory_track.score
+    end
+
+    def test_ussr_gains_three_vp_after_the_round_if_the_us_returns_the_card
+      give_cards @game, USSR, "UnIntervention"
+      start_action_round @game, US, holding: %w(GrainSalesToSoviets)
+
+      assert_move_accepted @game, US,
+        play_card(US, "GrainSalesToSoviets", EVENT)
+
+      assert_move_accepted @game, US, Instructions::Noop.new
+      assert_equal 0, @game.victory_track.score
+
+      # Doesn't use the operations either.
+      assert_move_accepted @game, US, Instructions::Noop.new
+
+      assert_nil @game.hint
+      assert_equal(-3, @game.victory_track.score)
+    end
+
     # Five Year Plan could bring up Star Wars.
     def test_ussr_gains_three_vp_before_an_event_drawn_by_five_year_plan
       @game.victory_track.award(US, 19)

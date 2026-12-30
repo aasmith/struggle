@@ -32,10 +32,6 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || discarding_suitable_card?(move))
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
     def discarding_suitable_card?(move)
       return false unless Instructions::DiscardFromHand === move.instruction
 

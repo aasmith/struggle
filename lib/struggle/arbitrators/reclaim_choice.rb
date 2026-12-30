@@ -25,10 +25,6 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || reclaiming?(move))
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
     def reclaiming?(move)
       return false unless Instructions::ReclaimCard === move.instruction
 

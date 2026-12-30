@@ -42,5 +42,11 @@ class MoveArbitrator < WorkItem
     !correct_player?(move)
   end
 
+  # Is the player passing, or stopping early? It's up to each arbitrator to decide
+  # if they can.
+  def noop?(move)
+    Instructions::Noop === move.instruction
+  end
+
 end
 

@@ -48,10 +48,6 @@ module Arbitrators
       guard_resolver.resolve(move, move.instruction.operation).allows?
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
   end
 end
 

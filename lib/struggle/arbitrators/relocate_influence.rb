@@ -44,10 +44,6 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || valid_relocation?(move))
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
     def valid_relocation?(move)
       return false unless Instructions::RelocateInfluence === move.instruction
 

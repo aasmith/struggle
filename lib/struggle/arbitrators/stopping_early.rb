@@ -12,9 +12,5 @@ module Arbitrators
       noop?(move) && correct_player?(move) && ops_counter.any_spent?
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
   end
 end

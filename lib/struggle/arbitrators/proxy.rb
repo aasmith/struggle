@@ -86,9 +86,5 @@ module Arbitrators
       allows_noop? && noop?(move) && correct_player?(move)
     end
 
-    def noop?(move)
-      Instructions::Noop === move.instruction
-    end
-
   end
 end

@@ -6,7 +6,7 @@ module Arbitrators
 
     fancy_accessor :player, :optional
 
-    needs :deck, :china_card, :cards, :guard_resolver, :events_in_effect
+    needs :china_card, :cards, :guard_resolver, :events_in_effect
 
     # used for tracking state over two-instruction plays
     attr_accessor :previous_card, :previous_action
@@ -101,10 +101,6 @@ module Arbitrators
 
     def playing_valid_card_allowed_by_guard?(move)
       card_play?(move) && valid_card?(move) && guard_allows?(move)
-    end
-
-    def noop?(move)
-      Instructions::Noop === move.instruction
     end
 
     def card_play?(move)

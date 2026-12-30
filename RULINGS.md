@@ -200,6 +200,19 @@ The FAQ also says that both cards work in the same way:
 This doesn't apply to Aldrich Ames Remix. Its card text keeps the US hand revealed
 for the rest of the turn.
 
+### Ruling #11 - A player in Bear Trap or Quagmire doesn't have to use Missile Envy
+
+Missile Envy has to be used for operations in the opponent's next action round. What
+if they are trapped, so can't play cards for operations?
+
+References:
+
+FAQ entry for Missile Envy
+
+#### Thus Resolved As:
+
+> "After giving your opponent the Missile Envy card (in exchange for one of his cards), the opponent only "must" use the card for Operations during his next action round if he still has the card and he is allowed to play cards for Operations. For example, if he is under a Bear Trap or Quagmire, he is free to discard the Missile Envy card for the Bear Trap or Quagmire effect."
+
 ## Pending Rulings
 
 *Items that need a ruling.*
@@ -338,4 +351,27 @@ assumptions.
  * An extra action round counts as the next one. They can still pass, but if they
    play a card then it has to be Missile Envy. If they pass, then they have to use it
    in the round after that.
+ * If they are trapped in the round when they should use it, then they no longer have
+   to, even once they have escaped. See Ruling #11.
+
+### Bear Trap and Quagmire
+
+These work in the same way, for different players. The assumptions are:
+
+ * The value of the discarded card is decided after applying modifiers, see 7.4.2.
+   For example, Red Scare/Purge can make a card worth 2 too small.
+ * The discarded card isn't played, so its event doesn't happen, and Flower Power
+   doesn't apply to it. The China Card can't be discarded.
+ * The player is only trapped in their own action rounds. They can still choose a
+   headline, and use a card or operations because of an event in the opponent's
+   action round.
+ * It is still an action round, so We Will Bury You applies if the US is trapped.
+ * Whether the player is out of appropriate cards is decided every action round. If
+   they gain another card later in the turn, then they have to discard it.
+ * If they are out of appropriate cards, then they have to play a scoring card as soon
+   as they can, as above. If they don't have one, then they pass.
+ * They can't be forced to hold a scoring card, per rule 10.1.5. If every action round
+   that is left is needed for one, then they can play it instead of discarding. They
+   don't roll, so are still trapped.
+ * They can pass an extra action round. Otherwise, it is the same as any other.
 

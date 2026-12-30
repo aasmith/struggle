@@ -24,6 +24,7 @@ require "struggle/card_restriction"
 require "struggle/event_requirements"
 require "struggle/extra_action_round"
 require "struggle/revealed_hand"
+require "struggle/trap"
 
 require "struggle/coup_modifier"
 require "struggle/realignment_modifier"

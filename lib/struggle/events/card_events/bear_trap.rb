@@ -1,15 +1,21 @@
 module Events
   module CardEvents
 
-    class BearTrap < Instruction
+    # Traps the USSR from its next action round. See Arbitrators::TrappedCardPlay.
 
-      needs :countries
+    class BearTrap < Instruction
 
       def action
         instructions = []
 
-        instructions << Instructions::Noop.new(label: "something")
-        instructions << Instructions::Noop.new(label: "dump the card")
+        instructions << Instructions::PlaceInEffect.new(
+          card_ref: "BearTrap",
+          modifier: Trap.new(player: USSR, card_ref: "BearTrap")
+        )
+
+        instructions << Instructions::Remove.new(
+          card_ref: "BearTrap"
+        )
 
         instructions
       end

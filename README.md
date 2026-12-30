@@ -23,7 +23,7 @@ Current development is focused on getting the game engine to a playable state.
 The game now supports all aspects of a player's move: events, influence,
 coups and realignments.
 
-Emphasis is currently on getting each event implemented. About 97% complete
+Emphasis is currently on getting each event implemented. About 99% complete
 so far. Grep the codebase for TODO to see what is left.
 
 Also see DESIGN.md.

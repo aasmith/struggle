@@ -39,15 +39,16 @@ module Events
         instructions
       end
 
-      # Modifiers count, see 7.4.2. Scoring cards aren't Operations cards.
+      # Scoring cards aren't Operations cards.
 
       def most_valuable_cards(holder)
-        modifiers = ops_modifiers.for(holder)
+        operations_cards = hands.get(holder).reject(&:scoring?)
 
-        hands.get(holder).
-          reject(&:scoring?).
-          group_by { |card| card.ops_counter(modifiers).base_value }.
-          max_by { |value, _| value }&.last || []
+        values = operations_cards.group_by do |card|
+          ops_modifiers.value(card, holder)
+        end
+
+        values.fetch(values.keys.max, [])
       end
 
       # Waits for the player to decide which of their cards to give up.
@@ -80,7 +81,7 @@ module Events
 
         fancy_accessor :player, :card_ref
 
-        needs :cards, :current_cards, :rounds_left
+        needs :cards, :current_cards, :rounds_left, :events_in_effect
 
         def initialize(player:, card_ref:)
           super
@@ -98,7 +99,9 @@ module Events
 
           instructions << Instructions::PlaceInEffect.new(
             card_ref: "MissileEnvy",
-            modifier: Obligation.new(player, hands, rounds_left)
+            modifier: Obligation.new(
+              player, hands, rounds_left, events_in_effect
+            )
           )
 
           instructions.push(*use(card, player.opponent))
@@ -151,7 +154,8 @@ module Events
       end
 
       # The player has to use Missile Envy for operations in their next action
-      # round, unless it has left their hand by then.
+      # round, unless it has left their hand by then, or they are trapped. See
+      # Ruling #11.
       #
       # They can't be forced to hold a scoring card (10.1.5), so can play one
       # instead if there won't be another chance. They can also pass an extra
@@ -162,10 +166,11 @@ module Events
         include ActionRoundReaction
         include CardRestriction
 
-        def initialize(player, hands, rounds_left)
+        def initialize(player, hands, rounds_left, events_in_effect)
           @player = player
           @hands = hands
           @rounds_left = rounds_left
+          @events_in_effect = events_in_effect
         end
 
         def allows_play?(play, player)
@@ -186,7 +191,9 @@ module Events
         end
 
         def applies_to?(player)
-          player == @player && hand.any? { |card| card.ref == "MissileEnvy" }
+          player == @player &&
+            hand.any? { |card| card.ref == "MissileEnvy" } &&
+            Trap.for(player, @events_in_effect).nil?
         end
 
         def using_missile_envy?(play)

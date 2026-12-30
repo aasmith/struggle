@@ -41,16 +41,8 @@ module Arbitrators
 
       card = cards.find_by_ref(move.instruction.card_ref)
 
-      hands.hand(player).include?(card) && worth_enough?(card)
-    end
-
-    # Modifiers count, see 7.4.2. Scoring cards are never worth any operations, but
-    # an OpsCounter would make them worth at least one.
-
-    def worth_enough?(card)
-      return false if card.scoring?
-
-      card.ops_counter(ops_modifiers.for(player)).base_value >= minimum_value
+      hands.hand(player).include?(card) &&
+        ops_modifiers.value(card, player) >= minimum_value
     end
 
   end

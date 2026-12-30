@@ -117,6 +117,15 @@ module CardEventTests
       assert_equal 0, @game.victory_track.score
     end
 
+    def test_no_vp_when_the_war_card_is_discarded_for_quagmire
+      put_in_effect @game, "Quagmire", by: USSR
+      start_action_round @game, US, holding: %w(BrushWar)
+
+      assert_move_accepted @game, US, discard(US, "BrushWar")
+
+      assert_equal 0, @game.victory_track.score
+    end
+
     def test_no_vp_when_the_war_card_is_spaced
       play US, "KoreanWar", SPACE
 

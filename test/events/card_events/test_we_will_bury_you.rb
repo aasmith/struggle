@@ -31,6 +31,17 @@ module CardEventTests
       assert_equal(-3, @game.victory_track.score)
     end
 
+    # A trapped round is still an action round.
+    def test_ussr_gains_three_vp_if_the_us_is_trapped_by_quagmire
+      put_in_effect @game, "Quagmire", by: USSR
+      start_action_round @game, US, holding: %w(DuckAndCover UnIntervention)
+
+      assert_move_rejected @game, US, play_card(US, "UnIntervention", EVENT)
+      assert_move_accepted @game, US, discard(US, "DuckAndCover")
+
+      assert_equal(-3, @game.victory_track.score)
+    end
+
     def test_only_affects_the_next_round
       2.times { pass US }
 

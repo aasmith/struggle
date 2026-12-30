@@ -180,6 +180,33 @@ module CardEventTests
         play_card(US, "PanamaCanalReturned", EVENT)
     end
 
+    ## Trapped by Bear Trap or Quagmire, see Ruling #11
+
+    def test_trapped_opponent_can_discard_it
+      trap_ussr_with_missile_envy
+
+      assert_move_accepted @game, USSR, discard(USSR, "MissileEnvy")
+    end
+
+    # The die always rolls a 6, so the USSR is still trapped until it's cancelled.
+    def test_trapped_opponent_does_not_have_to_use_it
+      trap_ussr_with_missile_envy
+
+      assert_move_accepted @game, USSR, discard(USSR, "Fidel")
+      assert_nil @game.hint
+
+      @game.events_in_effect.remove "BearTrap"
+
+      assert_can_play_freely USSR, "Nasser"
+    end
+
+    def trap_ussr_with_missile_envy
+      put_in_effect @game, "BearTrap", by: US
+      play_missile_envy US, against: %w(DuckAndCover Fidel Nasser)
+
+      start_action_round @game, USSR
+    end
+
     ## Holding a scoring card, see rule 10.1.5
 
     def test_scoring_card_can_be_played_instead_in_the_last_round

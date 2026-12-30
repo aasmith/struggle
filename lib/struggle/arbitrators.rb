@@ -17,6 +17,7 @@ require_relative "arbitrators/realignment"
 require_relative "arbitrators/reclaim_choice"
 require_relative "arbitrators/region_choice"
 require_relative "arbitrators/relocate_influence"
+require_relative "arbitrators/trapped_card_play"
 require_relative "arbitrators/war"
 
 require_relative "arbitrators/change_influence"

@@ -138,6 +138,15 @@ class RandomPlayTest < Struggle::Test
       player = arbitrator.player
 
       case arbitrator
+      when Arbitrators::TrappedCardPlay
+        scoring_cards = game.hand(player).select(&:scoring?)
+
+        [
+          *discards_from_hand(player),
+          *play_cards(arbitrator, scoring_cards.map { |c| [c.ref, EVENT] }),
+          Instructions::Noop.new
+        ]
+
       when Arbitrators::CardPlay
         card_plays(arbitrator) << Instructions::Noop.new
 

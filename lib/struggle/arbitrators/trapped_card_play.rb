@@ -1,0 +1,92 @@
+module Arbitrators
+
+  # Used instead of CardPlay for the action round of a player who is in a Trap.
+  #
+  # They have to discard a card that is worth enough, which gives them a chance to
+  # escape. If they don't have one, then they can only play scoring cards. This is
+  # checked again every round.
+  #
+  # The China Card is never in a hand, so it can't be discarded.
+
+  class TrappedCardPlay < CardPlay
+
+    fancy_accessor :player, :optional, :trap
+
+    needs :ops_modifiers, :rounds_left
+
+    MINIMUM_VALUE = 2
+
+    def initialize(player:, trap:, optional: false)
+      super(player: player, optional: optional)
+
+      self.trap = trap
+    end
+
+    def accept(move)
+      return super unless discard?(move)
+
+      [
+        *super,
+        Instructions::AttemptEscape.new(player: player, card_ref: trap.card_ref)
+      ]
+    end
+
+    # A discard is already written to the log by the instruction.
+
+    def before_execute(move)
+      super unless discard?(move)
+    end
+
+    # Neither a discard nor a scoring card has a second part.
+
+    def after_execute(move)
+      complete
+    end
+
+    def accepts?(move)
+      return false if incorrect_player?(move)
+
+      (noop?(move)      && !must_play?) ||
+      (discard?(move)   && discards.include?(card(move))) ||
+      (card_play?(move) && playing_scoring_card?(move))
+    end
+
+    # The player only passes if there is nothing that they can use, or if this is
+    # an extra action round.
+
+    def must_play?
+      !optional? && (discards.any? || scoring_cards.any?)
+    end
+
+    # A player can't be forced to hold a scoring card (10.1.5), so they don't have
+    # to discard if every round that is left is needed for one.
+
+    def playing_scoring_card?(move)
+      return false unless move.instruction.card_action == EVENT
+      return false unless scoring_cards.include?(card(move))
+
+      discards.empty? || scoring_cards.size >= rounds_left.for(player)
+    end
+
+    # The cards that are worth enough to discard.
+
+    def discards
+      hands.hand(player).select do |card|
+        ops_modifiers.value(card, player) >= MINIMUM_VALUE
+      end
+    end
+
+    def scoring_cards
+      hands.hand(player).select(&:scoring?)
+    end
+
+    def discard?(move)
+      Instructions::DiscardFromHand === move.instruction
+    end
+
+    def card(move)
+      cards.find_by_ref(move.instruction.card_ref)
+    end
+
+  end
+end

@@ -40,6 +40,10 @@ class Referee
       @countries.fetch(name)
     end
 
+    def countries
+      @countries.values
+    end
+
     def neighbors(country)
       country.neighbors.map { |name| self[name] }
     end
@@ -73,8 +77,10 @@ class Referee
 
     # The limit of 4 only applies to Containment and Brezhnev Doctrine. The bonuses
     # are only for spending every point in the region. See DESIGN.md.
+    #
+    # There are no +countries+ for the space race.
 
-    def value(countries)
+    def value(countries = [])
       value = @printed_value
 
       value += @events.count("Containment")
@@ -83,13 +89,17 @@ class Referee
 
       value = [value, 4].min
 
-      value += 1 if @china_card && countries.all? { |c| c.in?(Asia) }
+      value += 1 if @china_card && all_in?(Asia, countries)
 
-      if countries.all? { |c| c.in?(SoutheastAsia) }
+      if all_in?(SoutheastAsia, countries)
         value += @events.count("VietnamRevolts")
       end
 
       [value, 1].max
+    end
+
+    def all_in?(region, countries)
+      countries.any? && countries.all? { |country| country.in?(region) }
     end
 
     def spend(points, country)
@@ -129,6 +139,9 @@ class Referee
       [player, game.events_this_turn.modifiers(player, CoupModifier)]
     end
 
+    @space_race = players.to_h { |p| [p, game.space_race.position(p)] }
+    @attempts   = players.to_h { |p| [p, game.space_race.attempts(p)] }
+
     @start_of_round = @board if start_of_round?
     @starting_board = game.headline_phase.active? ? headline_start : @start_of_round
   end
@@ -139,6 +152,7 @@ class Referee
     case move.instruction
     when Instructions::PlayCard, Instructions::FreeMove
       begin_operations(move.instruction)
+      check_space_race if spacing?(move.instruction)
     when Instructions::AddInfluence
       check_influence(move.instruction) if placing_with_operations?
     when Instructions::Coup
@@ -330,6 +344,59 @@ class Referee
     bonus += 1 if country.adjacent_superpower == side
     bonus -= @events[side].count("IranContraScandal")
     bonus
+  end
+
+  ## The space race, see 6.4
+
+  # The operations needed to reach each space, and the highest roll that does.
+
+  SPACES = {
+    1 => [2, 3],
+    2 => [2, 4],
+    3 => [2, 3],
+    4 => [2, 4],
+    5 => [3, 3],
+    6 => [3, 4],
+    7 => [3, 3],
+    8 => [4, 2]
+  }
+
+  def spacing?(instruction)
+    Instructions::PlayCard === instruction && instruction.card_action == SPACE
+  end
+
+  # What the player gains is up to the Scorekeeper.
+
+  def check_space_race
+    space = @space_race[player] + 1
+
+    rule "has already reached the last space", SPACES.key?(space)
+
+    operations, highest_roll = SPACES[space]
+
+    rule "can't reach space #{space} with #{@operations.value} ops",
+      @operations.value >= operations
+
+    rule "has already had #{@attempts[player]} space race attempts",
+      @attempts[player] < attempts_allowed
+
+    rule "spaced a card, but its event still happened",
+      effects.none? { |item| item.class.name.start_with?("Events::") }
+
+    # We Will Bury You can end the game before the roll.
+    return if rolls.empty? && game.victory.reason
+
+    expect "The number of spaces advanced after rolling #{rolls.first}",
+      rolls.first <= highest_roll ? 1 : 0,
+      effects.grep(Instructions::AdvanceSpaceRace).sum(&:amount)
+  end
+
+  # Animal in Space, until the opponent reaches it as well.
+
+  def attempts_allowed
+    ahead = @space_race[player] >= 2 && @space_race[player.opponent] < 2
+
+    ahead ? 2 : 1
   end
 
   ## Both coups and realignment

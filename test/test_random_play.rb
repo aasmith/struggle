@@ -1,13 +1,15 @@
 require "helper"
 require "game_checks"
 require "referee"
+require "scorekeeper"
 
 # Plays complete games by making random moves. Finds moves that crash the game,
 # or that leave it waiting for a move that nobody can make.
 #
 # Also checks the state of the game after every move, see GameChecks. That finds
-# cards that go missing, for example. A Referee checks that some of the rules are
-# being followed. The rest need a proper test, such as what each event does.
+# cards that go missing, for example. A Referee checks that moves follow the rules,
+# and a Scorekeeper checks the points. Anything else needs a proper test, such as
+# what each event does.
 #
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
@@ -65,11 +67,14 @@ class RandomPlayTest < Struggle::Test
          TearDownThisWall OrtegaElectedInNicaragua SaltNegotiations),
 
       %w(Defectors FiveYearPlan StarWars GrainSalesToSoviets MissileEnvy
-         AskNotWhatYourCountry SaltNegotiations Terrorism AldrichAmesRemix)
+         AskNotWhatYourCountry SaltNegotiations Terrorism AldrichAmesRemix),
+
+      %w(FormosanResolution ShuttleDiplomacy AsiaScoring MiddleEastScoring
+         EuropeScoring SoutheastAsiaScoring)
     ]
 
-    attr_reader :seed, :rng, :game, :checks, :referee, :moves,
-                :carelessness, :favourites
+    attr_reader :seed, :rng, :game, :checks, :referee, :scorekeeper, :moves,
+                :carelessness, :favourites, :favourite_regions
 
     def initialize(seed)
       @seed = seed
@@ -77,10 +82,11 @@ class RandomPlayTest < Struggle::Test
 
       die = Referee::RecordedDie.new(Die.new(rng))
 
-      @game    = Game.new(rng: rng, die: die)
-      @checks  = GameChecks.new(game)
-      @referee = Referee.new(game, die)
-      @moves   = []
+      @game        = Game.new(rng: rng, die: die)
+      @checks      = GameChecks.new(game)
+      @referee     = Referee.new(game, die)
+      @scorekeeper = Scorekeeper.new(game)
+      @moves       = []
 
       # How often a player doesn't think about their move. Most games are careful,
       # so that they get as far as the Late War. The others show what happens when
@@ -91,6 +97,15 @@ class RandomPlayTest < Struggle::Test
       # entangled cards every turn, and like to play them.
       @favourites = rng.rand(2).zero? ? [] : ENTANGLED.sample(random: rng)
       @last_turn_stacked = nil
+
+      # Influence is usually spread too thinly for anyone to control a region. In
+      # half of the games, each player tries to take over one of them.
+      @favourite_regions =
+        if rng.rand(2).zero?
+          {}
+        else
+          [US, USSR].to_h { |player| [player, REGIONS.sample(random: rng)] }
+        end
     end
 
     def play
@@ -103,11 +118,13 @@ class RandomPlayTest < Struggle::Test
 
         checks.before_move(arbitrator)
         referee.before_move(arbitrator)
+        scorekeeper.before_move(arbitrator)
 
         make_move arbitrator
 
         checks.after_move
         referee.after_move(moves.last)
+        scorekeeper.after_move(moves.last)
       end
 
       checks.after_game(moves.last)
@@ -186,16 +203,23 @@ class RandomPlayTest < Struggle::Test
       raise Stuck, "No move is accepted by #{arbitrator.class}"
     end
 
-    # Uses one of the favourite cards for its event.
+    # Uses one of the favourite cards for its event, or helps the player to control
+    # their favourite region.
     def favourite?(move)
       instruction = move.instruction
 
       case instruction
+      when Instructions::AddInfluence
+        country = game.countries.find(instruction.country_name)
+
+        country.in?(favourite_regions[move.player]) &&
+          !country.controlled_by?(move.player)
       when Instructions::ChooseHeadline
         favourites.include?(instruction.card_ref)
       when Instructions::PlayCard
         instruction.card_action == EVENT &&
-          favourites.include?(instruction.card_ref)
+          favourites.include?(instruction.card_ref) ||
+          instruction.card_action == INFLUENCE && favourite_regions.any?
       end
     end
 

@@ -211,6 +211,80 @@ class RefereeTest < Struggle::Test
       realign(USSR, "Panama")
   end
 
+  ## The space race
+
+  def test_space_race
+    [[3, 1], [4, 0]].each do |roll, spaces|
+      start_space_race "Fidel", rolls: [roll]
+
+      assert_agrees play_card(USSR, "Fidel", SPACE)
+      assert_equal spaces, @game.space_race.position(USSR)
+    end
+  end
+
+  # The first space needs a 3 or less.
+  def test_space_race_with_the_wrong_result
+    start_space_race "Fidel", rolls: [4]
+
+    break_rule(@game.space_race, :entry_requirement) do |_|
+      SpaceRace::EntryRequirement.new(2, 1..6)
+    end
+
+    assert_disagrees(
+      "The number of spaces advanced after rolling 4 by USSR should be 0, " \
+      "not 1", play_card(USSR, "Fidel", SPACE)
+    )
+  end
+
+  def test_space_race_with_a_card_that_is_too_small
+    start_space_race "Nasser", rolls: [1]
+
+    allow_everything
+
+    assert_disagrees "USSR can't reach space 1 with 1 ops",
+      play_card(USSR, "Nasser", SPACE)
+  end
+
+  def test_space_race_without_an_attempt_left
+    start_space_race "Fidel", rolls: [1] do
+      @game.space_race.attempt(USSR)
+    end
+
+    allow_everything
+
+    assert_disagrees "USSR has already had 1 space race attempts",
+      play_card(USSR, "Fidel", SPACE)
+  end
+
+  # Animal in Space.
+  def test_space_race_with_a_second_attempt
+    start_space_race "Fidel", rolls: [1] do
+      2.times { @game.space_race.advance(USSR) }
+      @game.space_race.attempt(USSR)
+    end
+
+    assert_agrees play_card(USSR, "Fidel", SPACE)
+  end
+
+  def test_spaced_card_that_still_has_its_event
+    start_space_race "DuckAndCover", rolls: [1]
+
+    attempt = play_card(USSR, "DuckAndCover", SPACE)
+    break_rule(attempt, :space) { [event, super()] }
+
+    assert_disagrees "USSR spaced a card, but its event still happened", attempt
+  end
+
+  def start_space_race(card_ref, rolls:, &block)
+    prepare(rolls: rolls, &block)
+    start_action_round @game, USSR, holding: [card_ref]
+  end
+
+  # Every card can be played for anything.
+  def allow_everything
+    break_rule(@game.guard_resolver, :resolve) { |*| AgreeableGuard.new }
+  end
+
   def start_coup
     start USSR, "Comecon", COUP, rolls: [5] do
       influence "Panama", us: 1
@@ -234,17 +308,21 @@ class RefereeTest < Struggle::Test
 
   # Plays a card in a new action round, with the referee watching. The block sets up
   # the board first.
-  def start(player, card_ref, card_action, rolls: [])
+  def start(player, card_ref, card_action, rolls: [], &block)
+    prepare(rolls: rolls, &block)
+
+    start_action_round @game, player, holding: [card_ref]
+
+    make_move play_card(player, card_ref, card_action)
+  end
+
+  def prepare(rolls:)
     die = Referee::RecordedDie.new(ProgrammedDie.new(*rolls))
 
     @game    = Game.new(die: die)
     @referee = Referee.new(@game, die)
 
     yield if block_given?
-
-    start_action_round @game, player, holding: [card_ref]
-
-    make_move play_card(player, card_ref, card_action)
   end
 
   def make_move(instruction)

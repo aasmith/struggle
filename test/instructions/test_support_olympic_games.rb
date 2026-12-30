@@ -3,11 +3,13 @@ require "helper"
 module InstructionTests
   class SupportOlympicGamesTest < Struggle::Test
 
+    # The player is the one who enters the games, so their opponent is the sponsor.
+
     def test_high_roller_gets_additional_two_points_on_roll
       sponsor_olympics = Instructions::SupportOlympicGames.new
 
       sponsor_olympics.die = OneSidedDie.new(6)
-      sponsor_olympics.phasing_player = US
+      sponsor_olympics.player = USSR
 
       results = sponsor_olympics.execute
 
@@ -27,7 +29,7 @@ module InstructionTests
       # as the ProgrammedDie has no more integers left in its sequence.
 
       sponsor_olympics.die = ProgrammedDie.new(4,6)
-      sponsor_olympics.phasing_player = USSR
+      sponsor_olympics.player = US
 
       assert_raises ProgrammedDie::SequenceEmpty do
         sponsor_olympics.execute

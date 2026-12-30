@@ -267,3 +267,60 @@ the assumptions that have been made.
  * Only the US can stop it by playing UN Intervention. It makes no difference if
    the USSR does.
 
+### Grain Sales to Soviets, Star Wars and Missile Envy
+
+These all play a card in an unusual way, sometimes in the opponent's action round.
+Where there is a rule or ruling to follow, it is mentioned. The rest are
+assumptions.
+
+#### Playing an event out of turn
+
+ * When the USSR plays Grain Sales to Soviets or Star Wars, the US can end up
+   playing an event in a USSR action round. The US is the player for everything
+   that the event does. The USSR is still the phasing player, so it loses the game
+   if DEFCON reaches 1.
+ * Flower Power applies to a war card that the US plays because of any of these. The
+   exception is when Missile Envy gives the US a USSR war card. Its event doesn't
+   happen, so see Ruling #9.
+ * UN Intervention counts for U2 Incident, as long as it is played for the event.
+ * Defectors works in the same way as when it is drawn by Five Year Plan. The US
+   gains 1 VP in a USSR action round, see Ruling #8. In the headline phase, it
+   cancels the USSR headline if that hasn't happened yet.
+
+#### Grain Sales to Soviets
+
+ * The US plays the card following all of the normal rules. If it is a USSR card
+   played for operations, then its event also happens. It can be used for the space
+   race, which counts towards the number of attempts the US has each turn.
+ * If the card is returned, or the USSR has none, then the operations of Grain Sales
+   to Soviets can't be used for the space race. See Ruling #6.
+
+#### Star Wars
+
+ * The US has to be strictly ahead on the space race. Otherwise the event doesn't
+   happen, and the card is discarded instead of removed.
+ * The US has to choose a card if there is one, which can be a USSR event. If there
+   isn't one, then Star Wars is still removed.
+ * UN Intervention can't be chosen during the headline phase, or if the US doesn't
+   have a card with a USSR event to play with it.
+ * The chosen card is removed or discarded as usual, once its event has happened.
+
+#### Missile Envy
+
+ * The highest value card is decided after applying the opponent's modifiers, see
+   7.4.2. For example, if Containment is in effect then the US can choose between a
+   card worth 3 and a card worth 4.
+ * The opponent only has a choice when there is a tie.
+ * Scoring cards are not Operations cards. If the opponent has nothing else, then
+   nothing happens, and Missile Envy is discarded.
+ * If the event of the exchanged card is prevented, such as NATO, then nothing
+   happens. It can't be used for operations instead.
+ * If the exchanged card has the opponent's event, then its operations can't be used
+   for the space race. See Ruling #6.
+ * The opponent can use Missile Envy for the space race in their next action round,
+   as that is a normal card play. They can't use it as a headline instead.
+ * They no longer have to use it if it leaves their hand first, for example because
+   of Terrorism.
+ * They can't be forced to hold a scoring card, per rule 10.1.5. If there is no
+   other time to play one, then they can play it instead of Missile Envy.
+

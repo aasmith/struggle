@@ -3,12 +3,14 @@ module Events
 
     class Terrorism < Instruction
 
-      needs :hands, :events_in_effect, :phasing_player, :rng
+      include NeutralEvent
+
+      needs :hands, :events_in_effect, :rng
 
       def action
         instructions = []
 
-        opponent = phasing_player.opponent
+        opponent = player.opponent
         qty = double_effect? ? 2 : 1
 
         # Create a working copy of the hand for this scope only. Even though
@@ -54,7 +56,7 @@ module Events
       end
 
       def double_effect?
-        phasing_player.ussr? &&
+        player.ussr? &&
           events_in_effect.include?("IranianHostageCrisis")
       end
 

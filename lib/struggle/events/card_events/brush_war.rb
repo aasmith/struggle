@@ -3,13 +3,15 @@ module Events
 
     class BrushWar < Instruction
 
-      needs :countries, :phasing_player, :events_in_effect
+      include NeutralEvent
+
+      needs :countries, :events_in_effect
 
       def action
         instructions = []
 
         instructions << Arbitrators::War.new(
-                   player: phasing_player,
+                   player: player,
             country_names: valid_countries.map(&:name),
           war_instruction: Instructions::BrushWar
         )

@@ -44,7 +44,7 @@ module Instructions
       # Execute these instructions (if any) before delegating to the
       # influence/coup/realignment/space methods below.
 
-      instructions.push(*events.find(card_ref, card_action))
+      instructions.push(*events.find(card_ref, card_action, player: player))
       instructions.push(*send(card_action))
       instructions
     end

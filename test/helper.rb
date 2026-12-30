@@ -258,6 +258,7 @@ class Struggle::Test < Minitest::Test
     game     = Game.new(die: OneSidedDie.new(roll))
     invasion = war.new(country_name: country_name)
 
+    invasion.player = USSR
     game.injector.inject(invasion)
 
     invasion.execute

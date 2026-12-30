@@ -3,14 +3,16 @@ module Events
 
     class ArmsRace < Instruction
 
-      needs :military_ops, :defcon, :phasing_player
+      include NeutralEvent
+
+      needs :military_ops, :defcon
 
       def action
         instructions = []
 
         unless vp_award.zero?
           instructions << Instructions::AwardVictoryPoints.new(
-            player: phasing_player,
+            player: player,
             amount: vp_award
           )
         end
@@ -23,8 +25,7 @@ module Events
       end
 
       def vp_award
-        player   = phasing_player
-        opponent = phasing_player.opponent
+        opponent = player.opponent
 
         more = military_ops.value(player) >  military_ops.value(opponent)
         met  = military_ops.value(player) >= defcon.value

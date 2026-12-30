@@ -3,14 +3,16 @@ module Events
 
     class OneSmallStep < Instruction
 
-      needs :space_race, :phasing_player
+      include NeutralEvent
+
+      needs :space_race
 
       def action
         instructions = []
 
         if behind_on_space_race?
           instructions << Instructions::AdvanceSpaceRace.new(
-            player: phasing_player,
+            player: player,
             amount: 2
           )
         end
@@ -23,10 +25,7 @@ module Events
       end
 
       def behind_on_space_race?
-        player   = phasing_player
-        opponent = phasing_player.opponent
-
-        space_race.position(player) < space_race.position(opponent)
+        space_race.position(player) < space_race.position(player.opponent)
       end
 
     end

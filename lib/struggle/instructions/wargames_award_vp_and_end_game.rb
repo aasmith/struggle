@@ -1,18 +1,21 @@
 module Instructions
+
+  # The +player+ gives their opponent 6 VP. Arbitrators::Basic sets the player.
+
   class WargamesAwardVpAndEndGame < Instruction
 
-    needs :phasing_player
+    fancy_accessor :player
 
     def action
       instructions = []
 
       log "%4s chooses to award %s 6 VP and end the game!" % [
-        phasing_player,
-        phasing_player.opponent
+        player,
+        player.opponent
       ]
 
       instructions << Instructions::AwardVictoryPoints.new(
-        player: phasing_player.opponent,
+        player: player.opponent,
         amount: 6
       )
 

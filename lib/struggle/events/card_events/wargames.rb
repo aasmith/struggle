@@ -3,7 +3,9 @@ module Events
 
     class Wargames < Instruction
 
-      needs :defcon, :phasing_player
+      include NeutralEvent
+
+      needs :defcon
 
       # The event is optional, but it is all or nothing.
       INPUTS = [
@@ -16,11 +18,11 @@ module Events
 
         if defcon.value == 2
           log "DEFCON is at 2, %s to decide Wargames outcome." %  [
-            phasing_player
+            player
           ]
 
           instructions << Arbitrators::Basic.new(
-             player: phasing_player,
+             player: player,
              allows: INPUTS
           )
 

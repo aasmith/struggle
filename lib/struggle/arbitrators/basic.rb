@@ -14,6 +14,14 @@ module Arbitrators
       self.allows = allows
     end
 
+    def before_execute(move)
+      # Some instructions need to know who chose them. The player doesn't have to
+      # say, as it has to be them.
+      if move.instruction.respond_to?(:player=)
+        move.instruction.player = player
+      end
+    end
+
     def after_execute(move)
       complete
     end

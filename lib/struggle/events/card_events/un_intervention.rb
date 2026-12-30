@@ -7,12 +7,12 @@ module Events
 
     class UnIntervention < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
-        instructions << OpponentCardPlay.new(player: phasing_player)
+        instructions << OpponentCardPlay.new(player: player)
 
         instructions << Instructions::Discard.new(
           card_ref: "UnIntervention"

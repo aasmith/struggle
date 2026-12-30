@@ -3,13 +3,13 @@ module Events
 
     class CapturedNaziScientist < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
         instructions << Instructions::AdvanceSpaceRace.new(
-          player: phasing_player,
+          player: player,
           amount: 1
         )
 

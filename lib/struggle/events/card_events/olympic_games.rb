@@ -3,7 +3,7 @@ module Events
 
     class OlympicGames < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       INPUTS = [
         Instructions::SupportOlympicGames,
@@ -17,7 +17,7 @@ module Events
         # or to boycott them.
 
         instructions << Arbitrators::Basic.new(
-          player: phasing_player.opponent,
+          player: player.opponent,
           allows: INPUTS
         )
 

@@ -6,13 +6,13 @@ module Events
 
     class LatinAmericanDeathSquads < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
-        instructions << modify_coups(phasing_player, +1)
-        instructions << modify_coups(phasing_player.opponent, -1)
+        instructions << modify_coups(player, +1)
+        instructions << modify_coups(player.opponent, -1)
 
         instructions << Instructions::Discard.new(
           card_ref: "LatinAmericanDeathSquads"

@@ -6,7 +6,7 @@ module Events
 
     class SaltNegotiations < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
@@ -22,7 +22,7 @@ module Events
         end
 
         instructions << Arbitrators::ReclaimChoice.new(
-          player: phasing_player
+          player: player
         )
 
         instructions << Instructions::Remove.new(

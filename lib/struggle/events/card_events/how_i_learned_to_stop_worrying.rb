@@ -3,13 +3,13 @@ module Events
 
     class HowILearnedToStopWorrying < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
         instructions << Arbitrators::Basic.new(
-          player: phasing_player,
+          player: player,
           allows: [
             Instructions::SetDefcon,
             Instructions::Noop
@@ -17,7 +17,7 @@ module Events
         )
 
         instructions << Instructions::IncrementMilitaryOps.new(
-          player: phasing_player,
+          player: player,
           amount: 5
         )
 

@@ -5,14 +5,14 @@ module Events
 
     class RedScarePurge < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "RedScarePurge",
-            player: phasing_player.opponent,
+            player: player.opponent,
           modifier: OpsModifier.new(amount: -1)
         )
 

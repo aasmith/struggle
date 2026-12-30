@@ -3,13 +3,13 @@ module Events
 
     class IndoPakistaniWar < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
 
         instructions << Arbitrators::War.new(
-                   player: phasing_player,
+                   player: player,
             country_names: %w(India Pakistan),
           war_instruction: Instructions::IndoPakistaniWar
         )

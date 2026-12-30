@@ -3,13 +3,15 @@ module Events
 
     class NuclearTestBan < Instruction
 
-      needs :defcon, :phasing_player
+      include NeutralEvent
+
+      needs :defcon
 
       def action
         instructions = []
 
         instructions << Instructions::AwardVictoryPoints.new(
-          player: phasing_player,
+          player: player,
           amount: defcon.value - 2
         )
 

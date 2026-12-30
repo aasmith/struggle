@@ -3,7 +3,7 @@ module Events
 
     class AbmTreaty < Instruction
 
-      needs :phasing_player
+      include NeutralEvent
 
       def action
         instructions = []
@@ -11,7 +11,7 @@ module Events
         instructions << Instructions::ImproveDefcon.new(amount: 1)
 
         instructions << Arbitrators::FreeMove.new(
-          player: phasing_player,
+          player: player,
              ops: 4
         )
 

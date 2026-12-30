@@ -3,36 +3,38 @@ module Events
 
     class Junta < Instruction
 
-      needs :countries, :ops_modifiers, :cards, :phasing_player
+      include NeutralEvent
+
+      needs :countries, :ops_modifiers, :cards
 
       def action
         instructions = []
 
         instructions << Arbitrators::AddInfluence.new(
-                   player: phasing_player,
-                influence: phasing_player,
+                   player: player,
+                influence: player,
             country_names: south_or_central_america.map(&:name),
           total_influence: 2,
           total_countries: 1
         )
 
         card = cards.find_by_ref("Junta")
-        mods = ops_modifiers.for(phasing_player)
+        mods = ops_modifiers.for(player)
 
         free_coup = Arbitrators::FreeCoup.new(
-                 player: phasing_player,
+                 player: player,
             ops_counter: card.ops_counter(mods),
           country_names: south_or_central_america.map(&:name)
         )
 
         realignment = Arbitrators::Realignment.new(
-                 player: phasing_player,
+                 player: player,
             ops_counter: card.ops_counter(mods),
           country_names: south_or_central_america.map(&:name)
         )
 
         instructions << Arbitrators::Proxy.new(
-           player: phasing_player,
+           player: player,
           choices: [free_coup, realignment]
         )
 

@@ -1,14 +1,15 @@
 module Instructions
 
-  # An invasion by the phasing player, in a country of their choosing.
+  # An invasion by the player, in a country of their choosing. Arbitrators::War
+  # sets the +player+.
 
   class WarInvasion < Instruction
 
     include WarResolver
 
-    fancy_accessor :country_name
+    fancy_accessor :country_name, :player
 
-    needs :countries, :die, :phasing_player
+    needs :countries, :die
 
     def initialize(country_name:)
       super
@@ -18,13 +19,13 @@ module Instructions
 
     def action
       victory = resolve_war(
-               player: phasing_player,
+               player: player,
          country_name: country_name,
         victory_range: victory_range,
       )
 
       Instructions::WarOutcomeFactory.build(
-              player: phasing_player,
+              player: player,
         country_name: country_name,
              victory: victory,
         military_ops: military_ops,

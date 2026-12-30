@@ -7,7 +7,10 @@ module Events
       @injector = injector
     end
 
-    def find(event_name, action = EVENT)
+    # The +player+ is the one who is playing the event. Only needed if they might
+    # not be the phasing player. See NeutralEvent.
+
+    def find(event_name, action = EVENT, player: nil)
       # Spacing a card never does anything extra.
       return if action == SPACE
 
@@ -19,7 +22,7 @@ module Events
 
       if namespace.constants.include? event_name.to_sym
         event_class = namespace.const_get(event_name)
-        build event_class
+        build event_class, player
 
       elsif action == EVENT
         # Event lookup should never fail. For other actions it is normal to
@@ -29,8 +32,9 @@ module Events
       end
     end
 
-    def build(event_class)
+    def build(event_class, player)
       event_instance = event_class.new
+      event_instance.player = player if NeutralEvent === event_instance
       @injector.inject(event_instance)
       event_instance
     end

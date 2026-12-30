@@ -1,7 +1,13 @@
 module Instructions
+
+  # The +player+ enters the games, which are sponsored by their opponent.
+  # Arbitrators::Basic sets the player.
+
   class SupportOlympicGames < Instruction
 
-    needs :phasing_player, :die
+    fancy_accessor :player
+
+    needs :die
 
     def action
       instructions = []
@@ -9,7 +15,7 @@ module Instructions
       sponsor_roll  = nil
       opponent_roll = nil
 
-      sponsor = phasing_player
+      sponsor = player.opponent
 
       loop do
         sponsor_roll  = die.roll

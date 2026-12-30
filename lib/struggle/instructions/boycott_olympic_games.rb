@@ -1,7 +1,11 @@
 module Instructions
+
+  # The +player+ boycotts the games, so their opponent gets a free move for
+  # sponsoring them. Arbitrators::Basic sets the player.
+
   class BoycottOlympicGames < Instruction
 
-    needs :phasing_player
+    fancy_accessor :player
 
     def action
       instructions = []
@@ -11,7 +15,7 @@ module Instructions
       )
 
       instructions << Arbitrators::FreeMove.new(
-        player: phasing_player,
+        player: player.opponent,
            ops: 4
       )
 

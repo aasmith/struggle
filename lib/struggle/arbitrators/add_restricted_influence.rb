@@ -175,14 +175,17 @@ module Arbitrators
 
     alias price_of_influence add_influence_with_price
 
-    # Overwrite the countries setter to store a one-time snapshot
-    # of the countries. Duplicated so that changes are not written
-    # back to the game state.
+    # Overwrite the countries setter to store snapshots of the countries.
+    # Duplicated so that changes are not written back to the game state.
+    #
+    # The working set always starts from the current state of the board, as
+    # influence can be removed between moves. See AnytimeMove. The initial state
+    # is only stored once.
 
     undef countries=
       def countries=(countries)
-        self.countries_snapshot ||= countries.dup
-        @initial_countries      ||= countries.dup
+        self.countries_snapshot = countries.dup
+        @initial_countries    ||= countries.dup
       end
 
     undef countries

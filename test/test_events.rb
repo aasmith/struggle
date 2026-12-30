@@ -25,7 +25,7 @@ class EventsTest < Struggle::Test
   end
 
   # Only removed when the event has an effect, which it doesn't on an empty board
-  # at DEFCON 5. Otherwise they are discarded. Both have tests for this.
+  # at DEFCON 5. Otherwise they are discarded. All of them have tests for this.
   CONDITIONALLY_REMOVED = %w(KitchenDebates StarWars Wargames)
 
   def test_all_events_dump_card
@@ -73,8 +73,9 @@ class EventsTest < Struggle::Test
 
       instructions = event.action
 
-      # Ignore the event if it doesnt exist yet
-      next if instructions.all? { |i| Instructions::Noop === i }
+      # Nothing happens if the event is prevented, such as NATO at the start of a
+      # game. The China Card doesn't have an event.
+      next if instructions.empty?
 
       yield event_class_name.to_s, instructions
     end

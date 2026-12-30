@@ -375,3 +375,22 @@ These work in the same way, for different players. The assumptions are:
    don't roll, so are still trapped.
  * They can pass an extra action round. Otherwise, it is the same as any other.
 
+### Cuban Missile Crisis
+
+ * The opponent loses the game as soon as they attempt a coup, before any roll. It
+   doesn't matter whose action round it is, or if the coup would have lowered DEFCON
+   to 1. For example, if the US plays Lone Gunman and the USSR uses it for a coup, then
+   the USSR loses.
+ * It applies to every coup, including free ones, such as from Junta or Tear Down This
+   Wall.
+ * Nuclear Subs doesn't protect the US. That is what "Does not affect Cuban Missile
+   Crisis" means.
+ * The opponent can cancel it whenever the game is waiting for them to do something.
+   That includes after they choose to attempt a coup, but before they choose the
+   country. It isn't a move, so they still have to do what the game was waiting for.
+   They can't interrupt the player.
+ * Both influence have to be removed from the same country. The US can't remove one
+   each from West Germany and Turkey.
+ * The opponent has to choose to remove the influence. It isn't cancelled if an event
+   removes it, such as The Voice of America.
+

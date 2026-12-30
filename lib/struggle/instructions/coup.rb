@@ -19,6 +19,10 @@ module Instructions
       country   = countries.find(country_name)
       stability = country.stability
 
+      # The game ends before the coup happens, so nothing else matters.
+      reason = modifiers(country).filter_map(&:loses_game_because).first
+      return lose_game(reason) if reason
+
       roll = die.roll
 
       log "Rolls #{roll}"
@@ -57,10 +61,25 @@ module Instructions
     # Coups in battlegrounds do, unless an event says otherwise.
 
     def affects_defcon?(country)
-      country.battleground? &&
-        events_this_turn.modifiers(player, CoupModifier).
-          select { |modifier| modifier.applies_to?(country) }.
-          all?(&:affects_defcon?)
+      country.battleground? && modifiers(country).all?(&:affects_defcon?)
+    end
+
+    def modifiers(country)
+      events_this_turn.modifiers(player, CoupModifier).
+        select { |modifier| modifier.applies_to?(country) }
+    end
+
+    # The player attempting the coup is responsible, even if it isn't their action
+    # round.
+
+    def lose_game(reason)
+      [
+        DeclareWinner.new(
+          player: player.opponent,
+          reason: "Coup attempted by %s during %s" % [player, reason]
+        ),
+        EndGame.new
+      ]
     end
 
     # Returns a list of instructions needed to swing influence in

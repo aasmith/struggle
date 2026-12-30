@@ -27,7 +27,7 @@ require_relative "card_events/cia_created"
 require_relative "card_events/colonial_rear_guards"
 require_relative "card_events/comecon"
 require_relative "card_events/containment"
-require_relative "card_events/cuban_missile_crisis"             # TODO
+require_relative "card_events/cuban_missile_crisis"
 require_relative "card_events/cultural_revolution"
 require_relative "card_events/de_gaulle_leads_france"
 require_relative "card_events/de_stalinization"

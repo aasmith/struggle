@@ -60,13 +60,32 @@ class Engine
   end
 
   # Is the move allowed, and is it what the arbitrator is waiting for?
-  #
+
+  def acceptable?(move, arbitrator)
+    reject_mistakes { permitted?(move) && arbitrator.accepts?(move) }
+  end
+
+  # Is this something that the player can do before making the move that the
+  # arbitrator is waiting for? See AnytimeMove.
+
+  def acceptable_anytime?(move, arbitrator)
+    return false unless AnytimeMove === move.instruction
+
+    injector.inject(move.instruction)
+
+    reject_mistakes do
+      arbitrator.correct_player?(move) &&
+        permitted?(move) &&
+        move.instruction.allowed?
+    end
+  end
+
   # A country or card that doesn't exist is a mistake by the player, so the move
   # should be rejected like any other. The arbitrator has already been taken off
   # the stack, so would be lost if this raised an error.
 
-  def acceptable?(move, arbitrator)
-    permitted?(move) && arbitrator.accepts?(move)
+  def reject_mistakes
+    yield
 
   rescue Countries::CountryNotFoundError => error
     log error.message
@@ -121,6 +140,18 @@ class Engine
 
         elsif work_item.complete?
           @history << work_item
+
+        elsif move && acceptable_anytime?(move, work_item)
+
+          # The arbitrator is still waiting, so goes back underneath whatever
+          # this leads to.
+          push_onto_stack work_item
+
+          results = package_results move.execute
+
+          push_onto_stack(*results) if all_work_items? results
+
+          move = nil
 
         elsif move && acceptable?(move, work_item)
 

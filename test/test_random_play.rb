@@ -76,7 +76,8 @@ class RandomPlayTest < Struggle::Test
     # Most games would end within a few turns if every move was truly random,
     # so moves that are likely to lose the game are usually left until last.
     def make_move(arbitrator)
-      candidates = moves_for(arbitrator).shuffle(random: rng)
+      candidates = moves_for(arbitrator) + anytime_moves(arbitrator)
+      candidates = candidates.shuffle(random: rng)
 
       unless rng.rand(10).zero?
         candidates = candidates.partition { |move| !reckless? move }.flatten
@@ -94,16 +95,35 @@ class RandomPlayTest < Struggle::Test
       raise Stuck, "No move is accepted by #{arbitrator.class}"
     end
 
-    # Couping a battleground at DEFCON 2 loses the game, as does holding on to
-    # a scoring card.
+    # Couping a battleground at DEFCON 2 loses the game, as does any coup in a
+    # crisis, or holding on to a scoring card.
     def reckless?(move)
       case instruction = move.instruction
       when Instructions::Coup
-        game.defcon.value == 2 &&
-          game.countries.find(instruction.country_name).battleground?
+        in_crisis?(move.player) ||
+          game.defcon.value == 2 &&
+            game.countries.find(instruction.country_name).battleground?
 
       when Instructions::PlayCard
         holding_scoring_card?(move.player) && !scoring?(instruction.card_ref)
+      end
+    end
+
+    def in_crisis?(player)
+      game.events_this_turn.affecting(player).include?("CubanMissileCrisis")
+    end
+
+    # Moves that can be made before the one that the game is waiting for.
+    def anytime_moves(arbitrator)
+      return [] unless in_crisis?(arbitrator.player)
+
+      ["Cuba", "Turkey", "West Germany"].map do |country_name|
+        move(
+          arbitrator,
+          Events::CardEvents::CubanMissileCrisis::RemoveMissiles.new(
+            player: arbitrator.player, country_name: country_name
+          )
+        )
       end
     end
 

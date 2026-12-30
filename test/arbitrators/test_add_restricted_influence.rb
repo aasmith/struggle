@@ -265,20 +265,24 @@ class ArbitratorTests::AddRestrictedInfluenceTest < Struggle::Test
 
   end
 
-  def test_multiple_calls_to_countries_setter_has_no_impact
+  # The engine sets the countries again before every move.
+  def test_original_countries_never_change
     arb = Arbitrators::AddRestrictedInfluence.new(
       player: USSR,
       influence: USSR,
       ops_counter: SimpleOpsCounter.new(3)
     )
 
-    arb.countries = iv = "initial_value"
-    arb.countries = "new_value"
+    arb.countries = "initial_value"
+    arb.countries = nv = "new_value"
 
-    assert_equal "initial_value", arb.countries,
-      "country assignment should never change after initial assignment"
+    assert_equal "initial_value", arb.original_countries,
+      "original countries should never change after initial assignment"
 
-    refute_same iv, arb.countries,
+    assert_equal "new_value", arb.countries,
+      "countries should follow the board"
+
+    refute_same nv, arb.countries,
       "countries should be dup'd upon assignment"
   end
 

@@ -1,9 +1,12 @@
 require "helper"
+require "game_checks"
 
 # Plays complete games by making random moves. Finds moves that crash the game,
 # or that leave it waiting for a move that nobody can make.
 #
-# It can't tell if the rules are being followed. That needs a proper test.
+# Also checks the state of the game after every move, see GameChecks. That finds
+# cards that go missing, for example, but can't tell if every rule is being
+# followed. That needs a proper test.
 #
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
@@ -46,13 +49,14 @@ class RandomPlayTest < Struggle::Test
     # A game that lasts all ten turns takes a few hundred moves.
     MAX_MOVES = 2_000
 
-    attr_reader :seed, :rng, :game, :moves
+    attr_reader :seed, :rng, :game, :checks, :moves
 
     def initialize(seed)
-      @seed  = seed
-      @rng   = Random.new(seed)
-      @game  = Game.new(rng: rng)
-      @moves = []
+      @seed   = seed
+      @rng    = Random.new(seed)
+      @game   = Game.new(rng: rng)
+      @checks = GameChecks.new(game)
+      @moves  = []
     end
 
     def play
@@ -61,8 +65,12 @@ class RandomPlayTest < Struggle::Test
       while arbitrator = game.hint
         raise Stuck, "Still going" if moves.size >= MAX_MOVES
 
+        checks.before_move(arbitrator)
         make_move arbitrator
+        checks.after_move
       end
+
+      checks.after_game(moves.last)
     end
 
     # The game was either won or drawn. There is always a reason, even for a
@@ -83,12 +91,15 @@ class RandomPlayTest < Struggle::Test
         candidates = candidates.partition { |move| !reckless? move }.flatten
       end
 
+      before = checks.snapshot
+
       candidates.each do |move|
         moves << move
         game.accept move
 
         return if move.executed?
 
+        checks.after_rejected_move(before)
         moves.pop
       end
 

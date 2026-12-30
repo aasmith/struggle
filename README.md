@@ -56,8 +56,9 @@ Running a test:
 
 `TESTOPTS=-p RUBYOPT=-w RAKEOPT=-q rake N=test_name`
 
-Playing lots of random games, to look for moves that crash the game or leave it
-stuck:
+Playing lots of random games, to look for moves that crash the game, leave it
+stuck, or break something that should always be true, such as every card being in
+exactly one place:
 
 `rake fuzz`
 

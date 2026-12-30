@@ -14,21 +14,6 @@ Hoe.spec "struggle" do
   # license "MIT" # this should match the license in the README
 end
 
-task :progress do
-  done = `grep require lib/struggle/events/card_events.rb | \
-          grep -v TODO | wc -l`
-  left = `grep TODO lib/struggle/events/card_events.rb | wc -l`
-
-  puts "Event Implementation Progress:"
-  puts "\tDone: %s"        % done.strip
-  puts "\tRemaining: %s"   % left.strip
-  puts "\t%.f%% Complete"  % [done.to_f / (done.to_i + left.to_i) * 100]
-end
-
-task :whatnext do
-  exec "grep TODO lib/struggle/events/card_events.rb"
-end
-
 # Plays lots of random games, to look for moves that crash the game or leave it
 # stuck. See test/test_random_play.rb for options.
 task :fuzz do

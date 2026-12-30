@@ -17,6 +17,24 @@ module CardEventTests
       assert_war_victory "Nicaragua", result, vp: 1, military_ops: 3
     end
 
+    # The USSR is invading. Mexico is next to the US, which counts in the same way as
+    # a neighbor that the US controls. See Ruling #12.
+    def test_roll_is_reduced_next_to_the_opponents_superpower
+      result = invade(Invasion, "Mexico", roll: 3)
+
+      assert_war_loss "Mexico", result, military_ops: 3
+
+      result = invade(Invasion, "Mexico", roll: 4)
+
+      assert_war_victory "Mexico", result, vp: 1, military_ops: 3
+    end
+
+    def test_no_difference_next_to_own_superpower
+      result = invade(Invasion, "Afghanistan", roll: 3)
+
+      assert_war_victory "Afghanistan", result, vp: 1, military_ops: 3
+    end
+
     def test_only_in_countries_with_a_stability_of_one_or_two
       game = game_with_event("BrushWar")
 

@@ -76,6 +76,10 @@ class WarResolverTest < Struggle::Test
       @controlled_by == player
     end
 
+    def adjacent_superpower?(player)
+      false
+    end
+
     def add_neighbor(n)
       @neighbors << n
     end

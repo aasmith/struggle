@@ -3,7 +3,15 @@
 This file tracks all rulings that require solutions to edge cases that have
 been resolved by using means other than the rule book alone.
 
-Rulings are generally sourced from discussion boards. Each ruling has a
+These sources are canonical. If they disagree, then the first one wins:
+
+ 1. The rulebook for the 20th Anniversary Hall of Fame Edition, from 2026
+ 2. The rulebook for the Deluxe Edition
+ 3. FAQ v5
+ 4. The [TS Convention](https://unitedfriendseu.wordpress.com/ts-convention/), which
+    are the rules used by a tournament
+
+Other rulings are generally sourced from discussion boards. Each ruling has a
 number that can be referenced from the source code, as well as a URL where
 the initial discussion and conclusion can be found. A ruling should also be
 marked as official if the ruling was resolved by the game author or some other
@@ -212,6 +220,24 @@ FAQ entry for Missile Envy
 #### Thus Resolved As:
 
 > "After giving your opponent the Missile Envy card (in exchange for one of his cards), the opponent only "must" use the card for Operations during his next action round if he still has the card and he is allowed to play cards for Operations. For example, if he is under a Bear Trap or Quagmire, he is free to discard the Missile Envy card for the Bear Trap or Quagmire effect."
+
+### Ruling #12 - An adjacent superpower counts as a controlled neighbor in a war (Official)
+
+The die roll for a war is reduced by one for every adjacent country that the opponent
+controls. Does that include the opponent's superpower?
+
+This only matters for Brush War, when the USSR invades Mexico or the US invades
+Afghanistan. None of the other wars can happen next to a superpower.
+
+References:
+
+ * Rule 2.1.5, in both rulebooks
+ * FAQ v5, card 36 (Brush War)
+
+#### Thus Resolved As:
+
+It counts, so the roll is reduced by one. The FAQ says that this reverses an earlier
+ruling, so older discussions may say otherwise.
 
 ## Pending Rulings
 

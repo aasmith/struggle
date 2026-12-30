@@ -38,6 +38,7 @@ module Arbitrators
         move.instruction.influence == influence &&
         country_names.include?(move.instruction.country_name) &&
         present_in?(move.instruction.country_name) &&
+        whole_amount?(move) &&
         removes_everything?(move)
     end
 

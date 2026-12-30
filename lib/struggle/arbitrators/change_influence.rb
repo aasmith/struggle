@@ -74,7 +74,7 @@ module Arbitrators
       correct_player?(move) &&
         move.instruction.influence == influence &&
         country_names.include?(country_name) &&
-        amount > 0 &&
+        whole_amount?(move) &&
         amount <= remaining_influence &&
         !exceeds_limit_for_country?(country_name, amount) &&
         !exceeds_total_countries?(country_name)

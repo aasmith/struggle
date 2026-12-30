@@ -23,11 +23,17 @@ class Defcon
       raise ImmutableDefcon, "DEFCON can no longer be changed."
     end
 
-    unless (1..5).include? value
+    unless valid?(value)
       raise InvalidDefcon, "Invalid DEFCON value #{value.inspect}"
     end
 
     @value = value
+  end
+
+  # Is there a DEFCON level with this value? There isn't one between 1 and 2.
+
+  def valid?(value)
+    Integer === value && (1..5).include?(value)
   end
 
   def one?

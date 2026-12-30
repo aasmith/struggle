@@ -70,6 +70,7 @@ module Events
             correct_player?(move) &&
             move.instruction.influence == player &&
             doubleable?(move.instruction.country_name) &&
+            whole_amount?(move) &&
             doubles_influence?(move)
         end
 

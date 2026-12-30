@@ -54,7 +54,7 @@ module Arbitrators
       move.instruction.influence == player &&
         from != to &&
         !to.controlled_by?(player.opponent) &&
-        amount > 0 &&
+        whole_amount?(move) &&
         amount <= @remaining_influence &&
         amount <= from.influence(player) &&
         amount <= limit_per_country - @placed[to.name]

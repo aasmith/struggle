@@ -21,10 +21,12 @@ module Arbitrators
       VALID_INSTRUCTIONS.include?(move.instruction.class)
     end
 
-    def valid_amount?(move)
-      instruction = move.instruction
+    # Only improving DEFCON has an amount.
 
-      instruction.respond_to?(:amount) ? instruction.amount == 1 : true
+    def valid_amount?(move)
+      return true unless move.instruction.respond_to?(:amount)
+
+      whole_amount?(move) && move.instruction.amount == 1
     end
 
     VALID_INSTRUCTIONS = [

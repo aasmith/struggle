@@ -8,13 +8,7 @@ module Events
       def action
         instructions = []
 
-        instructions << Arbitrators::Basic.new(
-          player: player,
-          allows: [
-            Instructions::SetDefcon,
-            Instructions::Noop
-          ]
-        )
+        instructions << DefconChoice.new(player: player)
 
         instructions << Instructions::IncrementMilitaryOps.new(
           player: player,
@@ -26,6 +20,26 @@ module Events
         )
 
         instructions
+      end
+
+      # Waits for the player to set DEFCON to any level. They can leave it as it is by
+      # playing a Noop instruction.
+
+      class DefconChoice < Arbitrators::Basic
+
+        needs :defcon
+
+        def initialize(player:)
+          super(
+            player: player,
+            allows: [Instructions::SetDefcon, Instructions::Noop]
+          )
+        end
+
+        def accepts?(move)
+          super && (noop?(move) || defcon.valid?(move.instruction.amount))
+        end
+
       end
 
     end

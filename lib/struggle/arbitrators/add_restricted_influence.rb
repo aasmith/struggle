@@ -50,7 +50,7 @@ module Arbitrators
         correct_player?(move) &&
         valid_country?(move) &&
         valid_influence?(move) &&
-        valid_amount?(move) &&
+        whole_amount?(move) &&
         within_spending_limit?(move)
     end
 
@@ -102,17 +102,18 @@ module Arbitrators
       influence == move.instruction.influence
     end
 
-    def valid_amount?(move)
-      move.instruction.amount > 0
-    end
-
     def within_spending_limit?(move)
       country = countries.find(move.instruction.country_name)
 
       affordable?(move.instruction.amount, country)
     end
 
+    # Every marker costs at least one point. Working out the price of a huge amount
+    # would take far too long, so don't try unless there could be enough points.
+
     def affordable?(amount, country)
+      return false if amount > ops_counter.points_left
+
       price = price_of_influence(amount, country)
 
       ops_counter.accepts?([country] * price)

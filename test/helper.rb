@@ -341,6 +341,10 @@ class SimpleOpsCounter
     @amount.zero?
   end
 
+  def points_left
+    @amount
+  end
+
   def any_spent?
     @any_spent
   end

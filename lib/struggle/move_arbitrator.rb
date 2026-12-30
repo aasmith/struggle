@@ -42,6 +42,13 @@ class MoveArbitrator < WorkItem
     !correct_player?(move)
   end
 
+  # Is the amount in the player's move something that can be counted out? Check this
+  # before anything else about the amount, as comparing it could raise an error, and
+  # 1.0 is equal to 1.
+  def whole_amount?(move)
+    Integer === move.instruction.amount && move.instruction.amount > 0
+  end
+
   # Is the player passing, or stopping early? It's up to each arbitrator to decide
   # if they can.
   def noop?(move)

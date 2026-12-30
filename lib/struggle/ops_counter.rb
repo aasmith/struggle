@@ -84,6 +84,13 @@ class OpsCounter
     end
   end
 
+  # The most points that the player could have left. Whether they can use them all
+  # depends on where, so use +accepts?+ to find out.
+
+  def points_left
+    @possibles.values.max
+  end
+
   # Has at least one point been used?
 
   def any_spent?

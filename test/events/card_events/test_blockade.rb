@@ -34,6 +34,25 @@ module CardEventTests
       assert_nil @game.hint
     end
 
+    # The US can cancel the crisis while it is deciding, by removing 2 influence.
+    def test_us_only_loses_what_is_left_after_cancelling_the_cuban_missile_crisis
+      put_in_effect @game, "CubanMissileCrisis", by: USSR
+
+      assert_move_accepted @game, US,
+        Events::CardEvents::CubanMissileCrisis::RemoveMissiles.new(
+          player: US, country_name: "West Germany"
+        )
+
+      assert_influence @game, "West Germany", us: 2, ussr: 1
+
+      # Cancelling the crisis didn't answer Blockade, which is still waiting for the
+      # US to discard a card. The US declines, so loses the rest of its influence.
+      assert_move_accepted @game, US, Instructions::Noop.new
+
+      assert_influence @game, "West Germany", us: 0, ussr: 1
+      assert_nil @game.hint
+    end
+
     # Skipping the question would tell the USSR what the US isn't holding.
     def test_us_still_has_to_pass_without_a_suitable_card
       give_cards @game, US, "Fidel"

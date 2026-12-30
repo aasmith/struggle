@@ -6,23 +6,13 @@ module Events
 
     class Blockade < Instruction
 
-      needs :countries
-
       def action
         instructions = []
-
-        west_germany = countries.find("West Germany")
-
-        remove_influence = Instructions::RemoveInfluence.new(
-             influence: US,
-          country_name: "West Germany",
-                amount: west_germany.influence(US)
-        )
 
         instructions << Arbitrators::DiscardToPrevent.new(
                  player: US,
           minimum_value: 3,
-               prevents: remove_influence
+               prevents: LoseWestGermany.new
         )
 
         instructions << Instructions::Remove.new(
@@ -30,6 +20,25 @@ module Events
         )
 
         instructions
+      end
+
+      # Removes whatever is there once the US has decided. It could be less than when
+      # Blockade was played, if the US has cancelled the Cuban Missile Crisis since.
+
+      class LoseWestGermany < Instruction
+
+        needs :countries
+
+        def action
+          west_germany = countries.find("West Germany")
+
+          Instructions::RemoveInfluence.new(
+               influence: US,
+            country_name: "West Germany",
+                  amount: west_germany.influence(US)
+          )
+        end
+
       end
 
     end

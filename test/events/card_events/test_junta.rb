@@ -4,8 +4,8 @@ module CardEventTests
   class JuntaTest < Struggle::Test
 
     def setup
-      # The USSR will roll a six. In a realignment, the US then rolls a one.
-      @game = Game.new(die: ProgrammedDie.new(6, 1))
+      # The USSR always rolls a six. In a realignment, the US then rolls a one.
+      @game = Game.new(die: ProgrammedDie.new(6, 1, 6, 1))
 
       @chile    = @game.countries.find("Chile")
       @honduras = @game.countries.find("Honduras")
@@ -37,13 +37,42 @@ module CardEventTests
     end
 
     def test_free_realignment
-      assert_move_accepted @game, USSR, Instructions::Realignment.new(
-        player: USSR, country_name: "Honduras"
-      )
+      assert_move_accepted @game, USSR, realign("Honduras")
 
       assert_equal 0, @honduras.influence(US)
 
       assert_nil @game.hint, "Should be nowhere left to realign"
+    end
+
+    # The first one decides the region, which doesn't have to be the one where the
+    # influence was placed. See Ruling #13.
+    def test_realignments_are_all_in_the_same_region
+      add_us_influence "Panama", "Peru"
+
+      assert_move_accepted @game, USSR, realign("Honduras")
+      assert_move_rejected @game, USSR, realign("Peru")
+      assert_move_accepted @game, USSR, realign("Panama")
+
+      assert_nil @game.hint, "Should be worth 2 ops"
+    end
+
+    def test_realignment_ends_when_there_is_nowhere_left_in_the_region
+      add_us_influence "Peru"
+
+      assert_move_accepted @game, USSR, realign("Peru")
+
+      assert_nil @game.hint
+      assert_influence @game, "Honduras", us: 2
+    end
+
+    def add_us_influence(*country_names)
+      country_names.each do |name|
+        @game.countries.find(name).add_influence(US, 1)
+      end
+    end
+
+    def realign(country_name)
+      Instructions::Realignment.new(player: USSR, country_name: country_name)
     end
 
     def test_can_decline_free_move

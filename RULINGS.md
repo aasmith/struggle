@@ -239,6 +239,20 @@ References:
 It counts, so the roll is reduced by one. The FAQ says that this reverses an earlier
 ruling, so older discussions may say otherwise.
 
+### Ruling #13 - Every realignment roll from Junta is in the same region (Official)
+
+Junta allows a free coup or realignment rolls in Central or South America. Can the
+player make one roll in each?
+
+References:
+
+FAQ v5, card 47 (Junta)
+
+#### Thus Resolved As:
+
+No, all of the rolls have to be in the same region. It doesn't have to be the region
+where the influence was placed.
+
 ## Pending Rulings
 
 *Items that need a ruling.*

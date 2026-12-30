@@ -1,6 +1,10 @@
 module Events
   module CardEvents
 
+    # The player adds influence to a country in Central or South America. They can
+    # then attempt a free coup or realignments in either region, but not
+    # realignments in both. See Ruling #13.
+
     class Junta < Instruction
 
       include NeutralEvent
@@ -13,29 +17,30 @@ module Events
         instructions << Arbitrators::AddInfluence.new(
                    player: player,
                 influence: player,
-            country_names: south_or_central_america.map(&:name),
+            country_names: countries_in(CentralAmerica, SouthAmerica),
           total_influence: 2,
           total_countries: 1
         )
 
-        card = cards.find_by_ref("Junta")
-        mods = ops_modifiers.for(player)
-
         free_coup = Arbitrators::FreeCoup.new(
                  player: player,
-            ops_counter: card.ops_counter(mods),
-          country_names: south_or_central_america.map(&:name)
+            ops_counter: ops_counter,
+          country_names: countries_in(CentralAmerica, SouthAmerica)
         )
 
-        realignment = Arbitrators::Realignment.new(
-                 player: player,
-            ops_counter: card.ops_counter(mods),
-          country_names: south_or_central_america.map(&:name)
-        )
+        # The first realignment decides which of these is used for the rest.
+
+        realignments = [CentralAmerica, SouthAmerica].map do |region|
+          Arbitrators::Realignment.new(
+                   player: player,
+              ops_counter: ops_counter,
+            country_names: countries_in(region)
+          )
+        end
 
         instructions << Arbitrators::Proxy.new(
            player: player,
-          choices: [free_coup, realignment]
+          choices: [free_coup, *realignments]
         )
 
         instructions << Instructions::Discard.new(
@@ -45,8 +50,16 @@ module Events
         instructions
       end
 
-      def south_or_central_america
-        countries.select { |c| c.in?(CentralAmerica) || c.in?(SouthAmerica) }
+      # A new counter each time, as each one keeps track of its own points.
+
+      def ops_counter
+        cards.find_by_ref("Junta").ops_counter(ops_modifiers.for(player))
+      end
+
+      def countries_in(*regions)
+        countries.
+          select { |c| regions.any? { |region| c.in?(region) } }.
+          map    { |c| c.name }
       end
 
     end

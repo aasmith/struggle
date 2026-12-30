@@ -8,6 +8,8 @@ class ArbitratorTests::CoupTest < Struggle::Test
       ops_counter: FakeOpsCounter.new
     )
 
+    @arb.country_protections = CountryProtections.new(EventsInEffect.new)
+
     @move = EmptyMove.new(
       player: US,
       instruction: Instructions::Coup.new(

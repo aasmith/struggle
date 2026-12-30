@@ -2,14 +2,10 @@ class Engine
 
   attr_accessor :injector
 
-  attr_reader :permission_modifiers
-
   def initialize
     @work_items = Stack.new
 
     @history = []
-
-    @permission_modifiers = []
 
     # Provide a default injector that does nothing.
     self.injector = NullInjector.new(nil)
@@ -26,27 +22,10 @@ class Engine
     @work_items.clear
   end
 
-  ## Modifiers
-
-  def add_permission_modifier(mod)
-    @permission_modifiers << mod
-  end
-
-  def remove_permission_modifier(mod)
-    @permission_modifiers.delete mod
-  end
-
-  def permitted?(item)
-    @permission_modifiers.all? do |mod|
-      injector.inject mod
-      mod.allows? item
-    end
-  end
-
-  # Is the move allowed, and is it what the arbitrator is waiting for?
+  # Is the move what the arbitrator is waiting for?
 
   def acceptable?(move, arbitrator)
-    reject_mistakes { permitted?(move) && arbitrator.accepts?(move) }
+    reject_mistakes { arbitrator.accepts?(move) }
   end
 
   # Is this something that the player can do before making the move that the
@@ -58,9 +37,7 @@ class Engine
     injector.inject(move.instruction)
 
     reject_mistakes do
-      arbitrator.correct_player?(move) &&
-        permitted?(move) &&
-        move.instruction.allowed?
+      arbitrator.correct_player?(move) && move.instruction.allowed?
     end
   end
 
@@ -93,15 +70,11 @@ class Engine
 
       if Instruction === work_item
 
-        if permitted?(work_item)
+        results = package_results work_item.execute
 
-          results = package_results work_item.execute
+        @history << work_item
 
-          @history << work_item
-
-          push_onto_stack(*results) if all_work_items? results
-
-        end
+        push_onto_stack(*results) if all_work_items? results
 
       elsif MoveArbitrator === work_item
 

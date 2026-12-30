@@ -2,22 +2,18 @@ module Events
   module CardEvents
 
     # The USSR can no longer attempt coups or realignments in countries in Europe
-    # that the US controls. This is a permission modifier, which knows about the
-    # exceptions made by De Gaulle Leads France and Willy Brandt.
-    #
-    # Brush War also checks if this is in effect.
+    # that the US controls. Brush War also checks if this is in effect.
 
     class Nato < Instruction
+
+      needs :events_in_effect
 
       def action
         instructions = []
 
-        instructions << Instructions::AddPermissionModifier.new(
-          modifier_name: "Nato"
-        )
-
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "Nato"
+          card_ref: "Nato",
+          modifier: Protection.new(events_in_effect)
         )
 
         instructions << Instructions::Remove.new(
@@ -25,6 +21,34 @@ module Events
         )
 
         instructions
+      end
+
+      class Protection
+
+        include CountryProtection
+
+        # A country isn't protected if this event is in effect.
+
+        EXCEPTIONS = {
+          "France"       => "DeGaulleLeadsFrance",
+          "West Germany" => "WillyBrandt"
+        }
+
+        def initialize(events_in_effect)
+          @events_in_effect = events_in_effect
+        end
+
+        def protects?(country, player, operation)
+          player.ussr? &&
+            country.in?(Europe) &&
+            country.controlled_by?(US) &&
+            !exception?(country)
+        end
+
+        def exception?(country)
+          @events_in_effect.include?(EXCEPTIONS[country.name])
+        end
+
       end
 
     end

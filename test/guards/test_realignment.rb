@@ -17,7 +17,8 @@ module GuardTests
 
       @guard.countries = [presence, presence, empty]
       @guard.defcon    = BlanketDefcon.new(prevents_everything: false)
-      @guard.engine    = Engine.new
+
+      @guard.country_protections = CountryProtections.new(EventsInEffect.new)
     end
 
     def test_allows_when_valid_target_countries

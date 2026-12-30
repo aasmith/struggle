@@ -181,41 +181,6 @@ class TestEngine < Struggle::Test
     refute abandoned.complete?, "Should not execute once halted"
   end
 
-  ### MODIFIERS
-
-  def test_permission_modifier_denies_move
-    arbitrator = MoveAcceptor.new
-    move = EmptyMove.new
-
-    e = Engine.new
-    e.add_permission_modifier NegativePermissionModifier.new
-
-    e.add_work_item arbitrator
-
-    e.accept move
-
-    assert arbitrator.accepts?(move), "Expectation should still accept move"
-
-    refute arbitrator.complete?, "arbitrator should not be satisfied"
-    refute move.executed?, "Move should not be executed"
-
-    assert_equal arbitrator, e.peek,
-      "arbitrator should still be waiting for a move allowed by modifiers"
-  end
-
-  def test_permission_modifier_skips_instruction
-    instruction = EmptyInstruction.new
-
-    e = Engine.new
-    e.add_permission_modifier NegativePermissionModifier.new
-
-    e.add_work_item instruction
-
-    refute e.peek, "Should be nothing left"
-
-    refute instruction.complete?, "Should never execute"
-  end
-
   def test_work_items_are_injected
     item = EmptyInstruction.new
     fake_injector = FakeInjector.new
@@ -242,24 +207,6 @@ class TestEngine < Struggle::Test
     e.accept move
 
     assert fake_injector.injected?(move), "Move was not passed to the injector"
-  end
-
-  def test_permission_modifiers_can_be_added_and_removed
-    e = Engine.new
-    p = NegativePermissionModifier.new
-
-    assert_empty e.permission_modifiers,
-      "There should be no permission modifiers installed in a new Engine"
-
-    e.add_permission_modifier p
-
-    assert_includes e.permission_modifiers, p,
-      "There should be one permission modifier installed after addition"
-
-    e.remove_permission_modifier p
-
-    assert_empty e.permission_modifiers,
-      "There should be no permission modifiers installed after removal"
   end
 
   class MoveAcceptor < MoveArbitrator
@@ -314,17 +261,6 @@ class TestEngine < Struggle::Test
 
     def action
       @instructions
-    end
-  end
-
-  ##
-  # Always says no to every instruction or move.
-  #
-  # Used for testing.
-  #
-  class NegativePermissionModifier
-    def allows?(instruction_or_move)
-      false
     end
   end
 end

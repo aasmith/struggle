@@ -37,6 +37,77 @@ module CardEventTests
       assert_nil game.hint, "The card play should be finished"
     end
 
+    def test_protects_countries_in_europe_that_the_us_controls
+      game = game_with_us_controlling "United Kingdom", "Afghanistan"
+
+      take_control game, USSR, "Italy"
+      game.countries.find("Spain/Portugal").add_influence(US, 1)
+
+      assert_protected game, "United Kingdom"
+
+      refute_protected game, "Italy"
+      refute_protected game, "Spain/Portugal"
+      refute_protected game, "Afghanistan"
+    end
+
+    def test_us_is_not_restricted
+      game = game_with_us_controlling "United Kingdom"
+
+      refute_protected game, "United Kingdom", from: US
+    end
+
+    def test_does_not_protect_france_after_de_gaulle_leads_france
+      game = game_with_us_controlling "France", "West Germany"
+
+      assert_protected game, "France"
+
+      game.events_in_effect.add "DeGaulleLeadsFrance"
+
+      refute_protected game, "France"
+      assert_protected game, "West Germany"
+    end
+
+    def test_does_not_protect_west_germany_after_willy_brandt
+      game = game_with_us_controlling "France", "West Germany"
+
+      assert_protected game, "West Germany"
+
+      game.events_in_effect.add "WillyBrandt"
+
+      refute_protected game, "West Germany"
+      assert_protected game, "France"
+    end
+
+    def game_with_us_controlling(*country_names)
+      game = game_with_event("Nato")
+
+      country_names.each { |name| take_control(game, US, name) }
+
+      assert_nil game.hint
+
+      game
+    end
+
+    def assert_protected(game, country_name, from: USSR)
+      [COUP, REALIGNMENT].each do |operation|
+        assert protected?(game, country_name, from, operation),
+          "#{country_name} should be protected from a #{operation} by the #{from}"
+      end
+    end
+
+    def refute_protected(game, country_name, from: USSR)
+      [COUP, REALIGNMENT].each do |operation|
+        refute protected?(game, country_name, from, operation),
+          "#{country_name} should allow a #{operation} by the #{from}"
+      end
+    end
+
+    def protected?(game, country_name, player, operation)
+      country = game.countries.find(country_name)
+
+      game.country_protections.protected?(country, player, operation)
+    end
+
     def test_ussr_needs_an_unprotected_country_to_coup_or_realign
       game = game_with_nato
 

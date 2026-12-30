@@ -5,7 +5,7 @@ module Arbitrators
 
     fancy_accessor :player, :ops_counter, :country_names
 
-    needs :countries, :defcon, :engine
+    needs :countries, :defcon, :country_protections
 
     def initialize(player:, ops_counter:, country_names: nil)
       super
@@ -54,11 +54,13 @@ module Arbitrators
     end
 
     # Is the opponent in the country, and is the country free of DEFCON
-    # restrictions? Can the points that are left be spent there?
+    # restrictions? Is it unprotected by any event, such as NATO? Can the points that
+    # are left be spent there?
 
     def realignable?(country)
       country.presence?(player.opponent) &&
         !defcon_affects?(country) &&
+        !country_protections.protected?(country, player, REALIGNMENT) &&
         ops_counter.accepts?([country])
     end
 
@@ -67,22 +69,7 @@ module Arbitrators
     end
 
     def nowhere_to_realign?
-      allowed_countries.none? do |country|
-        realignable?(country) && permitted_in?(country)
-      end
-    end
-
-    # The engine rejects moves that are prevented by an event, such as NATO. Is
-    # this country free of those?
-
-    def permitted_in?(country)
-      engine.permitted? Move.new(
-        player: player,
-        instruction: Instructions::Realignment.new(
-          player: player,
-          country_name: country.name
-        )
-      )
+      allowed_countries.none? { |country| realignable?(country) }
     end
 
     def allowed_countries

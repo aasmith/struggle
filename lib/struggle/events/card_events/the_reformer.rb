@@ -19,14 +19,9 @@ module Events
             total_influence: victory_track.leader == USSR ? 6 : 4
         )
 
-        instructions << Instructions::PreventOperations.new(
-                 player: USSR,
-             operations: [COUP],
-          country_names: europe
-        )
-
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "TheReformer"
+          card_ref: "TheReformer",
+          modifier: Protection.new
         )
 
         instructions << Instructions::Remove.new(
@@ -40,6 +35,16 @@ module Events
         countries.
           select { |c| c.in?(Europe) }.
           map    { |c| c.name }
+      end
+
+      class Protection
+
+        include CountryProtection
+
+        def protects?(country, player, operation)
+          player.ussr? && operation == COUP && country.in?(Europe)
+        end
+
       end
 
     end

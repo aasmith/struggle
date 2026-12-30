@@ -29,8 +29,8 @@ event. For example, `Instructions::Coup` asks for each `CoupModifier` that affec
 the player.
 
 Some modifiers change a value, such as `OpsModifier` and `ScoringModifier`. Others
-limit what a player can do, such as `CardRestriction` and `Trap`, or do something
-when a card is played, such as `CardPlayReaction`.
+limit what a player can do, such as `CardRestriction` and `CountryProtection`, or do
+something when a card is played, such as `CardPlayReaction`.
 
 **Prevented events** are worked out from the cards. NATO can't happen until after
 Marshall Plan or Warsaw Pact Formed, and OPEC can't happen once North Sea Oil has. The
@@ -40,9 +40,6 @@ and `PreventedEvents` checks if they are in effect.
 A player can't choose to play a prevented event, but it can still come up, such as when
 their opponent plays the card for operations. `PlayCard` then discards the card, and
 nothing else happens.
-
-**Permission modifiers** are different, as they belong to the engine. They can reject
-any move before an arbitrator gets to see it.
 
 ## Card Disposal
 

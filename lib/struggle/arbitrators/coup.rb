@@ -3,7 +3,7 @@ module Arbitrators
 
     fancy_accessor :player, :ops_counter, :country_names
 
-    needs :countries, :defcon
+    needs :countries, :defcon, :country_protections
 
     def initialize(player:, ops_counter:, country_names: nil)
       super
@@ -48,10 +48,12 @@ module Arbitrators
       # is the country on the list of allowed countries?
       # is the opponent in the country?
       # is the country free of DEFCON restrictions?
+      # is the country unprotected by any event, such as NATO?
 
       country_whitelisted?(country_name) &&
       country.presence?(player.opponent) &&
-      !defcon_affects?(country)
+      !defcon_affects?(country) &&
+      !country_protections.protected?(country, player, COUP)
     end
 
     def defcon_affects?(country)

@@ -24,14 +24,9 @@ module Events
           )
         end
 
-        instructions << Instructions::PreventOperations.new(
-                 player: USSR,
-             operations: [COUP, REALIGNMENT],
-          country_names: ["Japan"]
-        )
-
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "UsJapanMutualDefensePact"
+          card_ref: "UsJapanMutualDefensePact",
+          modifier: Protection.new
         )
 
         instructions << Instructions::Remove.new(
@@ -39,6 +34,16 @@ module Events
         )
 
         instructions
+      end
+
+      class Protection
+
+        include CountryProtection
+
+        def protects?(country, player, operation)
+          player.ussr? && country.name == "Japan"
+        end
+
       end
 
     end

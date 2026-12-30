@@ -8,7 +8,7 @@ class ArbitratorTests::RealignmentTest < Struggle::Test
       ops_counter: SimpleOpsCounter.new(1)
     )
 
-    @arb.engine = Engine.new
+    @arb.country_protections = CountryProtections.new(EventsInEffect.new)
 
     @move = EmptyMove.new(
       player: US,

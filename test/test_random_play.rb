@@ -1,12 +1,13 @@
 require "helper"
 require "game_checks"
+require "referee"
 
 # Plays complete games by making random moves. Finds moves that crash the game,
 # or that leave it waiting for a move that nobody can make.
 #
 # Also checks the state of the game after every move, see GameChecks. That finds
-# cards that go missing, for example, but can't tell if every rule is being
-# followed. That needs a proper test.
+# cards that go missing, for example. A Referee checks that some of the rules are
+# being followed. The rest need a proper test, such as what each event does.
 #
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
@@ -67,14 +68,19 @@ class RandomPlayTest < Struggle::Test
          AskNotWhatYourCountry SaltNegotiations Terrorism AldrichAmesRemix)
     ]
 
-    attr_reader :seed, :rng, :game, :checks, :moves, :carelessness, :favourites
+    attr_reader :seed, :rng, :game, :checks, :referee, :moves,
+                :carelessness, :favourites
 
     def initialize(seed)
-      @seed   = seed
-      @rng    = Random.new(seed)
-      @game   = Game.new(rng: rng)
-      @checks = GameChecks.new(game)
-      @moves  = []
+      @seed = seed
+      @rng  = Random.new(seed)
+
+      die = Referee::RecordedDie.new(Die.new(rng))
+
+      @game    = Game.new(rng: rng, die: die)
+      @checks  = GameChecks.new(game)
+      @referee = Referee.new(game, die)
+      @moves   = []
 
       # How often a player doesn't think about their move. Most games are careful,
       # so that they get as far as the Late War. The others show what happens when
@@ -96,8 +102,12 @@ class RandomPlayTest < Struggle::Test
         stack_the_deck if start_of_turn?(arbitrator)
 
         checks.before_move(arbitrator)
+        referee.before_move(arbitrator)
+
         make_move arbitrator
+
         checks.after_move
+        referee.after_move(moves.last)
       end
 
       checks.after_game(moves.last)

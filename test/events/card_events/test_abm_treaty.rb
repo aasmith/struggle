@@ -25,6 +25,21 @@ module CardEventTests
       assert_nil @game.hint
     end
 
+    # These are operations, unlike the free coup from an event such as Junta.
+    def test_coup_counts_towards_military_ops
+      @game.countries.find("Panama").add_influence(US, 1)
+
+      assert_move_accepted @game, USSR, Instructions::FreeMove.new(
+        player: USSR, operation: :coup
+      )
+
+      assert_move_accepted @game, USSR, Instructions::Coup.new(
+        player: USSR, country_name: "Panama"
+      )
+
+      assert_equal 4, @game.military_ops.value(USSR)
+    end
+
     def test_can_decline_free_move
       assert_move_accepted @game, USSR, Instructions::Noop.new
 

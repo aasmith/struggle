@@ -33,6 +33,7 @@ module CardEventTests
       assert_equal 2, @honduras.influence(USSR)
 
       assert_nil @game.hint, "Should allow a single coup"
+      assert_equal 0, @game.military_ops.value(USSR), "Free coups don't count"
     end
 
     def test_free_realignment

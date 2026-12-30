@@ -24,6 +24,7 @@ module Arbitrators
       ops_value = ops_counter.value_for_country(country)
 
       move.instruction.ops_value = ops_value
+      move.instruction.free = free?
 
       log "%4s to coup in %s" % [player, country]
     end
@@ -63,13 +64,25 @@ module Arbitrators
       country_names.include?(country_name)
     end
 
+    def free?
+      false
+    end
+
   end
 
-  # A coup without DEFCON restrictions enforced, per 6.3.5.
+  # A coup given by an event, such as Junta. DEFCON restrictions aren't enforced,
+  # per 6.3.5, and it doesn't count towards the player's military ops.
+  #
+  # This isn't for events that let a player conduct operations. See FreeMove.
+
   class FreeCoup < Coup
 
     def defcon_affects?(country)
       false
+    end
+
+    def free?
+      true
     end
   end
 end

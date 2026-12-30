@@ -1,7 +1,9 @@
 module Instructions
   class Coup < Instruction
 
-    fancy_accessor :player, :country_name, :ops_value
+    # Arbitrators::Coup sets the +ops_value+, and if the coup is +free+.
+
+    fancy_accessor :player, :country_name, :ops_value, :free
 
     needs :countries, :die_roll_modifiers, :die, :events_this_turn
 
@@ -11,6 +13,7 @@ module Instructions
       self.player = player
       self.country_name = country_name
       self.ops_value = nil
+      self.free = false
     end
 
     def action
@@ -49,11 +52,13 @@ module Instructions
         instructions << Instructions::DegradeDefcon.new
       end
 
-      # award mil ops
-      instructions << Instructions::IncrementMilitaryOps.new(
-        player: player,
-        amount: ops_value
-      )
+      # Free coups don't count towards military ops.
+      unless free
+        instructions << Instructions::IncrementMilitaryOps.new(
+          player: player,
+          amount: ops_value
+        )
+      end
 
       instructions
     end

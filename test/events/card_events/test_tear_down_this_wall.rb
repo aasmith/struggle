@@ -43,6 +43,7 @@ module CardEventTests
       assert_equal 1, @bulgaria.influence(US)
 
       assert_nil @game.hint, "Should allow a single coup"
+      assert_equal 0, @game.military_ops.value(US), "Free coups don't count"
     end
 
     # The USSR is the phasing player, but the US is conducting operations.

@@ -95,10 +95,6 @@ module Arbitrators
     def affected_countries
       @country_count.keys
     end
-
-    def add_country(country_name, amount)
-      @country_count[country_names] += amount
-    end
   end
 
 end

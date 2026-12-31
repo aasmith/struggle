@@ -11,12 +11,15 @@ class MoveArbitrator < WorkItem
     results
   end
 
-  # Override in subclasses.
+  # Called after a move has been executed. Completes the arbitrator, as most of them
+  # only need a single move. Override this for those that need more, such as
+  # Arbitrators::Realignment.
   def after_execute(move)
     complete
   end
 
-  # Override in subclasses.
+  # Called before a move is executed. Does nothing, so override this if the
+  # instruction needs something from the arbitrator, such as Arbitrators::Coup.
   def before_execute(move)
   end
 

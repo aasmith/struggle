@@ -29,10 +29,6 @@ module Arbitrators
       log "%4s to coup in %s" % [player, country]
     end
 
-    def after_execute(move)
-      complete
-    end
-
     def accepts?(move)
       coup?(move) && correct_player?(move) && valid_country?(move)
     end

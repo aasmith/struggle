@@ -24,10 +24,6 @@ module Arbitrators
       end
     end
 
-    def after_execute(move)
-      complete
-    end
-
     def accepts?(move)
       correct_player?(move) && acceptable_move?(move)
     end

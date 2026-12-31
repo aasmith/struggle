@@ -14,10 +14,6 @@ module Arbitrators
       self.allows = allows
     end
 
-    def after_execute(move)
-      complete
-    end
-
     def accepts?(move)
       allowed_move?(move) && correct_player?(move)
     end

@@ -34,11 +34,13 @@ module Events
         def modify(countries)
           chosen = choose_battleground(countries)
 
-          return countries unless chosen
-
-          log "%s is not counted for the USSR." % chosen.name
-
           countries.map { |c| c.equal?(chosen) ? Uncontrolled.new(c) : c }
+        end
+
+        def explain(countries)
+          chosen = choose_battleground(countries)
+
+          "%s is not counted for the USSR." % chosen.name if chosen
         end
 
         # The US gets to choose, but it only makes a difference if the USSR

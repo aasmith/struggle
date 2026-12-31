@@ -55,6 +55,7 @@ require "struggle/die"
 require "struggle/events_in_effect"
 require "struggle/events_this_turn"
 require "struggle/final_scoring"
+require "struggle/game_log"
 require "struggle/hands"
 require "struggle/headline_card_selection"
 require "struggle/headline_phase"
@@ -78,8 +79,4 @@ class Struggle
 end
 
 DEBUG_ENGINE = ENV["STRUGGLE_DEBUG_ENGINE"]
-
-def log(*stuff)
-  puts(*stuff.map { |line| ">> " + line.to_s }) if $logging
-end
 

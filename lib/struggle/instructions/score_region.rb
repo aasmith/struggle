@@ -70,6 +70,10 @@ module Instructions
       in_region = countries.select { |c| c.in?(region_name) }
 
       modifiers.reduce(in_region) do |modified, modifier|
+        explanation = modifier.explain(modified)
+
+        log explanation if explanation
+
         modifier.modify(modified)
       end
     end

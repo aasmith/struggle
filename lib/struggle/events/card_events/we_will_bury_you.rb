@@ -61,15 +61,19 @@ module Events
         end
 
         def stop
-          log "UN Intervention stops We Will Bury You."
-
-          [cancel]
+          [
+            Instructions::Announce.new(
+              message: "UN Intervention stops We Will Bury You."
+            ),
+            cancel
+          ]
         end
 
         def award_vp
-          log "UN Intervention was not played, so We Will Bury You applies."
-
           [
+            Instructions::Announce.new(
+              message: "UN Intervention was not played, so We Will Bury You applies."
+            ),
             Instructions::AwardVictoryPoints.new(player: USSR, amount: 3),
             cancel
           ]

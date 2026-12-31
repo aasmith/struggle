@@ -34,15 +34,15 @@ module Events
         end
 
         def modify(countries)
-          countries.map do |country|
-            if country.name == "Taiwan" && country.controlled_by?(US)
-              log "Taiwan is scored as a battleground."
+          countries.map { |c| us_taiwan?(c) ? Battleground.new(c) : c }
+        end
 
-              Battleground.new(country)
-            else
-              country
-            end
-          end
+        def explain(countries)
+          "Taiwan is scored as a battleground." if countries.any? { |c| us_taiwan?(c) }
+        end
+
+        def us_taiwan?(country)
+          country.name == "Taiwan" && country.controlled_by?(US)
         end
 
       end

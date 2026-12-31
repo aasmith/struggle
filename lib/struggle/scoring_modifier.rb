@@ -15,6 +15,12 @@ class ScoringModifier
     countries
   end
 
+  # Explains to the players what +modify+ does to these countries, or nil if it makes no
+  # difference to them.
+
+  def explain(countries)
+  end
+
   # Any instructions to be executed once the region has been scored.
 
   def after_scoring

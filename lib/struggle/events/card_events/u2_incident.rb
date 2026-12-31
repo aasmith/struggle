@@ -38,9 +38,10 @@ module Events
         def before_card_played(card, _player, card_action)
           return [] unless card.ref == "UnIntervention" && card_action == EVENT
 
-          log "UN Intervention was played in the same turn as U2 Incident."
-
           [
+            Instructions::Announce.new(
+              message: "UN Intervention was played in the same turn as U2 Incident."
+            ),
             Instructions::AwardVictoryPoints.new(player: USSR, amount: 1),
             Instructions::CancelEffect.new(card_ref: "U2Incident")
           ]

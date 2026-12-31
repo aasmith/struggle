@@ -7,7 +7,7 @@ class Game
               :events_this_turn, :action_round, :headline_phase, :headlines,
               :original_countries, :final_scoring, :ops_modifiers,
               :die_roll_modifiers, :rounds_left, :prevented_events,
-              :country_protections
+              :country_protections, :game_log
 
   # Uses a fair die, unless given another. A loaded die is handy for tests.
   #
@@ -16,6 +16,7 @@ class Game
 
   def initialize(die: nil, rng: Random.new)
     @injector = Injector.new(self)
+    @game_log = GameLog.new
 
     @cards = Cards.new
     @countries = Countries.new(COUNTRY_DATA)

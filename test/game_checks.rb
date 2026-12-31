@@ -82,6 +82,8 @@ class GameChecks
 
     check "#{winner} should not win because of #{reason.inspect}, with a " \
           "score of #{score} and DEFCON at #{game.defcon.value}", agrees
+
+    check_log
   end
 
   # Everything that a player could change by making a move.
@@ -101,6 +103,7 @@ class GameChecks
       in_effect:   game.events_in_effect.to_a,
       this_turn:   players.map { |p| game.events_this_turn.affecting(p) },
       game_over:   game.victory.reason,
+      log:         game.game_log.lines.size,
       waiting_for: arbitrator.object_id,
       progress:    progress(arbitrator)
     }
@@ -110,6 +113,17 @@ class GameChecks
 
   def check(message, passed)
     raise Broken, message unless passed
+  end
+
+  # Everything that happened was given the log of this game. The test helper gives an
+  # instruction its own log if it doesn't have one, which would hide a mistake.
+
+  def check_log
+    history = game.engine.instance_variable_get(:@history)
+
+    stray = history.find { |item| !item.game_log.equal?(game.game_log) }
+
+    check "#{stray.class} doesn't use the log of the game", stray.nil?
   end
 
   # Every card is in exactly one place. A card that is being played may already be

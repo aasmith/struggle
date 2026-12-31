@@ -206,6 +206,16 @@ class GameChecksTest < Struggle::Test
     end
   end
 
+  def test_rejected_move_is_written_to_the_log
+    before = @checks.snapshot
+
+    @game.game_log.write "The US tried to play NATO."
+
+    assert_broken "A rejected move changed: log" do
+      @checks.after_rejected_move(before)
+    end
+  end
+
   def test_rejected_move_changes_what_the_game_is_waiting_for
     before = @checks.snapshot
 
@@ -275,6 +285,18 @@ class GameChecksTest < Struggle::Test
     error = assert_raises(GameChecks::Broken, message, &block)
 
     assert_equal message, error.message
+  end
+
+  # An instruction that the game didn't give its log to.
+  def test_something_does_not_use_the_log_of_the_game
+    @game.engine.instance_variable_get(:@history) << Instructions::Noop.new
+
+    @game.defcon.set(1)
+    end_game US, "DEFCON set to 1 by USSR"
+
+    assert_broken "Instructions::Noop doesn't use the log of the game" do
+      @checks.after_game(last_move)
+    end
   end
 
   def assert_ending_broken(winner, reason)

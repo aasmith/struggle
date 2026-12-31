@@ -43,15 +43,20 @@ module Events
           return [] if card_action == SPACE
 
           if event_cancelled?(card)
-            log "The event of %s is cancelled, so Flower Power does not apply." %
-              card.name
-
-            return []
+            [
+              Instructions::Announce.new(
+                message: "The event of %s is cancelled, so Flower Power does not " \
+                         "apply." % card.name
+              )
+            ]
+          else
+            [
+              Instructions::Announce.new(
+                message: "%s is a war card, so Flower Power applies." % card.name
+              ),
+              Instructions::AwardVictoryPoints.new(player: USSR, amount: 2)
+            ]
           end
-
-          log "%s is a war card, so Flower Power applies." % card.name
-
-          [Instructions::AwardVictoryPoints.new(player: USSR, amount: 2)]
         end
 
         # Such as Arab-Israeli War after Camp David Accords. See Ruling #9.

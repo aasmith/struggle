@@ -61,6 +61,10 @@ class WarResolverTest < Struggle::Test
 
   TestableWarResolver = Struct.new(:die, :countries) do
     include WarResolver
+
+    # Usually provided by the instruction.
+    def log(*)
+    end
   end
 
   class FakeCountry

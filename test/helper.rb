@@ -4,11 +4,18 @@ require "minitest/pride"
 
 require "struggle"
 
-# Silence log during tests
-$logging = false
-
 # Generate this immutable instance once and keep it around for all tests.
 TEST_CARDS = Cards.new.freeze
+
+# Lots of tests run an instruction by itself, without a game to give it a log, so this
+# gives it one of its own. Random games check that it's never needed in a real game.
+class WorkItem
+  alias game_log_from_game game_log
+
+  def game_log
+    game_log_from_game || self.game_log = GameLog.new
+  end
+end
 
 module Assertions
   def assert_discard(card_ref, instruction)

@@ -38,8 +38,8 @@ Clone the project from github:
 
 `git clone git://github.com/aasmith/struggle`
 
-No interactive version exists yet, an example of a game exists in
-`bin/struggle`.
+No interactive version exists yet. `bin/struggle` is going to be one, for two
+players on the command line.
 
 ### Developers
 
@@ -82,9 +82,9 @@ missing, or the code isn't needed. To see all of them for a method:
 
 `METHOD=OpsCounter#accept rake mutate:survivors`
 
-Running the game on autopilot:
+Seeing every step that the engine takes during a test:
 
-`STRUGGLE_DEBUG_ENGINE=1 bin/struggle`
+`STRUGGLE_DEBUG_ENGINE=1 rake N=test_name`
 
 ### License
 

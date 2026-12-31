@@ -55,6 +55,24 @@ module CardEventTests
       )
     end
 
+    # The only US influence is in Europe, so there is nowhere for a coup.
+    def test_ussr_cannot_play_a_card_for_a_coup_with_nowhere_to_use_it
+      add_all_influence
+      add_us_influence "Italy"
+
+      start_action_round @game, USSR, holding: %w(Comecon)
+
+      assert_move_rejected @game, USSR, play_card(USSR, "Comecon", COUP)
+      assert_move_accepted @game, USSR, play_card(USSR, "Comecon", REALIGNMENT)
+      assert_move_accepted @game, USSR, realign("Italy")
+
+      assert @game.hint, "Italy can still be realigned"
+    end
+
+    def realign(country_name)
+      Instructions::Realignment.new(player: USSR, country_name: country_name)
+    end
+
     def test_us_is_not_restricted
       add_all_influence
 

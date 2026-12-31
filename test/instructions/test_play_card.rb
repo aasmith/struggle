@@ -89,6 +89,32 @@ class InstructionTests::PlayCardTest < Struggle::Test
     assert_move_accepted @game, USSR, play_card(USSR, "Fidel", EVENT)
   end
 
+  # The China Card is worth 5 in Asia, and 4 elsewhere.
+  def test_region_bonus_counts_for_a_coup
+    { "Pakistan" => 5, "Angola" => 4 }.each do |country_name, value|
+      @game = Game.new(die: OneSidedDie.new(1))
+      @game.countries.find(country_name).add_influence(US, 1)
+
+      play USSR, "TheChinaCard", COUP
+
+      assert_move_accepted @game, USSR, Instructions::Coup.new(
+        player: USSR, country_name: country_name
+      )
+
+      assert_equal value, @game.military_ops.value(USSR), country_name
+    end
+  end
+
+  def test_player_can_only_place_their_own_influence
+    play USSR, "Comecon", INFLUENCE
+
+    assert_move_rejected @game, USSR, add_influence(US,   "Finland")
+    assert_move_rejected @game, US,   add_influence(USSR, "Finland")
+    assert_move_rejected @game, US,   add_influence(US,   "Canada")
+    assert_move_rejected @game, USSR, remove_influence(USSR, "Finland")
+    assert_move_accepted @game, USSR, add_influence(USSR, "Finland")
+  end
+
   # The player doesn't always get to choose whether the event happens. It could be
   # their opponent's card, or their headline.
 

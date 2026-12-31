@@ -28,6 +28,7 @@ module CardEventTests
       add_us_influence "France", "Italy", "Canada"
 
       assert_move_accepted @game, USSR, remove_influence(US, "France")
+      assert_move_rejected @game, US,   Instructions::Noop.new
       assert_move_accepted @game, USSR, Instructions::Noop.new
 
       assert_nil @game.hint

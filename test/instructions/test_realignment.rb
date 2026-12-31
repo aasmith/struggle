@@ -99,6 +99,26 @@ class InstructionTests::RealignmentTest < Struggle::Test
     assert_equal "A", instruction.country_name
   end
 
+  # Both roll a three, so the bonus for having more influence decides it.
+  def test_bonuses_count_for_whoever_has_them
+    [[1, 3, US], [3, 1, USSR]].each do |us, ussr, loser|
+      game = Game.new(die: OneSidedDie.new(3))
+
+      game.countries.find("Angola").add_influence(US,   us)
+      game.countries.find("Angola").add_influence(USSR, ussr)
+
+      game.engine.add_work_item Instructions::Realignment.new(
+        player: US, country_name: "Angola"
+      )
+
+      assert_nil game.hint
+
+      assert_influence game, "Angola",
+          us: loser == US   ? us - 1   : us,
+        ussr: loser == USSR ? ussr - 1 : ussr
+    end
+  end
+
   def test_bonuses_more_influence_in_target_country
     realignment = Instructions::Realignment.new(player: US, country_name: "A")
 

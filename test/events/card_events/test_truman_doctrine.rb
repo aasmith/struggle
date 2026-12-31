@@ -17,6 +17,17 @@ module CardEventTests
       assert_nil @game.hint, "Should only be able to choose one country"
     end
 
+    def test_only_the_us_can_remove_ussr_influence
+      add_ussr_influence "France" => 1
+      @game.countries.find("France").add_influence(US, 1)
+
+      assert_move_rejected @game, US,   remove_influence(US,   "France", 1)
+      assert_move_rejected @game, USSR, remove_influence(US,   "France", 1)
+      assert_move_rejected @game, USSR, remove_influence(USSR, "France", 1)
+      assert_move_rejected @game, US,   add_influence(USSR, "France", 1)
+      assert_move_accepted @game, US,   remove_influence(USSR, "France", 1)
+    end
+
     # See Ruling #1.
     def test_country_must_not_be_controlled_by_either_player
       add_ussr_influence "France" => 2, "Poland" => 3, "Italy" => 1

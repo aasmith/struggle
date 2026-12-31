@@ -30,6 +30,21 @@ class InstructionTests::CoupTest < Struggle::Test
     refute_includes @instructions.map(&:class), I::DegradeDefcon
   end
 
+  # Such as Nuclear Subs, if it was only in one region. Both are battlegrounds.
+  def test_modifier_only_affects_defcon_in_its_own_region
+    game = Game.new(die: OneSidedDie.new(1))
+
+    game.events_this_turn.add(
+      "Test", US, CoupModifier.new(affects_defcon: false, regions: [Africa])
+    )
+
+    influence_removed_by_coup game, US, "Angola"
+    assert_equal 5, game.defcon.value
+
+    influence_removed_by_coup game, US, "Panama"
+    assert_equal 4, game.defcon.value
+  end
+
   def test_successful_coup_advances_military_ops
     successful_coup
 

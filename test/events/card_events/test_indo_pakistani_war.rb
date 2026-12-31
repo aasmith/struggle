@@ -23,6 +23,8 @@ module CardEventTests
 
         assert_move_rejected game, USSR, war("Burma")
         assert_move_accepted game, USSR, war(name)
+
+        assert_nil game.hint, "Should only be able to invade once"
       end
     end
 

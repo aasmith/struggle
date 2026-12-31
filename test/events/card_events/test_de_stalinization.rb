@@ -48,6 +48,23 @@ module CardEventTests
       assert_move_rejected @game, USSR, relocate("Poland", "Poland", 1)
     end
 
+    def test_ussr_can_only_move_its_own_influence
+      @game.countries.find("Poland").add_influence(US, 1)
+
+      assert_move_rejected @game, USSR, Instructions::RelocateInfluence.new(
+        influence: US, amount: 1, from: "Poland", to: "Cuba"
+      )
+
+      assert_move_rejected @game, USSR, add_influence(USSR, "Cuba", 1)
+      assert_move_rejected @game, US,   relocate("Poland", "Cuba", 1)
+    end
+
+    def test_nothing_happens_when_there_is_no_influence_to_move
+      game = game_with_event("DeStalinization")
+
+      assert_nil game.hint
+    end
+
     def test_ussr_can_stop_at_any_time
       assert_move_accepted @game, USSR, relocate("Poland", "Cuba", 1)
       assert_move_rejected @game, US,   Instructions::Noop.new

@@ -1,7 +1,9 @@
 module Arbitrators
-  class Realignment < MoveArbitrator
 
-    include StoppingEarly
+  # The player makes realignment rolls, which cost one point each. They have to use
+  # every point, unless there is nowhere left to realign. See Ruling #14.
+
+  class Realignment < MoveArbitrator
 
     fancy_accessor :player, :ops_counter, :country_names
 
@@ -16,8 +18,6 @@ module Arbitrators
     end
 
     def before_execute(move)
-      return if noop?(move)
-
       country = countries.find(move.instruction.country_name)
 
       ops_counter.accept([country])
@@ -26,7 +26,7 @@ module Arbitrators
     end
 
     def after_execute(move)
-      complete if noop?(move) || ops_counter.done?
+      complete if ops_counter.done?
     end
 
     # Once there is nowhere left to realign there is nothing left for the
@@ -37,8 +37,6 @@ module Arbitrators
     end
 
     def accepts?(move)
-      return true if stopping_early?(move)
-
       realignment?(move) && correct_player?(move) && valid_country?(move)
     end
 

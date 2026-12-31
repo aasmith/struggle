@@ -1,7 +1,9 @@
 module Arbitrators
-  class AddRestrictedInfluence < MoveArbitrator
 
-    include StoppingEarly
+  # The player uses operations to place influence. They have to use every point, unless
+  # there is nothing left that they can afford. See Ruling #14.
+
+  class AddRestrictedInfluence < MoveArbitrator
 
     fancy_accessor :player, :influence, :ops_counter
 
@@ -22,8 +24,6 @@ module Arbitrators
     end
 
     def before_execute(move)
-      return if noop?(move)
-
       country = countries.find(move.instruction.country_name)
 
       # Has to be worked out first, as placing the influence changes the price.
@@ -33,7 +33,7 @@ module Arbitrators
     end
 
     def after_execute(move)
-      complete if noop?(move) || ops_counter.done?
+      complete if ops_counter.done?
     end
 
     # Once nothing is affordable there is nothing left for the player to decide,
@@ -44,8 +44,6 @@ module Arbitrators
     end
 
     def accepts?(move)
-      return true if stopping_early?(move)
-
       add_influence?(move) &&
         correct_player?(move) &&
         valid_country?(move) &&

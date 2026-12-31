@@ -1,7 +1,5 @@
 module Arbitrators; end
 
-require_relative "arbitrators/stopping_early"
-
 require_relative "arbitrators/add_restricted_influence"
 require_relative "arbitrators/adjust_defcon"
 require_relative "arbitrators/basic"

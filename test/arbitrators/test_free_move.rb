@@ -78,4 +78,24 @@ class ArbitratorTests::FreeMoveTest < Struggle::Test
     assert_equal 3, @move.instruction.ops_counter.base_value
   end
 
+  # The player can turn down the whole move, but not half of it. See Ruling #14.
+  def test_every_point_has_to_be_used
+    game = Game.new
+
+    game.engine.add_work_item(
+      Instructions::SnapshotCountries.new,
+      Arbitrators::FreeMove.new(player: US, ops: 2)
+    )
+
+    assert_move_accepted game, US, Instructions::FreeMove.new(
+      player: US, operation: INFLUENCE
+    )
+
+    assert_move_accepted game, US, add_influence(US, "Canada")
+    assert_move_rejected game, US, Instructions::Noop.new
+    assert_move_accepted game, US, add_influence(US, "Canada")
+
+    assert_nil game.hint
+  end
+
 end

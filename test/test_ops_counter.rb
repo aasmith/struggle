@@ -189,14 +189,6 @@ class OpsCounterTest < Struggle::Test
     assert c.done?
   end
 
-  def test_any_spent
-    c = OpsCounter.new 2
-    refute c.any_spent?
-
-    c.accept asia
-    assert c.any_spent?
-  end
-
   # Test value_for_country resolution
 
   def test_value_for_country

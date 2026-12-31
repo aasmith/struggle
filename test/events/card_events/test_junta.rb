@@ -56,6 +56,14 @@ module CardEventTests
       assert_nil @game.hint, "Should be worth 2 ops"
     end
 
+    # The free move is optional, but not half of it. See Ruling #14.
+    def test_cannot_stop_after_the_first_realignment
+      add_us_influence "Panama"
+
+      assert_move_accepted @game, USSR, realign("Honduras")
+      assert_move_rejected @game, USSR, Instructions::Noop.new
+    end
+
     def test_realignment_ends_when_there_is_nowhere_left_in_the_region
       add_us_influence "Peru"
 

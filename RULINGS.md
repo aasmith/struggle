@@ -253,6 +253,30 @@ FAQ v5, card 47 (Junta)
 No, all of the rolls have to be in the same region. It doesn't have to be the region
 where the influence was placed.
 
+### Ruling #14 - Every Operations point has to be used (Official)
+
+Can a player stop placing influence or making realignment rolls while they still have
+points left?
+
+References:
+
+Rule 6.0 in the 2026 rulebook
+
+#### Thus Resolved As:
+
+> "When a card is played for Operations points, the player must use all of the Operations points on one of these options."
+
+They can't stop until every point is used, or there is nothing left that they can do.
+For example, one point isn't enough to place influence in a country that the opponent
+controls.
+
+This also applies to:
+
+ * Operations given by an event. The player can turn them down if the event says "may",
+   but can't stop half way.
+ * The bonus for using every point in a region, such as with The China Card. Once the
+   card's own points are used there, it is worth one more, and that has to be used too.
+
 ## Pending Rulings
 
 *Items that need a ruling.*
@@ -264,18 +288,6 @@ ASAP, or can the player withhold it until the next AR?
 
 Will assume that the player *must* play the scoring card ASAP, as a player
 cannot forgo the playing of a card per Section 5.0.
-
----
-
-When placing influence or making realignment rolls, does the player have to use
-all of the Operations points? The rules don't say that they do, or that they can
-stop early. It matters most for realignment rolls, as they can remove the
-player's own influence.
-
-Will assume that the player can stop at any time, once they have used at least
-one point. They can't use none at all, as that would avoid playing an opponent's
-card for operations, which Ruling #2 requires. This also means that a bonus for
-using all points in a region doesn't have to be used.
 
 ### UN Intervention, and the events that depend on it
 

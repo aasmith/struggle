@@ -257,7 +257,6 @@ module CardEventTests
       assert_equal(-1, @game.victory_track.score)
     end
 
-    # A single point is enough to use the card for operations.
     def play_action_round(player, card_ref, *card_actions)
       start_action_round @game, player, holding: [card_ref]
 
@@ -300,13 +299,12 @@ module CardEventTests
       assert_nil @game.hint, "The action round should be over"
     end
 
+    # Uses every point, somewhere that the player can always reach.
     def place_influence(player)
-      assert_move_accepted @game, player,
-        add_influence(player, player.us? ? "Canada" : "Finland")
-
-      return unless @game.hint.is_a?(Arbitrators::AddRestrictedInfluence)
-
-      assert_move_accepted @game, player, Instructions::Noop.new
+      while Arbitrators::AddRestrictedInfluence === @game.hint
+        assert_move_accepted @game, player,
+          add_influence(player, player.us? ? "Canada" : "Finland")
+      end
     end
 
     # Only possible with an empty hand.

@@ -290,8 +290,9 @@ module CardEventTests
 
       assert_move_accepted @game, player, play_card(player, card_ref, INFLUENCE)
 
-      assert_move_accepted @game, player, add_influence(player, "Finland")
-      @game.accept Move.new(player: player, instruction: Instructions::Noop.new)
+      while Arbitrators::AddRestrictedInfluence === @game.hint
+        assert_move_accepted @game, player, add_influence(player, "Finland")
+      end
 
       assert_nil @game.hint
     end

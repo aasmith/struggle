@@ -113,31 +113,40 @@ class InstructionTests::PlayCardTest < Struggle::Test
     assert_equal %w(SocialistGovernments), @game.discards.map(&:ref)
   end
 
-  # Stopping before all of the points are spent. See Pending Rulings in
-  # RULINGS.md.
+  # The player has to use every point, unless there is nothing left that they can do.
+  # See Ruling #14.
 
-  def test_can_stop_placing_influence_after_one_point
+  def test_cannot_stop_placing_influence_early
     play USSR, "Comecon", INFLUENCE
 
-    assert_move_rejected @game, USSR, Instructions::Noop.new
-    assert_move_accepted @game, USSR, add_influence(USSR, "Finland")
+    3.times do
+      assert_move_rejected @game, USSR, Instructions::Noop.new
+      assert_move_accepted @game, USSR, add_influence(USSR, "Finland")
+    end
 
-    assert_move_rejected @game, US,   Instructions::Noop.new
-    assert_move_accepted @game, USSR, Instructions::Noop.new
-
-    assert_influence @game, "Finland", ussr: 1
     assert_nil @game.hint
   end
 
-  def test_can_stop_realigning_after_one_point
+  def test_cannot_stop_realigning_early
     add_us_influence "Italy"
     play USSR, "Comecon", REALIGNMENT
 
-    assert_move_rejected @game, USSR, Instructions::Noop.new
-    assert_move_accepted @game, USSR, realign("Italy")
+    3.times do
+      assert_move_rejected @game, USSR, Instructions::Noop.new
+      assert_move_accepted @game, USSR, realign("Italy")
+    end
 
-    assert_move_rejected @game, US,   Instructions::Noop.new
-    assert_move_accepted @game, USSR, Instructions::Noop.new
+    assert_nil @game.hint
+  end
+
+  # The card is worth one more, once all of its own points are used in the region.
+  def test_cannot_stop_before_using_the_region_bonus
+    play_with_vietnam_revolts "Comecon", INFLUENCE
+
+    3.times { assert_move_accepted @game, USSR, add_influence(USSR, "Vietnam") }
+
+    assert_move_rejected @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, USSR, add_influence(USSR, "Vietnam")
 
     assert_nil @game.hint
   end

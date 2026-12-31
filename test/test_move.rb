@@ -77,4 +77,17 @@ class MoveTest < Struggle::Test
     assert_move_accepted game, US,   discard(US,  "DuckAndCover")
   end
 
+  def test_player_that_is_wrong_is_rejected_for_a_free_move
+    game = Game.new
+    game.engine.add_work_item Arbitrators::FreeMove.new(player: US, ops: 4)
+
+    [USSR, "US", :us].each do |player|
+      %i(coup realignment influence).each do |operation|
+        assert_move_rejected game, US, Instructions::FreeMove.new(
+          player: player, operation: operation
+        )
+      end
+    end
+  end
+
 end

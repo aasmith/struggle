@@ -197,6 +197,15 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     refute @arb.accepts?(@china_event), "Should reject china card for event"
   end
 
+  # The instruction can't be created like this, but could be changed afterwards.
+  def test_card_cannot_be_played_for_something_that_does_not_exist
+    [:nap, "event", nil].each do |card_action|
+      @single_move.instruction.card_action = card_action
+
+      refute @arb.accepts?(@single_move), "Should reject #{card_action.inspect}"
+    end
+  end
+
   def test_scoring_card_can_only_be_played_for_event
     @arb.hands.add(USSR, @arb.cards.find_by_ref("AsiaScoring"))
 

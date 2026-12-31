@@ -11,6 +11,9 @@ require "scorekeeper"
 # and a Scorekeeper checks the points. Anything else needs a proper test, such as
 # what each event does.
 #
+# The game is also sent a broken version of every move first. They all have to be
+# rejected, without raising an error or changing anything.
+#
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
 #
@@ -73,12 +76,24 @@ class RandomPlayTest < Struggle::Test
          EuropeScoring SoutheastAsiaScoring)
     ]
 
-    attr_reader :seed, :rng, :game, :checks, :referee, :scorekeeper, :moves,
-                :carelessness, :favourites, :favourite_regions
+    Gullible = Class.new(StandardError)
+
+    # What a broken move has instead of a card, country, player or amount.
+    JUNK = [nil, "junk", :junk, 1.5, -1]
+
+    # It makes no difference what a player sends for these. The game sets them itself,
+    # apart from the label, which is only for the log.
+    IGNORED = %i(ops_value ops_counter free label)
+
+    attr_reader :seed, :rng, :mischief, :game, :checks, :referee, :scorekeeper,
+                :moves, :carelessness, :favourites, :favourite_regions
 
     def initialize(seed)
       @seed = seed
       @rng  = Random.new(seed)
+
+      # Broken moves have their own, so that they don't affect the rest of the game.
+      @mischief = Random.new(seed)
 
       die = Referee::RecordedDie.new(Die.new(rng))
 
@@ -191,6 +206,8 @@ class RandomPlayTest < Struggle::Test
       before = checks.snapshot
 
       candidates.each do |move|
+        send_broken_version_of(move, before)
+
         moves << move
         game.accept move
 
@@ -201,6 +218,50 @@ class RandomPlayTest < Struggle::Test
       end
 
       raise Stuck, "No move is accepted by #{arbitrator.class}"
+    end
+
+    def send_broken_version_of(move, before)
+      moves << broken_version_of(move)
+      game.accept moves.last
+
+      raise Gullible, "A broken move was accepted" if moves.last.executed?
+
+      checks.after_rejected_move(before)
+      moves.pop
+    end
+
+    # A copy of the move, where one part of it is wrong.
+    def broken_version_of(move)
+      copy = Move.new(player: move.player, instruction: move.instruction.dup)
+
+      part = [:move, *parts_of(copy.instruction)].sample(random: mischief)
+
+      if part == :move
+        copy.player = JUNK.sample(random: mischief)
+      else
+        value = copy.instruction.send(part)
+
+        copy.instruction.send("#{part}=", junk_for(part, value))
+      end
+
+      copy
+    end
+
+    def junk_for(part, value)
+      junk = JUNK.dup
+
+      # The game fills in a missing player, so that isn't broken.
+      junk.delete(nil) if part == :player
+
+      # An amount of 1.0 is easy to miss, as it's equal to 1.
+      junk << value.to_f if Integer === value
+
+      junk.sample(random: mischief)
+    end
+
+    # Includes anything that is inherited, such as the country for a war.
+    def parts_of(instruction)
+      instruction.class.ancestors.grep(Class).flat_map(&:arguments) - IGNORED
     end
 
     # Uses one of the favourite cards for its event, or helps the player to control

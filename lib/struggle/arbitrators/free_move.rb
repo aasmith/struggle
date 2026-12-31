@@ -29,7 +29,7 @@ module Arbitrators
     end
 
     def accepts?(move)
-      acceptable_move?(move) && correct_player?(move)
+      correct_player?(move) && acceptable_move?(move)
     end
 
     def acceptable_move?(move)

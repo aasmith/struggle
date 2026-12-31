@@ -104,7 +104,8 @@ module Arbitrators
     end
 
     def card_play?(move)
-      Instructions::PlayCard === move.instruction
+      Instructions::PlayCard === move.instruction &&
+        OPERATIONS_OR_EVENT.include?(move.instruction.card_action)
     end
 
     def valid_card?(move)

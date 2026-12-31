@@ -1,0 +1,29 @@
+# Settings for mutation testing, which changes the code in small ways, and checks that
+# a test fails each time. Run it with rake, see README.md.
+
+usage: opensource
+
+integration:
+  name: minitest
+
+includes:
+  - lib
+  - test
+
+requires:
+  - struggle
+  - mutation_helper
+
+matcher:
+  subjects:
+    - source:lib/**/*.rb
+
+mutation:
+  # In seconds. All of the tests together take less than one.
+  timeout: 5.0
+
+  # The tests don't check what is written to the log, or the message of an error.
+  ignore_patterns:
+    - send{selector=log}
+    - send{selector=raise}
+    - send{selector=fail}

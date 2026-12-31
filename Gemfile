@@ -17,6 +17,12 @@ group :test do
   gem "debride"
 end
 
+# See mutant.yml, and the rake tasks for mutation testing.
+group :mutation do
+  gem "mutant"
+  gem "mutant-minitest"
+end
+
 group :console do
   gem "ripl"
   gem "ripl-multi_line"

@@ -65,6 +65,23 @@ be used to repeat it:
 
 `GAME_SEED=123 rake fuzz`
 
+Checking that the tests would notice a mistake. This changes the code in small ways,
+and expects a test to fail each time:
+
+`rake mutate`
+
+That only covers methods that have changed since the last commit. New files have to be
+staged first. To choose a class instead, along with anything inside it:
+
+`CLASS=OpsCounter rake mutate`
+
+`rake mutate:all` covers everything, but takes about 15 minutes.
+
+The report shows one change for each method that no test noticed. Either a test is
+missing, or the code isn't needed. To see all of them for a method:
+
+`METHOD=OpsCounter#accept rake mutate:survivors`
+
 Running the game on autopilot:
 
 `STRUGGLE_DEBUG_ENGINE=1 bin/struggle`

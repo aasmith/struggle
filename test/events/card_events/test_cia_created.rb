@@ -9,6 +9,18 @@ module CardEventTests
       @game = game_with_event("CiaCreated")
     end
 
+    def test_ussr_hand_is_revealed_first
+      give_cards @game, US,   "DuckAndCover"
+      give_cards @game, USSR, "Fidel", "Comecon"
+
+      assert_equal(
+        ["USSR reveals their hand: Fidel, Comecon"],
+        lines_from(@game) { @game.hint }
+      )
+
+      assert_instance_of Arbitrators::FreeMove, @game.hint
+    end
+
     def test_us_gets_a_free_move_worth_one_op
       assert_move_accepted @game, US, free_move(:influence)
       assert_move_rejected @game, US, add_influence(US, "Canada", 2)

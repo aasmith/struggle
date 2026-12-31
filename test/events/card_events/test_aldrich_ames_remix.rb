@@ -7,6 +7,17 @@ module CardEventTests
       @game = game_with_event("AldrichAmesRemix")
     end
 
+    # The USSR needs to know what it's choosing from.
+    def test_us_hand_is_revealed_first
+      give_cards @game, US,   "DuckAndCover"
+      give_cards @game, USSR, "Fidel", "Comecon"
+
+      assert_equal(
+        ["  US reveals their hand: Duck and Cover"],
+        lines_from(@game) { @game.hint }
+      )
+    end
+
     def test_ussr_discards_a_card_from_the_us_hand
       give_cards @game, US, "DuckAndCover", "Fidel"
 

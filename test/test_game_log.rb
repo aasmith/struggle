@@ -122,15 +122,6 @@ class GameLogTest < Struggle::Test
     assert_includes lines_from(game, &block), line
   end
 
-  # What is added to the log during the block?
-  def lines_from(game)
-    before = game.game_log.lines.size
-
-    yield
-
-    game.game_log.lines.drop(before)
-  end
-
   # Only makes the first move of the action round.
   def play(game, player, card_ref, card_action, holding: [])
     start_action_round game, player, holding: [card_ref, *holding]

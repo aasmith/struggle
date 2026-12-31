@@ -140,6 +140,15 @@ class Struggle::Test < Minitest::Test
     )
   end
 
+  # What is added to the log of the game during the block?
+  def lines_from(game)
+    before = game.game_log.lines.size
+
+    yield
+
+    game.game_log.lines.drop(before)
+  end
+
   def add_influence(player, country_name, amount = 1)
     Instructions::AddInfluence.new(
       influence: player, amount: amount, country_name: country_name

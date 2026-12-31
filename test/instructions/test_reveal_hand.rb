@@ -19,15 +19,9 @@ class InstructionTests::RevealHandTest < Struggle::Test
 
   # Returns what is written to the log.
   def reveal(player)
-    lines  = []
-    reveal = Instructions::RevealHand.new(player: player)
+    @game.engine.add_work_item Instructions::RevealHand.new(player: player)
 
-    reveal.define_singleton_method(:log) { |line| lines << line }
-
-    @game.injector.inject(reveal)
-    reveal.execute
-
-    lines
+    lines_from(@game) { @game.hint }
   end
 
 end

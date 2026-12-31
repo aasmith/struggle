@@ -201,11 +201,19 @@ module Arbitrators
       card = cards.find_by_ref(move.instruction.card_ref)
 
       return false if card.side == player.opponent
-      return false if event_requirements_met?(card, player)
 
-      explain_if_prevented card
+      !event_requirements_met?(card, player)
+    end
 
-      true
+    # Explains why the player can't use the event of their own card, if another event
+    # prevents it.
+
+    def reason_to_reject(move)
+      return unless correct_player?(move) &&
+        missing_event_requirements?(move) &&
+        card_in_possession?(move)
+
+      prevented_events.reason(cards.find_by_ref(move.instruction.card_ref))
     end
 
     # Rejects a card if an event says that the player has to use another one. Makes

@@ -21,12 +21,6 @@ module EventRequirements
     !card.needs_opponent_card? || opponent_card_in_hand?(player)
   end
 
-  # Tells the players why the event of the +card+ can't happen, if it's prevented.
-
-  def explain_if_prevented(card)
-    log prevented_events.reason(card) if prevented_events.include?(card)
-  end
-
   def opponent_card_in_hand?(player)
     hands.hand(player).any? { |card| card.side == player.opponent }
   end

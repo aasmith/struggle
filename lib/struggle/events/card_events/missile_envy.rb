@@ -143,8 +143,8 @@ module Events
             ]
 
           else
-            log "The event of %s can't be played right now." % card.name
-            explain_if_prevented card
+            log prevented_events.reason(card) ||
+              "The event of %s can't be played right now." % card.name
 
             [discard]
           end

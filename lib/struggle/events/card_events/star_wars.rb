@@ -74,13 +74,18 @@ module Events
         def accepts?(move)
           return false unless choosing_event?(move) && correct_player?(move)
 
+          playable?(cards.find_by_ref(move.instruction.card_ref))
+        end
+
+        # Explains why the event of a card in the discards can't be chosen, if another
+        # event prevents it.
+
+        def reason_to_reject(move)
+          return unless choosing_event?(move) && correct_player?(move)
+
           card = cards.find_by_ref(move.instruction.card_ref)
 
-          return true if playable?(card)
-
-          explain_if_prevented card
-
-          false
+          prevented_events.reason(card) if discards.include?(card)
         end
 
         def choosing_event?(move)

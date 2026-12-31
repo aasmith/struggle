@@ -51,6 +51,12 @@ module Arbitrators
       (card_play?(move) && playing_scoring_card?(move))
     end
 
+    # The player couldn't use the event even if it wasn't prevented, so that isn't the
+    # reason.
+
+    def reason_to_reject(move)
+    end
+
     # The player only passes if there is nothing that they can use, or if this is
     # an extra action round.
 

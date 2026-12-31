@@ -14,6 +14,13 @@
 class Move
   attr_accessor :player, :instruction
 
+  # Why the game rejected this move, for whoever made it. Nil if it wasn't rejected, or
+  # if there is nothing to explain.
+  #
+  # Don't show it to the other player, as it can name a card in this player's hand.
+
+  attr_accessor :rejected_because
+
   def initialize(player: nil, instruction: nil)
     self.player = player
     self.instruction = instruction

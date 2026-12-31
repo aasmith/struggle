@@ -25,7 +25,7 @@ class Engine
   # Is the move what the arbitrator is waiting for?
 
   def acceptable?(move, arbitrator)
-    reject_mistakes { arbitrator.accepts?(move) }
+    reject_mistakes(move) { arbitrator.accepts?(move) }
   end
 
   # Is this something that the player can do before making the move that the
@@ -36,7 +36,7 @@ class Engine
 
     injector.inject(move.instruction)
 
-    reject_mistakes do
+    reject_mistakes(move) do
       arbitrator.correct_player?(move) && move.instruction.allowed?
     end
   end
@@ -44,16 +44,11 @@ class Engine
   # A country or card that doesn't exist is a mistake by the player, so the move
   # should be rejected like any other.
 
-  def reject_mistakes
+  def reject_mistakes(move)
     yield
 
-  rescue Countries::CountryNotFoundError => error
-    log error.message
-    false
-
-  rescue Cards::CardNotFoundError
-    # Doesn't say which card, as it could give away the player's headline.
-    log "No card found with that reference"
+  rescue Countries::CountryNotFoundError, Cards::CardNotFoundError => error
+    move.rejected_because = error.message
     false
   end
 
@@ -62,11 +57,17 @@ class Engine
   # An arbitrator stays on the stack until it is complete. Checking a move doesn't
   # change anything, so if that raises an error then the game is still waiting for
   # the same thing.
+  #
+  # A rejected move isn't written to the log, as it could name a card in the player's
+  # hand. See Move#rejected_because.
 
   def accept(move)
     d "ENTERING STACK LOOP"
 
-    move.fill_in_player if move
+    if move
+      move.fill_in_player
+      move.rejected_because = nil
+    end
 
     while work_item = @work_items.peek do
 
@@ -115,8 +116,7 @@ class Engine
         # Not able to accept this move, so keep waiting.
         else
           if move
-            log "The move by %s was rejected" % [move.player]
-            log move
+            move.rejected_because ||= work_item.reason_to_reject(move)
           end
 
           break

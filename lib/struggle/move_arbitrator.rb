@@ -3,6 +3,12 @@ class MoveArbitrator < WorkItem
     raise NotImplementedError
   end
 
+  # Explains why a move isn't accepted, for the player who made it. There's nothing to
+  # say by default. Override this if they might not know, such as when an event is
+  # prevented by another one.
+  def reason_to_reject(move)
+  end
+
   def accept(move)
     before_execute(move)
     results = [*move.execute]

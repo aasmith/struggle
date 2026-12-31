@@ -35,6 +35,7 @@ module CardEventTests
 
       assert_equal(-1, game.victory_track.score)
       assert_equal USSR, game.victory.winner
+      assert_equal "Wargames", game.victory.reason
     end
 
     def test_opponent_wins_if_put_ahead

@@ -4,59 +4,58 @@ module CardEventTests
   class IndependentRedsTest < Struggle::Test
 
     def setup
-      @countries = Countries.new(
-        generate_countries(
-          *Events::CardEvents::IndependentReds::COUNTRY_NAMES
-        )
-      )
-
-      @event = Events::CardEvents::IndependentReds.new
-      @event.countries = @countries
+      @game = game_with_event("IndependentReds")
     end
 
-    def test_nothing_to_do_when_ussr_leads_nowhere
-      # All countries will be either zero, equal, or US leading.
-      equalize
-      us_lead
+    def test_us_adds_enough_to_equal_the_ussr_in_one_country
+      influence "Bulgaria", us: 1, ussr: 3
+      influence "Hungary",  ussr: 1
 
-      instructions = @event.action
+      assert_move_rejected @game, US, add_influence(US, "Bulgaria", 3)
+      assert_move_accepted @game, US, add_influence(US, "Bulgaria", 2)
 
-      assert_equal [Instructions::Remove], instructions.map(&:class)
+      assert_nil @game.hint, "Should only be able to choose one country"
+
+      assert_influence @game, "Bulgaria", us: 3, ussr: 3
+      assert_influence @game, "Hungary",  us: 0, ussr: 1
     end
 
-    def test_something_to_do_where_ussr_leads
-      equalize
-      us_lead
-      ussr_lead
+    def test_us_can_choose_any_country_on_the_card
+      %w(Yugoslavia Romania Bulgaria Hungary Czechoslovakia).each do |name|
+        @game = game_with_event("IndependentReds")
+        influence name, ussr: 1
 
-      instructions = @event.action
-
-      assert_equal [Arbitrators::Proxy, Instructions::Remove],
-        instructions.map(&:class)
-
-      proxy, * = instructions
-      choices  = proxy.choices
-
-      # Only places where USSR leads should have arbitrators
-
-      assert_equal [%w(Bulgaria), %w(Czechoslovakia)],
-        choices.map(&:country_names)
-
-      assert_equal [1, 1], choices.map(&:total_influence)
+        assert_move_accepted @game, US, add_influence(US, name)
+      end
     end
 
-    def equalize
-      @countries.find("Romania").add_influence(USSR, 1)
-      @countries.find("Romania").add_influence(US,   1)
+    def test_us_has_to_choose_if_it_can
+      influence "Bulgaria", ussr: 1
+
+      assert_move_rejected @game, US,   Instructions::Noop.new
+      assert_move_rejected @game, USSR, add_influence(USSR, "Bulgaria")
     end
 
-    def us_lead
-      @countries.find("Hungary").add_influence(US, 1)
+    def test_not_in_other_countries
+      influence "Bulgaria", ussr: 1
+      influence "Poland",   ussr: 1
+
+      assert_move_rejected @game, US, add_influence(US, "Poland")
     end
 
-    def ussr_lead
-      @countries.find("Czechoslovakia").add_influence(USSR, 1)
-      @countries.find("Bulgaria").add_influence(USSR, 1)
+    def test_nothing_to_choose_when_the_ussr_is_not_ahead
+      influence "Romania", us: 1, ussr: 1
+      influence "Hungary", us: 1
+
+      assert_nil @game.hint
+      assert_equal %w(IndependentReds), @game.removed.map(&:ref)
+    end
+
+    def influence(country_name, us: 0, ussr: 0)
+      country = @game.countries.find(country_name)
+
+      country.add_influence(US,   us)
+      country.add_influence(USSR, ussr)
     end
 
   end

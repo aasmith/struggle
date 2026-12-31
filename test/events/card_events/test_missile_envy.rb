@@ -21,6 +21,13 @@ module CardEventTests
       assert_empty hand(US)
     end
 
+    # No matter where it is in their hand.
+    def test_takes_the_most_valuable_card
+      play_missile_envy US, against: %w(Nasser Fidel Comecon Blockade)
+
+      assert_equal %w(Blockade Fidel MissileEnvy Nasser), hand(USSR).sort
+    end
+
     # Duck and Cover is worth 1 VP at DEFCON 4.
     def test_own_event_happens
       play_missile_envy US, against: %w(DuckAndCover)
@@ -134,8 +141,22 @@ module CardEventTests
 
       assert_nil @game.hint
       assert_includes discards, "MissileEnvy"
+      refute_includes @game.events_in_effect, "MissileEnvy"
 
       assert_can_play_freely USSR, "Fidel"
+    end
+
+    # If the USSR plays it as a headline, then it has the first action round. The US
+    # still has to use it in the round after that.
+    def test_still_has_to_be_used_after_the_other_player_has_a_round
+      play_missile_envy USSR, against: %w(NuclearTestBan Fidel)
+
+      assert_can_play_freely USSR, "Nasser", holding: "Nasser"
+
+      start_action_round @game, US
+
+      assert_move_rejected @game, US, play_card(US, "Fidel", INFLUENCE)
+      assert_move_accepted @game, US, play_card(US, "MissileEnvy", INFLUENCE)
     end
 
     def test_opponent_can_use_it_for_the_space_race
@@ -152,6 +173,18 @@ module CardEventTests
 
       assert_move_rejected @game, USSR, headline(USSR, "MissileEnvy")
       assert_move_accepted @game, USSR, headline(USSR, "Fidel")
+    end
+
+    # The USSR could lose it to Terrorism, and then the US is dealt it next turn.
+    def test_other_player_can_headline_it_if_they_get_it
+      play_missile_envy US, against: %w(DuckAndCover)
+
+      @game.hands.remove(USSR, missile_envy)
+      @game.hands.add(US, missile_envy)
+
+      @game.engine.add_work_item Arbitrators::HeadlineChoice.new(player: US)
+
+      assert_move_accepted @game, US, headline(US, "MissileEnvy")
     end
 
     def test_can_be_headlined_when_it_was_not_exchanged
@@ -315,6 +348,16 @@ module CardEventTests
       assert_move_accepted @game, USSR, play_card(USSR, "AsiaScoring", EVENT)
     end
 
+    # The USSR will lose for holding the other one, but can still play the first.
+    def test_scoring_card_can_be_played_if_there_are_more_than_enough
+      play_missile_envy US, against: %w(DuckAndCover AsiaScoring EuropeScoring)
+
+      start_turn round: 6
+      start_action_round @game, USSR
+
+      assert_move_accepted @game, USSR, play_card(USSR, "AsiaScoring", EVENT)
+    end
+
     def test_scoring_card_can_wait_for_an_extra_round
       play_missile_envy US, against: %w(DuckAndCover AsiaScoring)
 
@@ -355,8 +398,8 @@ module CardEventTests
         play_card(player, "MissileEnvy", EVENT)
     end
 
-    def assert_can_play_freely(player, card_ref)
-      start_action_round @game, player
+    def assert_can_play_freely(player, card_ref, holding: [])
+      start_action_round @game, player, holding: [*holding]
 
       assert_move_accepted @game, player, play_card(player, card_ref, INFLUENCE)
 

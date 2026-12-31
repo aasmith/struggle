@@ -74,6 +74,14 @@ module CardEventTests
       end
     end
 
+    def test_opponent_cannot_choose_what_happens
+      play_un_intervention US, with: "Comecon"
+
+      assert_move_rejected @game, USSR, play_card(US, "Comecon", INFLUENCE)
+      assert_move_rejected @game, USSR, play_card(USSR, "Comecon", INFLUENCE)
+      assert_move_rejected @game, USSR, discard(USSR, "Comecon")
+    end
+
     def test_operations_are_optional
       play_un_intervention US, with: %w(Comecon Fidel)
 

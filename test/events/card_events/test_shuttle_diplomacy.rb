@@ -32,12 +32,16 @@ module CardEventTests
       assert_equal 10, score("MiddleEastScoring")
     end
 
-    # Japan is next to the US, so is worth another point to the USSR.
+    # Japan is next to the US, so is worth another point to the USSR. The others come
+    # before and after it on the list of countries, which shouldn't matter.
     def test_japan_is_chosen_over_other_battlegrounds
-      control USSR, "India", "Japan", "Vietnam"
+      %w(Pakistan India).each do |name|
+        setup
+        control USSR, name, "Japan", "Vietnam"
 
-      # 7 for domination, and 1 for India
-      assert_equal(-8, score("AsiaScoring"))
+        # 7 for domination, and 1 for the other battleground
+        assert_equal(-8, score("AsiaScoring"), name)
+      end
     end
 
     def test_only_applies_once
@@ -70,13 +74,15 @@ module CardEventTests
     end
 
     def test_does_not_apply_to_final_scoring
-      control USSR, "Iraq"
+      control USSR, "Iraq", "India"
 
       @game.engine.add_work_item Instructions::FinalScoring.new
       assert_nil @game.hint
 
-      # 4 for the Middle East, and 1 for The China Card
-      assert_equal(-5, @game.victory_track.score)
+      # 4 for each of the Middle East and Asia, and 1 for The China Card
+      assert_equal(-9, @game.victory_track.score)
+
+      refute_shuttle_used
     end
 
     def control(player, *country_names)

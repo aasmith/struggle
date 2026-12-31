@@ -27,6 +27,11 @@ module CardEventTests
 
         assert_nil @game.hint
         assert_equal player, @game.victory.winner
+
+        assert_equal(
+          "Coup attempted by #{opponent} during Cuban Missile Crisis",
+          @game.victory.reason
+        )
       end
     end
 

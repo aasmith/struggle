@@ -96,8 +96,26 @@ module CardEventTests
       assert_move_accepted @game, US, play("Nato", INFLUENCE)
     end
 
+    # The same seed always draws the same card, so that a game can be repeated.
+    def test_card_is_drawn_using_the_random_numbers_of_the_game
+      cards = %w(Fidel Nasser Comecon Blockade Decolonization)
+
+      drawn = 1.upto(5).map do |seed|
+        Array.new(2) do
+          game = game_with_event("GrainSalesToSoviets", rng: Random.new(seed))
+          give_cards game, USSR, *cards
+
+          game.hint.card_ref
+        end
+      end
+
+      drawn.each { |first, second| assert_equal first, second }
+    end
+
+    # Even though the US has another card that it could play.
     def test_us_can_return_the_card_and_use_two_ops
       give_cards @game, USSR, "Fidel"
+      give_cards @game, US,   "Nasser"
 
       assert_move_accepted @game, US, Instructions::Noop.new
       assert_equal %w(Fidel), @game.hand(USSR).map(&:ref)
@@ -222,6 +240,29 @@ module CardEventTests
 
       assert_move_accepted @game, US, play("Fidel", EVENT)
       assert_move_rejected @game, US, play("UnIntervention", EVENT)
+    end
+
+    def test_only_un_intervention_can_be_played_from_the_us_hand
+      draw_with_un_intervention "Fidel", also_holding: %w(PanamaCanalReturned)
+
+      assert_move_rejected @game, US, play("PanamaCanalReturned", EVENT)
+      assert_move_rejected @game, US, discard(US, "PanamaCanalReturned")
+    end
+
+    def test_us_has_to_be_holding_un_intervention
+      @game = Game.new
+      give_cards @game, USSR, "Fidel"
+      start_action_round @game, US, holding: %w(GrainSalesToSoviets)
+
+      assert_move_accepted @game, US, play("GrainSalesToSoviets", EVENT)
+      assert_move_rejected @game, US, play("UnIntervention", EVENT)
+    end
+
+    def test_ussr_cannot_play_un_intervention_for_the_us
+      draw_with_un_intervention "Fidel"
+
+      assert_move_rejected @game, USSR, play("UnIntervention", EVENT)
+      assert_move_rejected @game, USSR, play_card(USSR, "UnIntervention", EVENT)
     end
 
     def test_un_intervention_is_only_used_for_the_event

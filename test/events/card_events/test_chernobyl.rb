@@ -22,6 +22,8 @@ module CardEventTests
 
       assert_move_accepted @game, US, choose(Europe)
       assert_nil @game.hint
+
+      assert_equal %w(Chernobyl), @game.events_this_turn.affecting(USSR)
     end
 
     def test_ussr_cannot_place_influence_there_using_operations

@@ -25,6 +25,12 @@ module CardEventTests
       assert_nil @game.hint
     end
 
+    def test_ussr_only_adds_four_influence_when_the_us_is_ahead
+      @game.victory_track.award(US, 1)
+
+      add_all_influence
+    end
+
     def test_influence_can_only_be_added_in_europe
       assert_move_rejected @game, USSR, add_influence(USSR, "Iran", 1)
     end

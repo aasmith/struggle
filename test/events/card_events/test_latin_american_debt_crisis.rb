@@ -45,6 +45,19 @@ module CardEventTests
       assert_move_rejected @game, USSR, add_influence(USSR, "Chile", 4)
     end
 
+    def test_only_the_ussr_can_double_its_own_influence
+      add_ussr_influence "Chile" => 2
+      @game.countries.find("Chile").add_influence(US, 2)
+
+      assert_move_accepted @game, US, Instructions::Noop.new
+
+      assert_move_rejected @game, US,   add_influence(USSR, "Chile", 2)
+      assert_move_rejected @game, US,   add_influence(US,   "Chile", 2)
+      assert_move_rejected @game, USSR, add_influence(US,   "Chile", 2)
+      assert_move_rejected @game, USSR, remove_influence(USSR, "Chile", 2)
+      assert_move_accepted @game, USSR, add_influence(USSR, "Chile", 2)
+    end
+
     def test_only_in_south_american_countries_with_ussr_influence
       add_ussr_influence "Chile" => 2, "Cuba" => 3
 

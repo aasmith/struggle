@@ -50,6 +50,17 @@ module CardEventTests
       assert_equal(-1, @game.victory_track.score)
     end
 
+    def test_no_additional_vp_for_other_events
+      put_in_effect @game, "U2Incident", by: USSR
+
+      start_action_round @game, US, holding: %w(PanamaCanalReturned)
+
+      assert_move_accepted @game, US,
+        play_card(US, "PanamaCanalReturned", EVENT)
+
+      assert_equal(-1, @game.victory_track.score)
+    end
+
     def test_un_intervention_has_to_be_played_later
       play_un_intervention US
       put_in_effect @game, "U2Incident", by: USSR

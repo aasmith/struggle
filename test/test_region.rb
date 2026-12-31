@@ -48,6 +48,32 @@ class RegionTest < Struggle::Test
     refute r.domination?(US)
   end
 
+  # Both have two countries, but the USSR has the only battleground.
+  def test_domination_needs_more_countries
+    r = Region.new([
+      FakeCountry.battleground(USSR), FakeCountry.new(USSR),
+      FakeCountry.new(US),            FakeCountry.new(US)
+    ])
+
+    refute r.domination?(USSR)
+    refute r.domination?(US)
+
+    assert_equal :presence, r.level(USSR)
+  end
+
+  # The USSR has more countries, but both have one battleground.
+  def test_domination_needs_more_battlegrounds
+    r = Region.new([
+      FakeCountry.battleground(USSR), FakeCountry.new(USSR), FakeCountry.new(USSR),
+      FakeCountry.battleground(US)
+    ])
+
+    refute r.domination?(USSR)
+    refute r.domination?(US)
+
+    assert_equal :presence, r.level(USSR)
+  end
+
   def test_control
     empty_battleground = FakeCountry.battleground(nil)
     countries = [empty_battleground]

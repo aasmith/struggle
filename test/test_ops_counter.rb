@@ -189,6 +189,29 @@ class OpsCounterTest < Struggle::Test
     assert c.done?
   end
 
+  # Nothing is used if there aren't enough points.
+  def test_using_too_many_points_is_an_error
+    c = OpsCounter.new 3
+
+    assert_raises(ArgumentError) { c.accept other(4) }
+    assert_equal 3, c.points_left
+  end
+
+  def test_points_left_includes_a_bonus_that_is_still_possible
+    c = OpsCounter.new 3, [vr]
+    assert_equal 4, c.points_left
+
+    c.accept seasia
+    assert_equal 3, c.points_left
+
+    # The bonus is lost by using a point somewhere else.
+    c.accept other
+    assert_equal 1, c.points_left
+
+    refute c.accepts?(seasia(2))
+    assert c.accepts?(seasia)
+  end
+
   # Test value_for_country resolution
 
   def test_value_for_country

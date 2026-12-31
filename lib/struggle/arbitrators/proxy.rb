@@ -1,7 +1,7 @@
 # An arbitrator that fronts multiple arbitrators with a goal of finding
 # and proxying for the one arbitrator that accepts a given move.
 #
-# When a move is provided, if exactly one of the multiple arbitrators
+# When a move is made, if exactly one of the multiple arbitrators
 # accepts it, then subsequent moves will be routed to that arbitrator
 # until it is complete.
 #
@@ -13,9 +13,8 @@ module Arbitrators
 
     fancy_accessor :player, :choices, :allows_noop
 
-    attr_reader :selected_arbitrator, :nooped
+    attr_reader :selected_arbitrator
 
-    alias nooped? nooped
     alias allows_noop? allows_noop
     alias arbitrator_selected? selected_arbitrator
 
@@ -34,52 +33,41 @@ module Arbitrators
       super || (arbitrator_selected? && selected_arbitrator.complete?)
     end
 
-    def accepts?(move)
-      find_suitable_arbitrator(move) unless arbitrator_selected?
+    # Would this move be allowed? Asking doesn't select an arbitrator, so the player can
+    # still choose any of them.
 
+    def accepts?(move)
       if arbitrator_selected?
         selected_arbitrator.accepts?(move)
-
-      elsif !arbitrator_selected? && valid_noop?(move)
-        @nooped = true
-        true
-
       else
-        false
-
+        !suitable_arbitrator(move).nil? || valid_noop?(move)
       end
     end
 
+    # Selects an arbitrator, if this is the first move. There isn't one to select if the
+    # player is passing.
+
     def before_execute(move)
+      @selected_arbitrator ||= suitable_arbitrator(move)
+
       selected_arbitrator.before_execute(move) if arbitrator_selected?
     end
 
     def after_execute(move)
       if arbitrator_selected?
         selected_arbitrator.after_execute(move)
-
-      elsif nooped?
-        complete
-
       else
-        fail "shouldnt get here"
-
+        complete
       end
     end
 
-    def find_suitable_arbitrator(move)
-      valid_arbitrators = choices.select { |a| a.accepts?(move) }
+    # The only arbitrator that accepts the move, or nil if there are none, or more than
+    # one.
 
-      if valid_arbitrators.size == 1
-        @selected_arbitrator = valid_arbitrators.first
+    def suitable_arbitrator(move)
+      suitable = choices.select { |arbitrator| arbitrator.accepts?(move) }
 
-      elsif valid_arbitrators.empty?
-        log "Nothing accepts"
-
-      elsif valid_arbitrators.size > 1
-        log "Too many accept"
-
-      end
+      suitable.first if suitable.one?
     end
 
     def valid_noop?(move)

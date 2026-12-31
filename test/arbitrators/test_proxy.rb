@@ -80,6 +80,25 @@ class ArbitratorTests::ProxyTest < Struggle::Test
     assert @arb.accepts?(@move)
   end
 
+  # With South African Unrest, the USSR chooses between adding influence to South Africa
+  # by itself, or to its neighbors as well. Asking what's allowed isn't choosing.
+  def test_checking_a_move_does_not_make_the_choice
+    game = game_with_event("SouthAfricanUnrest")
+
+    ["Angola", "South Africa", "Angola"].each do |country_name|
+      move = Move.new(
+        player: USSR, instruction: add_influence(USSR, country_name)
+      )
+
+      assert game.hint.accepts?(move), "Should still allow #{country_name}"
+    end
+
+    assert_move_accepted game, USSR, add_influence(USSR, "South Africa")
+
+    assert_influence game, "South Africa", ussr: 2
+    assert_nil game.hint
+  end
+
   def test_before_execute_called
     setup_one_to_accept
     assert @arb.accepts?(@move)
@@ -92,7 +111,7 @@ class ArbitratorTests::ProxyTest < Struggle::Test
     setup_one_to_accept
     assert @arb.accepts?(@move)
 
-    @arb.after_execute(@move)
+    @arb.accept(@move)
     assert_equal @move, @acceptor.state[:after_execute]
   end
 

@@ -55,8 +55,11 @@ module CardEventTests
       )
     end
 
-    # The only US influence is in Europe, so there is nowhere for a coup.
+    # The only US influence is in Europe, so there is nowhere for a coup. The rolls are
+    # always the same, so the realignment doesn't remove it.
     def test_ussr_cannot_play_a_card_for_a_coup_with_nowhere_to_use_it
+      @game = game_with_event("TheReformer", die: OneSidedDie.new(3))
+
       add_all_influence
       add_us_influence "Italy"
 

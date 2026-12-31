@@ -1,7 +1,6 @@
 module Instructions
 
-  # An invasion by the player, in a country of their choosing. Arbitrators::War
-  # sets the +player+.
+  # An invasion by the +player+, in a country of their choosing.
 
   class WarInvasion < Instruction
 

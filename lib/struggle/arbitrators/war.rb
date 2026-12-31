@@ -27,11 +27,6 @@ module Arbitrators
       correct_player?(move) && war_instruction?(move) && valid_country?(move)
     end
 
-    def before_execute(move)
-      # The player doesn't have to say who is invading, as it has to be them.
-      move.instruction.player = player
-    end
-
     def after_execute(move)
       complete
     end

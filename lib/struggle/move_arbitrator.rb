@@ -20,22 +20,15 @@ class MoveArbitrator < WorkItem
   def before_execute(move)
   end
 
+  # Returns true if the move is by the player that this arbitrator is waiting for, and
+  # its instruction is for that player as well. See Move for the difference.
+  #
+  # Some instructions don't have a player, such as Noop. Then only the move matters.
   def correct_player?(move)
-    # XXX
-    #
-    # UGH - this surfaces the whole 'do we need a player attr on Move and
-    # sometimes on the Instruction as well' problem. At least ringfence it
-    # into here for now.
-    #
-    # XXX
-    instruction_player =
-      move.instruction &&
-      move.instruction.respond_to?(:player) &&
-      move.instruction.player
+    instruction = move.instruction
 
-    instruction_player ?
-      player == instruction_player && player == move.player :
-      player == move.player
+    move.player == player &&
+      (!instruction.respond_to?(:player) || instruction.player == player)
   end
 
   def incorrect_player?(move)

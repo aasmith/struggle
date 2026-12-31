@@ -66,6 +66,8 @@ class Engine
   def accept(move)
     d "ENTERING STACK LOOP"
 
+    move.fill_in_player if move
+
     while work_item = @work_items.peek do
 
       debug_start_of_iteration(work_item, move)

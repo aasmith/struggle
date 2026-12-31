@@ -19,10 +19,10 @@ class NeutralEventTest < Struggle::Test
   def test_player_fights_the_war
     play "IndoPakistaniWar", die: OneSidedDie.new(6)
 
-    war = IndoPakistaniWar::Invasion.new(country_name: "India")
+    war = IndoPakistaniWar::Invasion
 
-    assert_move_rejected @game, USSR, war
-    assert_move_accepted @game, US,   war
+    assert_move_rejected @game, USSR, war.new(country_name: "India")
+    assert_move_accepted @game, US,   war.new(country_name: "India")
 
     assert_equal 2, @game.victory_track.score
     assert_equal 2, @game.military_ops.value(US)
@@ -64,10 +64,8 @@ class NeutralEventTest < Struggle::Test
     play "Wargames", defcon: 2
     @game.victory_track.award(US, 7)
 
-    end_game = Wargames::AwardVpAndEndGame.new
-
-    assert_move_rejected @game, USSR, end_game
-    assert_move_accepted @game, US,   end_game
+    assert_move_rejected @game, USSR, Wargames::AwardVpAndEndGame.new
+    assert_move_accepted @game, US,   Wargames::AwardVpAndEndGame.new
 
     assert_equal 1,  @game.victory_track.score
     assert_equal US, @game.victory.winner

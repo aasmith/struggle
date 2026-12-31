@@ -15,6 +15,9 @@ class ArbitratorTests::WarTest < Struggle::Test
         country_name: "b"
       )
     )
+
+    # Usually done by the engine.
+    @move.fill_in_player
   end
 
   def test_invalid_player

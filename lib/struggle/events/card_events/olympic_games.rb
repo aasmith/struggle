@@ -24,7 +24,6 @@ module Events
       end
 
       # The +player+ enters the games, which are sponsored by their opponent.
-      # Arbitrators::Basic sets the player.
 
       class Participate < Instruction
 
@@ -71,7 +70,7 @@ module Events
       end
 
       # The +player+ boycotts the games, so their opponent gets a free move for
-      # sponsoring them. Arbitrators::Basic sets the player.
+      # sponsoring them.
 
       class Boycott < Instruction
 

@@ -40,7 +40,7 @@ module Events
         instructions
       end
 
-      # The +player+ gives their opponent 6 VP. Arbitrators::Basic sets the player.
+      # The +player+ gives their opponent 6 VP.
 
       class AwardVpAndEndGame < Instruction
 

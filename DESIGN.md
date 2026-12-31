@@ -20,6 +20,17 @@ controlling interaction with the game. Such roles include: enforcing the
 placement of influence within specified parameters (i.e.  USSR to place 4
 USSR influence in Eastern Europe); coups; realignments; etc.
 
+### Moves
+
+A `Move` is a player's decision, which wraps an instruction. Both can have a player, as
+they mean different things. The player of the move is the one who made the decision,
+and the player of the instruction is the one it happens to. These are nearly always
+the same, so the instruction doesn't have to say. The exception is Aldrich Ames Remix,
+where the USSR chooses a card for the US to discard.
+
+An instruction can't rely on the move for this, as the game also carries out
+instructions that aren't part of one.
+
 ## Events That Stay in Effect
 
 An event that changes something later on provides a **modifier** when it is placed
@@ -227,10 +238,3 @@ are never changed.
  game presentable to the player. Should leave no ambiguities about the
  order of play and the reasons for certain outcomes (such as a decreased
  ops value of card, etc.)
-
- * **Re-evaluate the need for `Move`**: The `Move` class encapsulates a
- player's input into the game engine. This always wraps an instruction,
- and only adds a player attribute. This typically adds an extra level of
- indirection that makes dealing with moves somewhat cumbersome. The `Move`
- class could be removed in favour of the player providing `Instruction`
- objects directly.

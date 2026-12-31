@@ -6,8 +6,15 @@ module Arguments
     attr_accessor(*args)
   end
 
+  # Lists the arguments of the class, including any it has inherited.
   def arguments
-    (defined?(@__args) && @__args) || []
+    inherited_arguments | (@__args || [])
+  end
+
+  private
+
+  def inherited_arguments
+    superclass ? superclass.arguments : []
   end
 end
 

@@ -259,9 +259,8 @@ class RandomPlayTest < Struggle::Test
       junk.sample(random: mischief)
     end
 
-    # Includes anything that is inherited, such as the country for a war.
     def parts_of(instruction)
-      instruction.class.ancestors.grep(Class).flat_map(&:arguments) - IGNORED
+      instruction.class.arguments - IGNORED
     end
 
     # Uses one of the favourite cards for its event, or helps the player to control

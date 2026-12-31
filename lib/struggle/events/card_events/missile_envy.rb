@@ -81,7 +81,7 @@ module Events
 
         fancy_accessor :player, :card_ref
 
-        needs :cards, :current_cards, :rounds_left, :events_in_effect
+        needs :cards, :current_cards, :rounds_left
 
         def initialize(player:, card_ref:)
           super
@@ -99,9 +99,7 @@ module Events
 
           instructions << Instructions::PlaceInEffect.new(
             card_ref: "MissileEnvy",
-            modifier: Obligation.new(
-              player, hands, rounds_left, events_in_effect
-            )
+            modifier: Obligation.new(player, hands, rounds_left)
           )
 
           instructions.push(*use(card, player.opponent))
@@ -155,8 +153,11 @@ module Events
       end
 
       # The player has to use Missile Envy for operations in their next action
-      # round, unless it has left their hand by then, or they are trapped. See
-      # Ruling #11.
+      # round, unless it has left their hand by then. If they aren't able to, then
+      # they have to use it as soon as they can. See Ruling #11.
+      #
+      # If they are trapped, then using it means discarding it. Red Scare/Purge can
+      # make it worth too little for that.
       #
       # They can't be forced to hold a scoring card (10.1.5), so can play one
       # instead if there won't be another chance. They can also pass an extra
@@ -167,11 +168,10 @@ module Events
         include ActionRoundReaction
         include CardRestriction
 
-        def initialize(player, hands, rounds_left, events_in_effect)
+        def initialize(player, hands, rounds_left)
           @player = player
           @hands = hands
           @rounds_left = rounds_left
-          @events_in_effect = events_in_effect
         end
 
         def allows_play?(play, player)
@@ -193,14 +193,19 @@ module Events
 
         def applies_to?(player)
           player == @player &&
-            hand.any? { |card| card.ref == "MissileEnvy" } &&
-            Trap.for(player, @events_in_effect).nil?
+            hand.any? { |card| card.ref == "MissileEnvy" }
         end
 
+        # A player can only discard a card in their action round if they are trapped.
+
         def using_missile_envy?(play)
-          Instructions::PlayCard === play &&
+          case play
+          when Instructions::PlayCard
             play.card_ref == "MissileEnvy" &&
-            OPERATIONS.include?(play.card_action)
+              OPERATIONS.include?(play.card_action)
+          when Instructions::DiscardFromHand
+            play.card_ref == "MissileEnvy"
+          end
         end
 
         # Is every action round that is left needed for a scoring card?

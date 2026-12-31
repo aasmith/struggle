@@ -182,29 +182,91 @@ module CardEventTests
 
     ## Trapped by Bear Trap or Quagmire, see Ruling #11
 
-    def test_trapped_opponent_can_discard_it
-      trap_ussr_with_missile_envy
+    # The die always rolls a 6, so the USSR never escapes by itself.
 
+    def test_trapped_opponent_has_to_discard_it
+      trap_ussr_with_missile_envy holding: %w(Fidel)
+
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, discard(USSR, "Fidel")
+      assert_move_rejected @game, USSR, Instructions::Noop.new
+      assert_move_accepted @game, USSR, discard(USSR, "MissileEnvy")
+      assert_nil @game.hint
+
+      # Has a free choice after that.
+      start_action_round @game, USSR
+
+      assert_move_accepted @game, USSR, discard(USSR, "Fidel")
+    end
+
+    # Red Scare/Purge makes it worth 1, which is too low. Comecon is still worth 2.
+    def test_trapped_opponent_can_discard_another_card_if_its_value_is_too_low
+      put_in_effect @game, "RedScarePurge", by: US
+      trap_ussr_with_missile_envy holding: %w(Comecon Fidel)
+
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, discard(USSR, "MissileEnvy")
+      assert_move_accepted @game, USSR, discard(USSR, "Comecon")
+      assert_nil @game.hint
+
+      # Has to use it as soon as possible, which is in the next turn.
+      @game.events_this_turn.clear
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, discard(USSR, "Fidel")
       assert_move_accepted @game, USSR, discard(USSR, "MissileEnvy")
     end
 
-    # The die always rolls a 6, so the USSR is still trapped until it's cancelled.
-    def test_trapped_opponent_does_not_have_to_use_it
-      trap_ussr_with_missile_envy
-
-      assert_move_accepted @game, USSR, discard(USSR, "Fidel")
-      assert_nil @game.hint
-
-      @game.events_in_effect.remove "BearTrap"
-
-      assert_can_play_freely USSR, "Nasser"
-    end
-
-    def trap_ussr_with_missile_envy
-      put_in_effect @game, "BearTrap", by: US
-      play_missile_envy US, against: %w(DuckAndCover Fidel Nasser)
+    def test_opponent_has_to_use_it_for_operations_after_escaping
+      put_in_effect @game, "RedScarePurge", by: US
+      trap_ussr_with_missile_envy holding: %w(Comecon Fidel)
 
       start_action_round @game, USSR
+      assert_move_accepted @game, USSR, discard(USSR, "Comecon")
+
+      @game.events_in_effect.remove "BearTrap"
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, play_card(USSR, "Fidel", INFLUENCE)
+      assert_move_accepted @game, USSR, play_card(USSR, "MissileEnvy", INFLUENCE)
+    end
+
+    # See rule 10.1.5.
+    def test_trapped_opponent_can_play_a_scoring_card_in_the_last_round
+      trap_ussr_with_missile_envy holding: %w(Fidel AsiaScoring)
+
+      start_turn round: 6
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, discard(USSR, "Fidel")
+      assert_move_accepted @game, USSR, play_card(USSR, "AsiaScoring", EVENT)
+      assert_nil @game.hint
+
+      # Still has to be used in the round after that.
+      start_turn
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, USSR, discard(USSR, "Fidel")
+      assert_move_accepted @game, USSR, discard(USSR, "MissileEnvy")
+    end
+
+    def test_trapped_opponent_cannot_headline_it
+      trap_ussr_with_missile_envy holding: %w(Fidel)
+
+      @game.engine.add_work_item Arbitrators::HeadlineChoice.new(player: USSR)
+
+      assert_move_rejected @game, USSR, headline(USSR, "MissileEnvy")
+      assert_move_accepted @game, USSR, headline(USSR, "Fidel")
+    end
+
+    # The US takes NATO, which does nothing.
+    def trap_ussr_with_missile_envy(holding:)
+      put_in_effect @game, "BearTrap", by: US
+      play_missile_envy US, against: ["Nato", *holding]
+
+      assert_nil @game.hint
     end
 
     ## Holding a scoring card, see rule 10.1.5

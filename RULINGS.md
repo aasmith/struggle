@@ -208,18 +208,31 @@ The FAQ also says that both cards work in the same way:
 This doesn't apply to Aldrich Ames Remix. Its card text keeps the US hand revealed
 for the rest of the turn.
 
-### Ruling #11 - A player in Bear Trap or Quagmire doesn't have to use Missile Envy
+### Ruling #11 - Missile Envy has to be used as soon as the player is able to (Official)
 
 Missile Envy has to be used for operations in the opponent's next action round. What
-if they are trapped, so can't play cards for operations?
+if they aren't able to?
 
 References:
 
-FAQ entry for Missile Envy
+ * The TS Convention
+ * FAQ v5, cards 49 and 50 (Missile Envy and We Will Bury You)
 
 #### Thus Resolved As:
 
-> "After giving your opponent the Missile Envy card (in exchange for one of his cards), the opponent only "must" use the card for Operations during his next action round if he still has the card and he is allowed to play cards for Operations. For example, if he is under a Bear Trap or Quagmire, he is free to discard the Missile Envy card for the Bear Trap or Quagmire effect."
+> "If a player is not able to play Missile Envy in his next turn (BearTrap/Quagmire/Red Scare/Purge combination or he’s obliged to play a scoring card), he has to play Missile Envy as soon as he’s able to (not in the headline though)."
+
+Being in Bear Trap or Quagmire isn't enough to prevent it, as the player can use it as
+their discard:
+
+> "A player under Bear trap/Quagmire who has had Missile Envy played against him MUST use it as the next discard if its value has not been degraded by Red Scare/Purge."
+
+If its value is too low for that, then they discard another card, and still have to use
+Missile Envy as soon as they can. That is as a discard if they are still trapped, or for
+operations if they have escaped.
+
+An earlier version of this ruling said that a trapped player is free to choose, so older
+discussions may say the same.
 
 ### Ruling #12 - An adjacent superpower counts as a controlled neighbor in a war (Official)
 
@@ -407,8 +420,8 @@ assumptions.
  * An extra action round counts as the next one. They can still pass, but if they
    play a card then it has to be Missile Envy. If they pass, then they have to use it
    in the round after that.
- * If they are trapped in the round when they should use it, then they no longer have
-   to, even once they have escaped. See Ruling #11.
+ * If they aren't able to use it in that round, then they have to use it as soon as they
+   can. See Ruling #11, which also covers Bear Trap and Quagmire.
 
 ### Bear Trap and Quagmire
 

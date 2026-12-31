@@ -8,7 +8,8 @@
 module ActionRoundReaction
 
   # Called when the +player+ has chosen what to do, but before any of it happens.
-  # The +play+ is a PlayCard, or a Noop if they passed.
+  # The +play+ is a PlayCard, or a Noop if they passed. If they are in a Trap, then it
+  # can also be a DiscardFromHand.
 
   def before_action_round(play, player)
     []

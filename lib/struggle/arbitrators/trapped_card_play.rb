@@ -68,11 +68,30 @@ module Arbitrators
       discards.empty? || scoring_cards.size >= rounds_left.for(player)
     end
 
-    # The cards that are worth enough to discard.
+    # The cards that the player can choose to discard. If an event says that they have
+    # to use a certain card, then it's only that one. See Ruling #11.
+    #
+    # They have a free choice if that card isn't worth enough.
 
     def discards
+      required = valuable_cards.select { |card| allowed_by_events?(card) }
+
+      required.any? ? required : valuable_cards
+    end
+
+    def valuable_cards
       hands.hand(player).select do |card|
         ops_modifiers.value(card, player) >= MINIMUM_VALUE
+      end
+    end
+
+    def allowed_by_events?(card)
+      discard = Instructions::DiscardFromHand.new(
+        player: player, card_ref: card.ref
+      )
+
+      restrictions.all? do |restriction|
+        restriction.allows_play?(discard, player)
       end
     end
 

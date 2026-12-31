@@ -5,7 +5,8 @@
 
 module CardRestriction
 
-  # Can the player use their action round for this? The +play+ is a PlayCard.
+  # Can the player use their action round for this? The +play+ is a PlayCard, or a
+  # DiscardFromHand if they are in a Trap.
 
   def allows_play?(play, player)
     true

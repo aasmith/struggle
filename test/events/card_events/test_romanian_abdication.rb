@@ -9,6 +9,7 @@ module CardEventTests
 
     def test_only_adds_enough_for_control
       assert_influence play_with_influence(us: 2, ussr: 1), "Romania", ussr: 3
+      assert_influence play_with_influence(us: 2, ussr: 2), "Romania", ussr: 3
     end
 
     def test_adds_nothing_when_ussr_has_enough_for_control

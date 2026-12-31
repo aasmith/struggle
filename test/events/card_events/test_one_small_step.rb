@@ -29,6 +29,7 @@ module CardEventTests
       ussr.times { game.space_race.advance(USSR) }
 
       assert_nil game.hint
+      assert_equal %w(OneSmallStep), game.discards.map(&:ref)
 
       game
     end

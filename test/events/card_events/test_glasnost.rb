@@ -26,6 +26,15 @@ module CardEventTests
       assert_nil @game.hint
     end
 
+    # There is somewhere to attempt a coup, but the card doesn't allow it.
+    def test_free_move_can_be_a_realignment_but_not_a_coup
+      @game.events_in_effect.add "TheReformer"
+      @game.countries.find("Angola").add_influence(US, 1)
+
+      assert_move_rejected @game, USSR, free_move(:coup)
+      assert_move_accepted @game, USSR, free_move(:realignment)
+    end
+
     def free_move(operation)
       Instructions::FreeMove.new(player: USSR, operation: operation)
     end

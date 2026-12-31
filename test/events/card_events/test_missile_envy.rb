@@ -85,6 +85,14 @@ module CardEventTests
       assert @game.china_card.playable_by?(USSR)
     end
 
+    # Without an action round, so nothing else would discard it.
+    def test_event_discards_the_card_when_there_is_nothing_to_exchange
+      game = game_with_event("MissileEnvy")
+
+      assert_nil game.hint
+      assert_equal %w(MissileEnvy), game.discards.map(&:ref)
+    end
+
     def test_nothing_happens_when_the_event_is_prevented
       play_missile_envy US, against: %w(Nato)
 

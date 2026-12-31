@@ -40,6 +40,7 @@ module CardEventTests
       assert_nil game.hint
 
       assert_equal 0, game.victory_track.score
+      assert_equal %w(Summit), game.discards.map(&:ref)
     end
 
     def test_rolls_are_increased_for_each_region_dominated_or_controlled

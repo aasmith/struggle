@@ -8,6 +8,7 @@ module CardEventTests
     def test_three_vp_for_having_more_than_opponent_and_enough_for_defcon
       assert_equal(-3, score(USSR, us: 1, ussr: 3))
       assert_equal 3,  score(US,   us: 3, ussr: 1)
+      assert_equal 3,  score(US,   us: 5, ussr: 1)
     end
 
     def test_one_vp_for_only_having_more_than_opponent
@@ -28,6 +29,7 @@ module CardEventTests
       game.military_ops.increment(USSR, ussr)
 
       assert_nil game.hint
+      assert_equal %w(ArmsRace), game.discards.map(&:ref)
 
       game.victory_track.score
     end

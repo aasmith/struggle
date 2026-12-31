@@ -18,9 +18,11 @@ module CardEventTests
       assert_equal 2, score_after_rolling(3, 6)
     end
 
-    # The first two rolls are a tie.
+    # The first two rolls are a tie. The sponsor then wins, whichever way a tie would
+    # have gone.
     def test_ties_are_rolled_again
-      assert_equal 2, score_after_rolling(4, 6, 1, 6)
+      assert_equal(-2, score_after_rolling(4, 6, 4, 1))
+      assert_equal 2,  score_after_rolling(4, 6, 1, 6)
     end
 
     def score_after_rolling(*rolls)
@@ -46,6 +48,16 @@ module CardEventTests
       assert_move_accepted @game, USSR, Instructions::Coup.new(
         player: USSR, country_name: "Honduras"
       )
+
+      assert_nil @game.hint
+    end
+
+    def test_free_move_is_worth_four_ops
+      boycott
+
+      assert_move_accepted @game, USSR, free_move(:influence)
+      assert_move_rejected @game, USSR, add_influence(USSR, "Poland", 5)
+      assert_move_accepted @game, USSR, add_influence(USSR, "Poland", 4)
 
       assert_nil @game.hint
     end

@@ -35,6 +35,16 @@ module CardEventTests
       assert_equal 0, @game.military_ops.value(USSR), "Free coups don't count"
     end
 
+    # Brezhnev Doctrine makes the card worth 3.
+    def test_free_coup_is_modified
+      put_in_effect @game, "BrezhnevDoctrine", by: USSR
+
+      assert_move_accepted @game, USSR, coup("Honduras")
+
+      # 6 + 3 ops - double the stability of 2 = 5
+      assert_influence @game, "Honduras", ussr: 4
+    end
+
     def test_free_coup_is_only_for_neighbors
       assert_move_rejected @game, USSR, coup("Panama")
     end

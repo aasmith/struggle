@@ -59,6 +59,24 @@ module CardEventTests
       assert_equal 2, @bulgaria.influence(US)
     end
 
+    # Containment makes the card worth 4. The rolls are always the same, so nothing is
+    # ever removed.
+    def test_free_realignment_uses_the_us_modifiers
+      game = Game.new(die: OneSidedDie.new(3))
+      game.countries.find("Bulgaria").add_influence(USSR, 2)
+
+      put_in_effect game, "Containment", by: US
+      play_event game, "TearDownThisWall"
+
+      4.times do
+        assert_move_accepted game, US, Instructions::Realignment.new(
+          player: US, country_name: "Bulgaria"
+        )
+      end
+
+      assert_nil game.hint
+    end
+
     def test_free_realignment_ignores_defcon
       @game.defcon.set(2)
 

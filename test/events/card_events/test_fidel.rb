@@ -11,10 +11,12 @@ module CardEventTests
     end
 
     def test_only_adds_enough_for_control
-      cuba = play_with_influence(us: 2, ussr: 1)
+      [1, 2].each do |ussr|
+        cuba = play_with_influence(us: 2, ussr: ussr)
 
-      assert_equal 0, cuba.influence(US)
-      assert_equal 3, cuba.influence(USSR)
+        assert_equal 0, cuba.influence(US)
+        assert_equal 3, cuba.influence(USSR)
+      end
     end
 
     def test_adds_nothing_when_ussr_has_enough_for_control

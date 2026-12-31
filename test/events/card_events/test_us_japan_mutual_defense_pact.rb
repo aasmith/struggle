@@ -18,6 +18,14 @@ module CardEventTests
       assert_influence @game, "Japan", us: 6, ussr: 2
     end
 
+    def test_us_only_needs_one_more_for_control
+      @japan.add_influence(US, 3)
+
+      assert_nil @game.hint
+
+      assert_influence @game, "Japan", us: 4
+    end
+
     def test_nothing_is_added_when_the_us_already_has_control
       @japan.add_influence(US, 5)
 

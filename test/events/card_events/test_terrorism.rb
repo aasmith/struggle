@@ -36,7 +36,8 @@ module CardEventTests
 
       taken = cards - game.hand(player.opponent)
 
-      assert_empty taken - game.discards.to_a, "Should all be discarded"
+      assert_equal ["Terrorism", *taken.map(&:ref)].sort,
+        game.discards.map(&:ref).sort
 
       taken.size
     end

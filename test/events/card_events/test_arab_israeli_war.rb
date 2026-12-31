@@ -21,6 +21,10 @@ module CardEventTests
       assert_equal 2, game.military_ops.value(USSR)
     end
 
+    def test_won_on_six
+      assert won? play(roll: 6)
+    end
+
     def test_us_controlled_neighbors_reduce_the_roll
       neighbors = %w(Egypt Jordan)
 

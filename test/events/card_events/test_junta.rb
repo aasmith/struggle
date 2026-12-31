@@ -44,6 +44,21 @@ module CardEventTests
       assert_move_accepted @game, USSR, coup("Colombia")
     end
 
+    # Brezhnev Doctrine makes the card worth 3.
+    def test_free_coup_is_modified
+      game = Game.new(die: OneSidedDie.new(6))
+      game.countries.find("Honduras").add_influence(US, 2)
+
+      put_in_effect game, "BrezhnevDoctrine", by: USSR
+      play_event game, "Junta"
+
+      assert_move_accepted game, USSR, add_influence(USSR, "Chile", 2)
+      assert_move_accepted game, USSR, coup("Honduras")
+
+      # 6 + 3 ops - double the stability of 2 = 5
+      assert_influence game, "Honduras", ussr: 3
+    end
+
     def test_influence_is_all_in_one_country
       game = game_with_event("Junta")
 

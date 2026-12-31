@@ -11,10 +11,12 @@ module CardEventTests
       assert_war_loss "Nicaragua", result, military_ops: 3
     end
 
-    def test_won_on_three
-      result = invade(Invasion, "Nicaragua", roll: 3)
+    def test_won_on_three_to_six
+      [3, 6].each do |roll|
+        result = invade(Invasion, "Nicaragua", roll: roll)
 
-      assert_war_victory "Nicaragua", result, vp: 1, military_ops: 3
+        assert_war_victory "Nicaragua", result, vp: 1, military_ops: 3
+      end
     end
 
     # The USSR is invading. Mexico is next to the US, which counts in the same way as

@@ -11,10 +11,12 @@ module CardEventTests
       assert_war_loss "Iran", result, military_ops: 2
     end
 
-    def test_won_on_four
-      result = invade(Invasion, "Iran", roll: 4)
+    def test_won_on_four_to_six
+      [4, 6].each do |roll|
+        result = invade(Invasion, "Iran", roll: roll)
 
-      assert_war_victory "Iran", result, vp: 2, military_ops: 2
+        assert_war_victory "Iran", result, vp: 2, military_ops: 2
+      end
     end
 
     def test_only_in_iran_or_iraq

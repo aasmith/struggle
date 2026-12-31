@@ -53,6 +53,30 @@ module CardEventTests
       assert_equal 2, game.victory_track.score, "The US has 5, the USSR has 4"
     end
 
+    # Domination of Africa turns a loss by one into a tie.
+    def test_dominating_a_region_adds_one
+      { US => { us: 3, ussr: 4 }, USSR => { us: 4, ussr: 3 } }.
+        each do |player, rolls|
+          game = game_with_rolls(**rolls)
+
+          %w(Kenya Nigeria).each { |name| take_control(game, player, name) }
+
+          assert_nil game.hint
+          assert_equal 0, game.victory_track.score
+        end
+    end
+
+    # Every battleground in Central America, and nothing else. That is control, but
+    # not domination.
+    def test_controlling_a_region_adds_one
+      game = game_with_rolls(us: 3, ussr: 4)
+
+      %w(Mexico Cuba Panama).each { |name| take_control(game, US, name) }
+
+      assert_nil game.hint
+      assert_equal 0, game.victory_track.score
+    end
+
     def game_with_rolls(us:, ussr:)
       game_with_event("Summit", die: ProgrammedDie.new(us, ussr))
     end

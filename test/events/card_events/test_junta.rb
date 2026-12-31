@@ -36,6 +36,26 @@ module CardEventTests
       assert_equal 0, @game.military_ops.value(USSR), "Free coups don't count"
     end
 
+    # Colombia is in South America.
+    def test_free_coup_can_be_in_either_region_but_nowhere_else
+      add_us_influence "Colombia", "Angola"
+
+      assert_move_rejected @game, USSR, coup("Angola")
+      assert_move_accepted @game, USSR, coup("Colombia")
+    end
+
+    def test_influence_is_all_in_one_country
+      game = game_with_event("Junta")
+
+      assert_move_accepted game, USSR, add_influence(USSR, "Cuba")
+      assert_move_rejected game, USSR, add_influence(USSR, "Chile")
+      assert_move_accepted game, USSR, add_influence(USSR, "Cuba")
+    end
+
+    def coup(country_name)
+      Instructions::Coup.new(player: USSR, country_name: country_name)
+    end
+
     def test_free_realignment
       assert_move_accepted @game, USSR, realign("Honduras")
 

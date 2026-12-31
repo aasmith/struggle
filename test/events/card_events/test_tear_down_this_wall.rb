@@ -71,6 +71,18 @@ module CardEventTests
       assert_nil @game.hint, "Should be nowhere left to realign"
     end
 
+    def test_free_move_is_only_in_europe
+      @game.countries.find("Angola").add_influence(USSR, 1)
+
+      assert_move_rejected @game, US, Instructions::Coup.new(
+        player: US, country_name: "Angola"
+      )
+
+      assert_move_rejected @game, US, Instructions::Realignment.new(
+        player: US, country_name: "Angola"
+      )
+    end
+
     def test_can_decline_free_move
       assert_move_accepted @game, US, Instructions::Noop.new
 

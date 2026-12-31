@@ -35,11 +35,30 @@ module CardEventTests
       assert_war_victory "Afghanistan", result, vp: 1, military_ops: 3
     end
 
+    # Cuba has a stability of 3.
     def test_only_in_countries_with_a_stability_of_one_or_two
-      game = game_with_event("BrushWar")
+      %w(Nicaragua Italy).each do |name|
+        game = game_with_event("BrushWar")
 
-      assert_move_rejected game, USSR, brush_war("Cuba")
+        assert_move_rejected game, USSR, brush_war("Cuba")
+        assert_move_accepted game, USSR, brush_war(name)
+      end
+    end
+
+    def test_us_control_makes_no_difference_without_nato
+      game = game_with_event("BrushWar")
+      take_control(game, US, "Italy")
+
       assert_move_accepted game, USSR, brush_war("Italy")
+    end
+
+    def test_nato_only_protects_countries_in_europe
+      game = game_with_event("BrushWar")
+      game.events_in_effect.add "Nato"
+
+      take_control(game, US, "Iran")
+
+      assert_move_accepted game, USSR, brush_war("Iran")
     end
 
     def test_not_in_countries_protected_by_nato

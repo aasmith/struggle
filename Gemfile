@@ -22,8 +22,3 @@ group :mutation do
   gem "mutant"
   gem "mutant-minitest"
 end
-
-group :console do
-  gem "ripl"
-  gem "ripl-multi_line"
-end

@@ -91,17 +91,20 @@ module Events
       end
 
       # The US action round has begun, and UN Intervention could still come up.
+      #
+      # This is over by the end of the round. Only the US can play a card during it,
+      # so there's no need to check who the player is.
 
       class LastChance < UnInterventionDemand
 
         include CardPlayReaction
 
-        def before_card_played(card, player, card_action)
-          player.us? ? react_to(card.ref, card_action) : []
+        def before_card_played(card, _player, card_action)
+          react_to(card.ref, card_action)
         end
 
-        def after_action_round(player)
-          player.us? ? award_vp : []
+        def after_action_round(_player)
+          award_vp
         end
 
       end

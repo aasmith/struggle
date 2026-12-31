@@ -41,7 +41,7 @@ module Events
 
         needs :cards, :hands, :guard_resolver
 
-        def initialize(player:, card_ref: nil)
+        def initialize(player:, card_ref:)
           super
 
           self.player = player

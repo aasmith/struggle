@@ -67,10 +67,6 @@ class Card
     ref == "TheChinaCard"
   end
 
-  def contains_event?
-    !china_card?
-  end
-
   def us?
     side && side == US
   end

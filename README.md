@@ -30,7 +30,7 @@ Also see DESIGN.md.
 
 ### Requirements
 
-Ruby 2.1 or higher.
+Ruby 3.4 or higher.
 
 ### Install
 
@@ -42,8 +42,6 @@ No interactive version exists yet, an example of a game exists in
 `bin/struggle`.
 
 ### Developers
-
-[![Build Status](https://travis-ci.org/aasmith/struggle.svg?branch=master)](https://travis-ci.org/aasmith/struggle)
 
 Running tests:
 

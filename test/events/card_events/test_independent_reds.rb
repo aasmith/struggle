@@ -32,6 +32,8 @@ module CardEventTests
     def test_us_has_to_choose_if_it_can
       influence "Bulgaria", ussr: 1
 
+      assert_equal US, @game.hint.player
+
       assert_move_rejected @game, US,   Instructions::Noop.new
       assert_move_rejected @game, USSR, add_influence(USSR, "Bulgaria")
     end

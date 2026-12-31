@@ -40,6 +40,7 @@ module CardEventTests
     end
 
     def test_cannot_decline
+      assert_equal USSR, @game.hint.player
       assert_move_rejected @game, USSR, Instructions::Noop.new
     end
 

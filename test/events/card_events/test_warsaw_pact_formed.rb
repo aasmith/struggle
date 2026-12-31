@@ -35,6 +35,7 @@ module CardEventTests
     end
 
     def test_ussr_cannot_do_both
+      assert_equal USSR, @game.hint.player
       assert_move_accepted @game, USSR, add_influence(USSR, "Poland", 1)
       assert_move_rejected @game, USSR, remove_influence(US, "Hungary", 2)
     end

@@ -57,6 +57,14 @@ class TestCountry < Struggle::Test
     assert_raises(RangeError) do
       @country.remove_influence(USSR, 2)
     end
+
+    @country.add_influence(US, 2)
+
+    assert_raises(RangeError) do
+      @country.remove_influence(US, 3)
+    end
+
+    assert_equal 2, @country.influence(US)
   end
 
   def test_remove_influence

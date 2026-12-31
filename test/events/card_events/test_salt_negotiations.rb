@@ -56,6 +56,12 @@ module CardEventTests
       assert_move_rejected @game, USSR, reclaim(USSR, "DuckAndCover")
     end
 
+    def test_card_cannot_be_played_straight_from_the_discards
+      discard "Fidel"
+
+      assert_move_rejected @game, USSR, play_card(USSR, "Fidel", EVENT)
+    end
+
     def test_opponent_cannot_take_a_card
       discard "Fidel"
 

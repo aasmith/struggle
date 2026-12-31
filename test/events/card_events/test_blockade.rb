@@ -23,6 +23,21 @@ module CardEventTests
       assert_nil @game.hint, "Should only have to discard one card"
     end
 
+    # Blockade asks for a card worth 3 ops or more, and NATO is worth 4.
+    def test_card_can_be_worth_more_than_it_has_to_be
+      give_cards @game, US, "Nato"
+
+      assert_move_accepted @game, US, discard(US, "Nato")
+
+      assert_influence @game, "West Germany", us: 4, ussr: 1
+    end
+
+    def test_card_has_to_be_discarded_and_not_played
+      give_cards @game, US, "DuckAndCover"
+
+      assert_move_rejected @game, US, play_card(US, "DuckAndCover", EVENT)
+    end
+
     def test_us_loses_all_influence_in_west_germany_otherwise
       give_cards @game, US, "DuckAndCover"
 

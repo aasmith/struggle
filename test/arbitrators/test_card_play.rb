@@ -169,7 +169,8 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
     # card will be removed from hand by some instruction...
     @arb.hands.remove(USSR, "Defectors")
 
-    refute @arb.accepts?(@bad_card_move), "Should not accept a different card"
+    # The USSR is holding this one too, and could have played it to begin with.
+    refute @arb.accepts?(@single_move), "Should not accept a different card"
 
     assert @arb.accepts?(@ops_move), "Should accept opponent card for ops"
     @arb.accept(@ops_move)

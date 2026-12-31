@@ -47,10 +47,11 @@ class TestHeadlineCardSelection < Struggle::Test
       ussr = HeadlineCardSelection.new(USSR, @first)
     ]
 
-    selections.sort!
-
-    assert_equal [ussr, us], selections,
-      "Card with 'always_evaluate_first' should always win"
+    # It makes no difference which one is compared to the other.
+    [selections, selections.reverse].each do |either_order|
+      assert_equal [ussr, us], either_order.sort,
+        "Card with 'always_evaluate_first' should always win"
+    end
   end
 
   def test_fails_when_players_same

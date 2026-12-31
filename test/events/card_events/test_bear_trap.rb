@@ -29,6 +29,20 @@ module CardEventTests
       assert_equal %w(Nasser), @game.hand(USSR).map(&:ref)
     end
 
+    def test_us_cannot_move_for_the_ussr
+      trap_ussr holding: %w(Fidel)
+      start_action_round @game, USSR
+
+      assert_move_rejected @game, US, discard(USSR, "Fidel")
+      assert_move_rejected @game, US, discard(US, "Fidel")
+
+      # The USSR has nothing left, so can only pass.
+      @game.hands.clear(USSR)
+
+      assert_move_rejected @game, US,   Instructions::Noop.new
+      assert_move_accepted @game, USSR, Instructions::Noop.new
+    end
+
     def test_ussr_escapes_by_rolling_four_or_less
       trap_ussr rolls: [ESCAPES], holding: %w(Fidel Comecon)
 
@@ -153,10 +167,20 @@ module CardEventTests
       start_final_rounds 1
 
       start_action_round @game, USSR
+      assert_move_rejected @game, USSR, play_card(USSR, "AsiaScoring", INFLUENCE)
       assert_move_accepted @game, USSR, play_card(USSR, "AsiaScoring", EVENT)
 
       assert_nil @game.hint
       assert_includes @game.events_in_effect, "BearTrap"
+    end
+
+    # The USSR is going to lose for holding the other one, but can still score this one.
+    def test_scoring_card_can_be_played_when_there_are_too_many_to_play
+      trap_ussr holding: %w(Fidel AsiaScoring EuropeScoring)
+      start_final_rounds 1
+
+      start_action_round @game, USSR
+      assert_move_accepted @game, USSR, play_card(USSR, "AsiaScoring", EVENT)
     end
 
     def test_scoring_card_has_to_wait_if_there_is_another_round

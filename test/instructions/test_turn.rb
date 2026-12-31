@@ -96,6 +96,66 @@ class InstructionTests::TurnTest < Struggle::Test
     assert_nil @game.hint
   end
 
+  # The USSR has reached Space Station, and North Sea Oil does the same for the US.
+  def test_ussr_goes_first_when_both_have_an_extra_action_round
+    8.times { @game.space_race.advance(USSR) }
+    put_in_effect @game, "NorthSeaOil", by: US
+
+    @game.engine.add_work_item(
+      Instructions::Turn.new(num_cards: 0, num_rounds: 0)
+    )
+
+    # Man in Earth Orbit: the US reveals first.
+    choose_headline @game, US,   "Solidarity"
+    choose_headline @game, USSR, "Nato"
+
+    assert_move_accepted @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, US,   Instructions::Noop.new
+
+    assert_nil @game.hint
+  end
+
+  def test_defcon_improves_at_the_start_of_the_turn
+    @game.defcon.set(3)
+
+    @game.engine.add_work_item(
+      Instructions::Turn.new(num_cards: 0, num_rounds: 0)
+    )
+
+    @game.hint
+
+    assert_equal 4, @game.defcon.value
+  end
+
+  # So that the next turn starts afresh.
+  def test_everything_is_reset_at_the_end_of_the_turn
+    # Nobody is about to win this one.
+    @game = Game.new
+    @game.turn.start
+    @game.action_round.start
+
+    @game.military_ops.increment(US, 2)
+    @game.space_race.attempt(US)
+    @game.china_card.use
+
+    @game.engine.add_work_item(
+      Instructions::Turn.new(num_cards: 0, num_rounds: 1)
+    )
+
+    play_headlines
+
+    assert_move_accepted @game, USSR, Instructions::Noop.new
+    assert_move_accepted @game, US,   Instructions::Noop.new
+    assert_nil @game.hint
+
+    assert_equal 0, @game.military_ops.value(US)
+    assert_equal 0, @game.space_race.attempts(US)
+    assert_equal 1, @game.action_round.number
+    assert_equal 2, @game.turn.number
+
+    assert @game.china_card.playable?
+  end
+
   # Also Ruling #7. A card isn't held until the action rounds are over.
   def test_can_win_in_an_action_round_with_a_scoring_card_in_hand
     give_us "AsiaScoring", "AnEvilEmpire"

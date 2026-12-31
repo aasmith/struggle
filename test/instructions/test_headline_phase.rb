@@ -146,6 +146,7 @@ class InstructionTests::HeadlinePhaseTest < Struggle::Test
 
     refute @game.headline_phase.active?
     assert_nil @game.original_countries.countries
+    assert_empty @game.current_cards
   end
 
   def headline(player, card_ref)

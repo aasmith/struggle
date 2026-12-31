@@ -71,6 +71,10 @@ module CardEventTests
       assert_empty @game.discards
     end
 
+    def test_cards_cannot_be_played_instead
+      assert_move_rejected @game, US, play_card(US, "Nato", INFLUENCE)
+    end
+
     def test_only_the_us_can_discard
       assert_move_rejected @game, USSR, discard(USSR, "Comecon")
       assert_move_rejected @game, USSR, Instructions::Noop.new

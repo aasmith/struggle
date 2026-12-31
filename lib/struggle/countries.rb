@@ -3,9 +3,7 @@ class Countries
   include Enumerable
 
   def initialize(data)
-    @countries = data.map do |row|
-      Array === row ? Country.new(*row) : row
-    end
+    @countries = data.map { |row| Country.new(*row) }
   end
 
   def initialize_copy(orig)

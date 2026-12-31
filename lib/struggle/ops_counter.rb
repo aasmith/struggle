@@ -19,8 +19,6 @@ class OpsCounter
   # operations points on the card) and any active ops points modifiers.
 
   def initialize(count, ops_modifiers = [])
-    @used_countries = []
-
     conditionals   = ops_modifiers.select(&:conditional?)
     unconditionals = ops_modifiers.select(&:unconditional?)
 
@@ -61,6 +59,10 @@ class OpsCounter
   end
 
   # Informs the counter of the player's use of points in these countries.
+  #
+  # Using a point outside a modifier's region loses its bonus for good, so any total
+  # that includes it becomes zero. That is why there's no need to remember which
+  # countries have been used.
 
   def accept(countries)
     raise ArgumentError, "Invalid sequence" unless accepts?(countries)
@@ -72,16 +74,12 @@ class OpsCounter
         @possibles[ops_modifiers] = 0
       end
     end
-
-    @used_countries += countries
   end
 
   # Have all points been used?
 
   def done?
-    @possibles.all? do |ops_modifiers, count|
-      count.zero? || !all_ops_modifiers_qualify?(ops_modifiers, count)
-    end
+    @possibles.values.all?(&:zero?)
   end
 
   # The most points that the player could have left. Whether they can use them all
@@ -127,10 +125,8 @@ class OpsCounter
     ops_modifiers.map(&:amount).reduce(:+) || 0
   end
 
-  def all_ops_modifiers_qualify?(countries = [], ops_modifiers, count)
-    proposed_countries = @used_countries + countries
-
-    ops_modifiers.all? { |m| m.qualifies?(proposed_countries) } &&
+  def all_ops_modifiers_qualify?(countries, ops_modifiers, count)
+    ops_modifiers.all? { |m| m.qualifies?(countries) } &&
       countries.size <= count
   end
 end

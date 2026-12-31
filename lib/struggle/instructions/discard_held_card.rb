@@ -4,18 +4,17 @@ module Instructions
   # the turn, if they are the only one to have reached Eagle/Bear has Landed on
   # the space race.
   #
-  # Held scoring cards have already been checked by this point.
+  # Held scoring cards have already been checked by this point. If their hand is empty
+  # then DiscardChoice doesn't wait for them.
 
   class DiscardHeldCard < Instruction
 
-    needs :space_race, :hands
+    needs :space_race
 
     def action
       player = space_race.bonus_holder(SpaceRace::EAGLE_BEAR_HAS_LANDED)
 
-      return unless player && hands.hand(player).any?
-
-      Arbitrators::DiscardChoice.new(player: player)
+      Arbitrators::DiscardChoice.new(player: player) if player
     end
 
   end

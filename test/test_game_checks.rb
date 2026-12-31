@@ -280,7 +280,9 @@ class GameChecksTest < Struggle::Test
   def assert_ending_broken(winner, reason)
     end_game winner, reason
 
-    assert_raises(GameChecks::Broken, reason) { @checks.after_game(last_move) }
+    assert_raises(GameChecks::Broken, reason.inspect) do
+      @checks.after_game(last_move)
+    end
   end
 
   def assert_ending_agrees(winner, reason)

@@ -54,6 +54,14 @@ module Events
             in_opponent_hand?(move)
         end
 
+        def possible_instructions
+          hands.hand(player.opponent).map do |card|
+            Instructions::DiscardFromHand.new(
+              player: player.opponent, card_ref: card.ref
+            )
+          end
+        end
+
         def in_opponent_hand?(move)
           card = cards.find_by_ref(move.instruction.card_ref)
 

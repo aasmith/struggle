@@ -74,6 +74,16 @@ module Events
             doubles_influence?(move)
         end
 
+        def possible_instructions
+          country_names.map do |name|
+            Instructions::AddInfluence.new(
+                 influence: player,
+                    amount: countries.find(name).influence(player),
+              country_name: name
+            )
+          end
+        end
+
         def doubleable?(country_name)
           country_names.include?(country_name) &&
             !@doubled.include?(country_name) &&

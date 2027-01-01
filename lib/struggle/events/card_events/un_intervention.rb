@@ -60,6 +60,23 @@ module Events
             guard_allows?(move)
         end
 
+        # Each card can be used for operations, or discarded without using them.
+
+        def possible_instructions
+          hands.hand(player).flat_map do |card|
+            plays = CARD_ACTIONS.map do |card_action|
+              Instructions::PlayCard.new(
+                player: player, card_ref: card.ref, card_action: card_action
+              )
+            end
+
+            [
+              *plays,
+              Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
+            ]
+          end
+        end
+
         def suitable_card?(move)
           card_ref.nil? || move.instruction.card_ref == card_ref
         end

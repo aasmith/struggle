@@ -259,6 +259,70 @@ class ArbitratorTests::PossibleInstructionsTest < Struggle::Test
     }
   end
 
+  ## Events with a decision of their own
+
+  # The USSR chooses which card the US discards.
+  def test_aldrich_ames_remix
+    game = game_with_event("AldrichAmesRemix")
+    give_cards game, US,   "Fidel", "DuckAndCover"
+    give_cards game, USSR, "Comecon"
+
+    assert_lists game, [discard(US, "Fidel"), discard(US, "DuckAndCover")]
+  end
+
+  # The US has nothing to discard, so the USSR doubles its influence.
+  def test_latin_american_debt_crisis
+    game = game_with_event("LatinAmericanDebtCrisis")
+    game.countries.find("Chile").add_influence(USSR, 2)
+    game.countries.find("Peru").add_influence(USSR, 3)
+
+    assert_move_accepted game, US, NOOP
+
+    doubled = game.hint.possible_instructions.
+      select { |instruction| instruction.amount > 0 }.
+      map    { |instruction| describe(instruction) }
+
+    assert_equal(
+      [add_influence(USSR, "Peru", 3), add_influence(USSR, "Chile", 2)].
+        map { |instruction| describe(instruction) },
+      doubled
+    )
+  end
+
+  # Both cards are worth 3 ops, so the US chooses between them.
+  def test_missile_envy
+    game = game_with_event("MissileEnvy")
+    give_cards game, US, "DuckAndCover", "Fidel", "FiveYearPlan"
+
+    exchange = Events::CardEvents::MissileEnvy::ExchangeCard
+
+    assert_lists game, [
+      exchange.new(player: US, card_ref: "DuckAndCover"),
+      exchange.new(player: US, card_ref: "FiveYearPlan")
+    ]
+  end
+
+  def test_star_wars
+    game = game_with_event("StarWars")
+    game.space_race.advance(US)
+    game.discards << game.cards.find_by_ref("Fidel")
+
+    assert_lists game, [play_card(US, "Fidel", EVENT)]
+  end
+
+  # The card can be discarded instead of using its operations.
+  def test_un_intervention
+    game = game_with_event("UnIntervention")
+    give_cards game, USSR, "DuckAndCover"
+
+    assert_lists game, [
+      play_card(USSR, "DuckAndCover", INFLUENCE),
+      play_card(USSR, "DuckAndCover", COUP),
+      play_card(USSR, "DuckAndCover", REALIGNMENT),
+      discard(USSR, "DuckAndCover")
+    ]
+  end
+
   ## Other choices
 
   def test_regions

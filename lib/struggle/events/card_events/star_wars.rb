@@ -77,6 +77,14 @@ module Events
           playable?(cards.find_by_ref(move.instruction.card_ref))
         end
 
+        def possible_instructions
+          discards.map do |card|
+            Instructions::PlayCard.new(
+              player: player, card_ref: card.ref, card_action: EVENT
+            )
+          end
+        end
+
         # Explains why the event of a card in the discards can't be chosen, if another
         # event prevents it.
 

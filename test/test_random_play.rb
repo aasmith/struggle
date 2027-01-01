@@ -403,9 +403,6 @@ class RandomPlayTest < Struggle::Test
     # every decision, so it's for the first of each kind in a game, and one in 100 after
     # that.
     def check_list(arbitrator)
-      # Some events don't have a list yet.
-      return if arbitrator.method(:possible_instructions).owner == MoveArbitrator
-
       first = @lists_checked.add?(arbitrator.class)
 
       @every_instruction.check(arbitrator) if first || (moves.size % 100).zero?
@@ -413,65 +410,11 @@ class RandomPlayTest < Struggle::Test
 
     # Every move that is worth trying. Some of them might not be allowed right now.
     def moves_for(arbitrator)
-      instructions_for(arbitrator).map { |i| move(arbitrator, i) }
+      arbitrator.possible_instructions.map { |i| move(arbitrator, i) }
     end
 
     def move(arbitrator, instruction)
       Move.new(player: arbitrator.player, instruction: instruction)
-    end
-
-    def instructions_for(arbitrator)
-      player = arbitrator.player
-
-      case arbitrator
-      when Events::CardEvents::AldrichAmesRemix::OpponentDiscardChoice
-        game.hand(player.opponent).map do |card|
-          Instructions::DiscardFromHand.new(
-            player: player.opponent, card_ref: card.ref
-          )
-        end
-
-      when Events::CardEvents::LatinAmericanDebtCrisis::DoubleInfluence
-        arbitrator.country_names.map do |name|
-          Instructions::AddInfluence.new(
-               influence: player,
-                  amount: game.countries.find(name).influence(player),
-            country_name: name
-          )
-        end
-
-      when Events::CardEvents::UnIntervention::OpponentCardPlay
-        game.hand(player).flat_map do |card|
-          plays = arbitrator.class::CARD_ACTIONS.map { |a| [card.ref, a] }
-
-          play_cards(arbitrator, plays) << Instructions::DiscardFromHand.new(
-            player: player, card_ref: card.ref
-          )
-        end
-
-      when Events::CardEvents::MissileEnvy::ExchangeChoice
-        arbitrator.card_refs.map do |card_ref|
-          Events::CardEvents::MissileEnvy::ExchangeCard.new(
-            player: player, card_ref: card_ref
-          )
-        end
-
-      when Events::CardEvents::StarWars::DiscardedEventChoice
-        play_cards(arbitrator, game.discards.map { |card| [card.ref, EVENT] })
-
-      else
-        arbitrator.possible_instructions
-      end
-    end
-
-    def play_cards(arbitrator, plays)
-      plays.map do |card_ref, action|
-        Instructions::PlayCard.new(
-               player: arbitrator.player,
-             card_ref: card_ref,
-          card_action: action
-        )
-      end
     end
 
     def scoring?(card_ref)

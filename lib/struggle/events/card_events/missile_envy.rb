@@ -70,6 +70,12 @@ module Events
             card_refs.include?(move.instruction.card_ref)
         end
 
+        def possible_instructions
+          card_refs.map do |card_ref|
+            ExchangeCard.new(player: player, card_ref: card_ref)
+          end
+        end
+
       end
 
       # The +player+ gives up a card, and gets Missile Envy in return. Their

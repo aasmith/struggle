@@ -31,6 +31,16 @@ class MilitaryOpsTest < Struggle::Test
     assert_equal 5, ops.value(US), "Ops should max out at five"
   end
 
+  # One is required for each level of DEFCON. Any more than that don't count.
+  def test_shortfall
+    { 0 => 3, 2 => 1, 3 => 0, 5 => 0 }.each do |amount, shortfall|
+      scenario us: amount, ussr: 1, defcon: 3
+
+      assert_equal shortfall, @ops.shortfall(US, @defcon)
+      assert_equal 2,         @ops.shortfall(USSR, @defcon)
+    end
+  end
+
   # Test various calculate_vp outcomes
 
   FakeDefcon = Struct.new(:value)

@@ -16,19 +16,21 @@ class MilitaryOps
     @ops = { US => 0, USSR => 0 }
   end
 
+  # How many more the player needed. One is required for each level of DEFCON.
+
+  def shortfall(player, defcon)
+    [defcon.value - value(player), 0].max
+  end
+
+  # Each player gets a point for every one that their opponent is short. Only the
+  # difference is awarded, or nil if there isn't one.
+
   def calculate_vp(defcon)
-    leader = us > ussr ? US : USSR
-        vp = [[defcon.value, value(leader)].min - value(leader.opponent), 0].max
+    difference = shortfall(USSR, defcon) - shortfall(US, defcon)
 
-    vp.zero? ? nil : VictoryPointResult.new(leader, vp)
-  end
+    return if difference.zero?
 
-  def us
-    value(US)
-  end
-
-  def ussr
-    value(USSR)
+    VictoryPointResult.new(difference.positive? ? US : USSR, difference.abs)
   end
 
   VictoryPointResult = Struct.new(:player, :vp)

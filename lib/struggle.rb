@@ -74,6 +74,7 @@ require "struggle/victory"
 require "struggle/victory_track"
 
 require "struggle/game"
+require "struggle/game_record"
 
 class Struggle
   VERSION = "1.0.0"

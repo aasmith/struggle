@@ -76,6 +76,15 @@ module Events
             doubles_influence?(move)
         end
 
+        def enough_left_for?(moves)
+          @doubled.size + moves.size <= total_countries
+        end
+
+        def question
+          "Double your influence in a country (%s left)" %
+            (total_countries - @doubled.size)
+        end
+
         def possible_instructions
           country_names.map do |name|
             Instructions::AddInfluence.new(

@@ -29,7 +29,8 @@ module Events
         instructions << Arbitrators::Proxy.new(
                player: USSR,
               choices: [one_more_in_sa, two_between_angola_and_botswana],
-          allows_noop: false
+          allows_noop: false,
+               asking: "Add 1 influence to South Africa, or 2 to its neighbors"
         )
 
         instructions << Instructions::Discard.new(

@@ -38,6 +38,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || discarding_own_card?(move))
     end
 
+    def question
+      @discarded.zero? ? "Discard a card" : "Discard another card"
+    end
+
     def describe_passing
       @discarded.zero? ? "Don't discard a card" : "Stop discarding"
     end

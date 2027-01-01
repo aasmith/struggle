@@ -34,6 +34,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || discarding_suitable_card?(move))
     end
 
+    def question
+      "Discard a card worth at least %s ops" % minimum_value
+    end
+
     def possible_instructions
       discards = hands.hand(player).map do |card|
         Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)

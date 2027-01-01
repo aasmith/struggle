@@ -1,6 +1,10 @@
 module Arbitrators
 
   class AddInfluence < ChangeInfluence
+    def question
+      "Add influence (%s left)" % remaining_influence
+    end
+
     def describe_passing
       "Stop adding influence"
     end

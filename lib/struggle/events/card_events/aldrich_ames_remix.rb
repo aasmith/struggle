@@ -54,6 +54,10 @@ module Events
             in_opponent_hand?(move)
         end
 
+        def question
+          "Choose a card for the %s to discard" % player.opponent
+        end
+
         def describe(move)
           "%s from the %s hand" % [super, player.opponent]
         end

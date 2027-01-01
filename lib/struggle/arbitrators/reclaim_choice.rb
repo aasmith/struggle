@@ -25,6 +25,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || reclaiming?(move))
     end
 
+    def question
+      "Take a card from the discards"
+    end
+
     def describe_passing
       "Don't take a card"
     end

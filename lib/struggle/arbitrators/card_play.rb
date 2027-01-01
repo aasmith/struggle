@@ -93,6 +93,12 @@ module Arbitrators
         (noop?(move) && !must_play?)
     end
 
+    def question
+      return "Play a card" unless second_part?
+
+      "Now use the other half of %s" % cards.find_by_ref(previous_card).name
+    end
+
     # Warns the player if their opponent's event is going to happen as well.
 
     def describe(move)

@@ -44,6 +44,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || valid_relocation?(move))
     end
 
+    def question
+      "Move influence (%s left)" % @remaining_influence
+    end
+
     def describe_passing
       "Stop moving influence"
     end

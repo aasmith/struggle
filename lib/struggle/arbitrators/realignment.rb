@@ -40,6 +40,10 @@ module Arbitrators
       realignment?(move) && correct_player?(move) && valid_country?(move)
     end
 
+    def question
+      "Roll for realignment (%s left)" % ops_counter.points_left
+    end
+
     def possible_instructions
       allowed_countries.map do |country|
         Instructions::Realignment.new(player: player, country_name: country.name)

@@ -42,6 +42,16 @@ module Arbitrators
         removes_everything?(move)
     end
 
+    def enough_left_for?(moves)
+      moves.size <= @remaining_countries
+    end
+
+    def question
+      "Remove all %s influence from a country (%s left)" % [
+        influence, @remaining_countries
+      ]
+    end
+
     def possible_instructions
       country_names.map do |name|
         Instructions::RemoveInfluence.new(

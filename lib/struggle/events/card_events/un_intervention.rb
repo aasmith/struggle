@@ -62,6 +62,10 @@ module Events
             guard_allows?(move)
         end
 
+        def question
+          "Use a %s card without its event" % player.opponent
+        end
+
         # Each card can be used for operations, or discarded without using them.
 
         def possible_instructions

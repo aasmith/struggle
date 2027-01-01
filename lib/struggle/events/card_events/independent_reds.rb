@@ -38,7 +38,8 @@ module Events
           instructions << Arbitrators::Proxy.new(
             player: US,
             choices: choices,
-            allows_noop: false
+            allows_noop: false,
+            asking: "Match the influence of the USSR in a country"
           )
 
         end

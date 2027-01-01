@@ -21,6 +21,10 @@ module Arbitrators
       allowed_move?(move) && correct_player?(move)
     end
 
+    def question
+      "Choose one"
+    end
+
     # Override this if any of them need more than a player.
 
     def possible_instructions

@@ -27,6 +27,10 @@ module Arbitrators
       correct_player?(move) && war_instruction?(move) && valid_country?(move)
     end
 
+    def question
+      "Invade a country"
+    end
+
     def possible_instructions
       country_names.map { |name| war_instruction.new(country_name: name) }
     end

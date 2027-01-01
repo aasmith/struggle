@@ -52,6 +52,22 @@ module Arbitrators
         within_spending_limit?(move)
     end
 
+    # The price in one country doesn't depend on any of the others.
+
+    def enough_left_for?(moves)
+      spending = moves.flat_map do |move|
+        country = countries.find(move.instruction.country_name)
+
+        [country] * price_of_influence(move.instruction.amount, country)
+      end
+
+      ops_counter.accepts?(spending)
+    end
+
+    def question
+      "Add influence (%s ops left)" % ops_counter.points_left
+    end
+
     def possible_instructions
       countries.map do |country|
         Instructions::AddInfluence.new(

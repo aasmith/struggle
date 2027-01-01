@@ -4,6 +4,19 @@ class MoveArbitrator < WorkItem
     raise NotImplementedError
   end
 
+  # Would this accept all of these moves, one after the other? Checks that before any of
+  # them are made, so that a player can't get halfway. Each move has to be for a different
+  # country, as they can't be checked separately if one of them changes another.
+  def accepts_all?(moves)
+    moves.all? { |move| accepts?(move) } && enough_left_for?(moves)
+  end
+
+  # Most only need a single move. Override this for those that need more, to add up what
+  # the moves would use.
+  def enough_left_for?(moves)
+    moves.one?
+  end
+
   # Lists what the player could do, as instructions. Anything that is accepted has to be
   # listed, but not everything on the list has to be accepted. For example, it can have a
   # coup in a country that DEFCON protects. Leave the rules to +accepts?+.
@@ -11,6 +24,11 @@ class MoveArbitrator < WorkItem
   # Influence is listed one point at a time, even if the player can move more than that
   # at once.
   def possible_instructions
+    raise NotImplementedError
+  end
+
+  # What the player has to decide right now, such as "Add influence (3 left)".
+  def question
     raise NotImplementedError
   end
 

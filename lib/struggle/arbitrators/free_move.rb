@@ -28,6 +28,10 @@ module Arbitrators
       correct_player?(move) && acceptable_move?(move)
     end
 
+    def question
+      "Use the operations"
+    end
+
     def describe_passing
       "Don't use the operations"
     end

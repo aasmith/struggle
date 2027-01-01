@@ -41,6 +41,10 @@ module Events
           super && (noop?(move) || defcon.valid?(move.instruction.amount))
         end
 
+        def question
+          "Set DEFCON"
+        end
+
         def possible_instructions
           levels = (1..5).map { |amount| Instructions::SetDefcon.new(amount: amount) }
 

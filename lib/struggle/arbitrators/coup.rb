@@ -33,6 +33,10 @@ module Arbitrators
       coup?(move) && correct_player?(move) && valid_country?(move)
     end
 
+    def question
+      "Attempt a coup (%s)" % ops_counter.describe(countries)
+    end
+
     def possible_instructions
       (country_names || countries.map(&:name)).map do |name|
         Instructions::Coup.new(player: player, country_name: name)

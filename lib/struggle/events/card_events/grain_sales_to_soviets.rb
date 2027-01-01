@@ -115,6 +115,14 @@ module Events
             cards.find_by_ref(card_ref).side == player.opponent
         end
 
+        def question
+          return super if second_part?
+
+          "Play %s from the %s hand" % [
+            cards.find_by_ref(card_ref).name, player.opponent
+          ]
+        end
+
         def describe_passing
           ops = OpsCounter.new(if_returned.ops, ops_modifiers.for(player))
 

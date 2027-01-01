@@ -60,6 +60,13 @@ module Arbitrators
       stopping?(move) || valid_change?(move)
     end
 
+    def enough_left_for?(moves)
+      names = moves.map { |move| move.instruction.country_name }
+
+      moves.sum { |move| move.instruction.amount } <= remaining_influence &&
+        (total_countries.nil? || (affected_countries | names).size <= total_countries)
+    end
+
     # The kind of instruction that changes the influence. Each subclass has its own.
 
     def instruction_class

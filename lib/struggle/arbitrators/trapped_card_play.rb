@@ -51,6 +51,12 @@ module Arbitrators
       (card_play?(move) && playing_scoring_card?(move))
     end
 
+    def question
+      return "Discard a card to try to escape" if discards.any?
+
+      scoring_cards.any? ? "Play a scoring card" : "Nothing to escape with"
+    end
+
     def possible_instructions
       possible_discards = discards.map do |card|
         Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)

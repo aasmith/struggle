@@ -11,19 +11,23 @@
 module Arbitrators
   class Proxy < MoveArbitrator
 
-    fancy_accessor :player, :choices, :allows_noop
+    fancy_accessor :player, :choices, :allows_noop, :asking
 
     attr_reader :selected_arbitrator
 
     alias allows_noop? allows_noop
     alias arbitrator_selected? selected_arbitrator
 
-    def initialize(player:, choices:, allows_noop: true)
+    # Use +asking+ for the question, if the ones from the choices don't make sense next to
+    # each other.
+
+    def initialize(player:, choices:, allows_noop: true, asking: nil)
       super
 
       self.player = player
       self.choices = choices
       self.allows_noop = allows_noop
+      self.asking = asking
     end
 
     # The selected arbitrator may become complete without another move, such
@@ -42,6 +46,20 @@ module Arbitrators
       else
         !suitable_arbitrator(move).nil? || valid_noop?(move)
       end
+    end
+
+    # The first move selects the arbitrator, so the rest have to be for the same one.
+
+    def enough_left_for?(moves)
+      arbitrator = selected_arbitrator || suitable_arbitrator(moves.first)
+
+      arbitrator ? arbitrator.accepts_all?(moves) : moves.one?
+    end
+
+    def question
+      return selected_arbitrator.question if arbitrator_selected?
+
+      asking || choices.map(&:question).uniq.join(", or ")
     end
 
     # Before the first move, passing turns down all of the choices.

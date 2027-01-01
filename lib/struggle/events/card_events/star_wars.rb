@@ -77,6 +77,10 @@ module Events
           playable?(cards.find_by_ref(move.instruction.card_ref))
         end
 
+        def question
+          "Play the event of a card from the discards"
+        end
+
         def possible_instructions
           discards.map do |card|
             Instructions::PlayCard.new(

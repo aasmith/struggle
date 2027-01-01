@@ -70,6 +70,10 @@ module Events
             card_refs.include?(move.instruction.card_ref)
         end
 
+        def question
+          "Give a card to the %s" % player.opponent
+        end
+
         def possible_instructions
           card_refs.map do |card_ref|
             ExchangeCard.new(player: player, card_ref: card_ref)

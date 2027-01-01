@@ -23,6 +23,10 @@ module Arbitrators
       choosing_headline?(move) && correct_player?(move) && valid_card?(move)
     end
 
+    def question
+      "Choose a headline"
+    end
+
     def possible_instructions
       hands.hand(player).map do |card|
         Instructions::ChooseHeadline.new(player: player, card_ref: card.ref)

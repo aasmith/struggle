@@ -32,7 +32,15 @@ class MoveArbitrator < WorkItem
   def reason_to_reject(move)
   end
 
+  # Should the log say what the player decided? Most instructions say what they do when
+  # they are executed, so by default this is only for passing.
+  def log_decision?(move)
+    noop?(move)
+  end
+
   def accept(move)
+    log "%4s: %s" % [player, describe(move)] if log_decision?(move)
+
     before_execute(move)
     results = [*move.execute]
     after_execute(move)

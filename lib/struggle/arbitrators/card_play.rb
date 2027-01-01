@@ -38,8 +38,10 @@ module Arbitrators
       end
     end
 
-    def before_execute(move)
-      log move.instruction.to_s
+    # Playing a card doesn't say so by itself, as it only leads to other instructions.
+
+    def log_decision?(move)
+      true
     end
 
     def after_execute(move)

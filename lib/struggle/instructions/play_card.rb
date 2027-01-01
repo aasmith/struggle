@@ -126,15 +126,5 @@ module Instructions
       card.ops_counter(ops_modifiers.for(player))
     end
 
-    def to_s
-      opponent =
-        card.side == player.opponent && card_action == :event ?
-        "opponent " : ""
-
-      "%4s plays %s for %s%s" % [
-        player, card.inspect, opponent, card_action
-      ]
-    end
-
   end
 end

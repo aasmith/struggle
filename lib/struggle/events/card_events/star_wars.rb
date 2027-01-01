@@ -51,8 +51,8 @@ module Events
           self.player = player
         end
 
-        def before_execute(move)
-          log move.instruction.to_s
+        def log_decision?(move)
+          true
         end
 
         # The card goes through the player's hand, as that is where cards are

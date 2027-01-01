@@ -82,6 +82,8 @@ class ArbitratorTests::CardPlayTest < Struggle::Test
 
     [@event_move, @ops_move, @single_move, @china_move, @china_event,
      @space_move, @bad_card_move].each do |m|
+      Game.new.injector.inject(m.instruction)
+
       m.instruction.cards = cards
     end
 

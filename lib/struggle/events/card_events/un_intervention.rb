@@ -48,8 +48,10 @@ module Events
           self.card_ref = card_ref
         end
 
-        def before_execute(move)
-          log move.instruction.to_s if playing?(move)
+        # Discarding is already written to the log by the instruction.
+
+        def log_decision?(move)
+          playing?(move)
         end
 
         def accepts?(move)

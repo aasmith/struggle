@@ -50,6 +50,120 @@ class GameLogTest < Struggle::Test
     assert_equal before, game.game_log.lines
   end
 
+  ## What a player decides to do is written in the same words as they chose from.
+
+  def test_playing_a_card
+    game = Game.new
+    start_action_round game, USSR, holding: %w(DuckAndCover)
+
+    assert_says game, "USSR: Play Duck and Cover for influence (3 ops). The US event " \
+                      "happens as well." do
+      assert_move_accepted game, USSR, play_card(USSR, "DuckAndCover", INFLUENCE)
+    end
+
+    3.times do
+      assert_move_accepted game, USSR, add_influence(USSR, "Finland")
+    end
+
+    assert_says game, "USSR: Play Duck and Cover for the event" do
+      assert_move_accepted game, USSR, play_card(USSR, "DuckAndCover", EVENT)
+    end
+  end
+
+  def test_playing_a_card_because_of_an_event
+    game = game_with_event("UnIntervention")
+    give_cards game, USSR, "DuckAndCover"
+
+    assert_says game, "USSR: Play Duck and Cover for influence (3 ops)" do
+      assert_move_accepted game, USSR, play_card(USSR, "DuckAndCover", INFLUENCE)
+    end
+
+    game = game_with_event("StarWars")
+    game.space_race.advance(US)
+    game.discards << game.cards.find_by_ref("Fidel")
+
+    assert_says game, "  US: Play Fidel for the event" do
+      assert_move_accepted game, US, play_card(US, "Fidel", EVENT)
+    end
+  end
+
+  def test_passing
+    game = Game.new
+    start_action_round game, US
+
+    assert_says game, "  US: Pass" do
+      assert_move_accepted game, US, Instructions::Noop.new
+    end
+
+    game = game_with_event("AbmTreaty")
+
+    assert_says game, "USSR: Don't use the operations" do
+      assert_move_accepted game, USSR, Instructions::Noop.new
+    end
+
+    game = game_with_event("Blockade")
+
+    assert_says game,
+        "  US: Don't discard, and lose all US influence in West Germany" do
+      assert_move_accepted game, US, Instructions::Noop.new
+    end
+
+    game = game_with_event("PuppetGovernments")
+
+    assert_says game, "  US: Decline" do
+      assert_move_accepted game, US, Instructions::Noop.new
+    end
+  end
+
+  # The instruction already says that a card was discarded.
+  def test_discarding_is_only_written_once
+    game = Game.new(die: OneSidedDie.new(6))
+    put_in_effect game, "BearTrap", by: US
+    start_action_round game, USSR, holding: %w(Fidel)
+
+    lines = lines_from(game) do
+      assert_move_accepted game, USSR, discard(USSR, "Fidel")
+    end
+
+    assert_includes lines, "USSR discards a card from their hand"
+    assert_empty lines.grep(/: Discard/)
+
+    game = game_with_event("UnIntervention")
+    give_cards game, USSR, "DuckAndCover"
+
+    lines = lines_from(game) do
+      assert_move_accepted game, USSR, discard(USSR, "DuckAndCover")
+    end
+
+    assert_includes lines, "USSR discards a card from their hand"
+    assert_empty lines.grep(/: Discard/)
+  end
+
+  def test_trapped_player
+    game = Game.new
+    put_in_effect game, "BearTrap", by: US
+    start_action_round game, USSR, holding: %w(AsiaScoring)
+
+    assert_says game, "USSR: Play Asia Scoring for the event" do
+      assert_move_accepted game, USSR, play_card(USSR, "AsiaScoring", EVENT)
+    end
+
+    start_action_round game, USSR
+
+    assert_says game, "USSR: Pass" do
+      assert_move_accepted game, USSR, Instructions::Noop.new
+    end
+  end
+
+  def test_headline_is_a_secret
+    game = Game.new
+    game.engine.add_work_item Arbitrators::HeadlineChoice.new(player: USSR)
+
+    lines = lines_from(game) { choose_headline game, USSR, "Fidel" }
+
+    assert_equal ["USSR has chosen a headline"], lines
+  end
+
   ## Events that are in effect also say when they make a difference.
 
   def test_flower_power

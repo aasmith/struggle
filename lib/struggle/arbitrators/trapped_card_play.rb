@@ -33,8 +33,8 @@ module Arbitrators
 
     # A discard is already written to the log by the instruction.
 
-    def before_execute(move)
-      super unless discard?(move)
+    def log_decision?(move)
+      !discard?(move)
     end
 
     # Neither a discard nor a scoring card has a second part.

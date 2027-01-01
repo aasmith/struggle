@@ -21,7 +21,10 @@ module CommandLine
       ussr_control: "97;41"  # White, on red
     }
 
-    ESCAPE = /\e\[[\d;]*m/
+    # Includes the codes that only move the cursor, see Frame.
+    ESCAPE = /\e\[[\d;]*[mAG]/
+
+    RESET = "\e[0m"
 
     # Use +enabled+ for a terminal. Otherwise the codes would end up in the text.
 
@@ -32,7 +35,7 @@ module CommandLine
     def apply(*names, text)
       return text.to_s if names.empty? || !@enabled
 
-      "\e[#{CODES.fetch_values(*names).join(";")}m#{text}\e[0m"
+      "\e[#{CODES.fetch_values(*names).join(";")}m#{text}#{RESET}"
     end
 
     # In the colour of the player.

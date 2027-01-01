@@ -48,9 +48,9 @@ class TypedGamesTest < Struggle::Test
   end
 
   # Nobody's hand is shown while the keyboard is being passed, and after that it's only the
-  # one for whoever is deciding.
+  # one for whoever is deciding. There can be a frame in front of it.
   def assert_hands_are_secret(game, screen)
-    shown = screen.scan(/^(US|USSR) HAND/).flatten
+    shown = screen.scan(/^ *(US|USSR) HAND/).flatten
 
     if screen.lines.last.start_with?("Press return")
       assert_empty shown

@@ -20,12 +20,28 @@ module CommandLine
     # clear that they belong together.
 
     def self.wrap(line, width, indent: 2)
-      line.split(/(?<=\S) /).each_with_object([]) do |word, lines|
+      lines = line.split(/(?<=\S) /).each_with_object([]) do |word, lines|
         if lines.any? && size(lines.last) + 1 + size(word) <= width
           lines.last << " " << word
         else
           lines << (lines.empty? ? +word : " " * indent + word.lstrip)
         end
+      end
+
+      colour_separately(lines)
+    end
+
+    # Ends any colours at the end of each line, and starts them again on the next one. So
+    # something else can go at the side of each line.
+
+    def self.colour_separately(lines)
+      started = ""
+
+      lines.map do |line|
+        line    = started + line
+        started = line.split(Style::RESET, -1).last.scan(Style::ESCAPE).join
+
+        started.empty? ? line : line + Style::RESET
       end
     end
 

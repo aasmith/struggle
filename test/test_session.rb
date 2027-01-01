@@ -25,6 +25,20 @@ class SessionTest < Struggle::Test
     assert_includes question, "USSR: Add influence (6 left)"
   end
 
+  # Only the page with their hand has a frame. Both players can look at the rest.
+  def test_frame_shows_who_can_look
+    typed = ["", "log", "b", "map", "", "poland 6", "", ""]
+
+    frames = play(*typed, size: [161, 43]).split(CommandLine::Session::CLEAR).drop(1).
+      map { |screen| screen[/(USSR|US) EYES ONLY/, 1] }
+
+    waiting = log = map = nil
+
+    assert_equal [
+      waiting, "USSR", log, "USSR", map, "USSR", "USSR", waiting, "US"
+    ], frames
+  end
+
   # What one player did is there for the other to read, before their own hand.
   def test_passing_the_keyboard
     *, confirm, waiting, question = screens("", "poland 6", "", "")

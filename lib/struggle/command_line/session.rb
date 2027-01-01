@@ -59,9 +59,7 @@ module CommandLine
       message   = nil
 
       until Array === @question
-        show Page.new(
-          game, @question, message: message, window: @window.call, style: @style
-        )
+        show_page message
 
         begin
           message   = nil
@@ -72,6 +70,18 @@ module CommandLine
       end
 
       @question.each { |move| record.accept(move) }
+    end
+
+    # The only thing that isn't for both players to see, so it has a frame.
+
+    def show_page(message)
+      frame = Frame.new(@player, window: @window.call, style: @style)
+
+      page = Page.new(
+        game, @question, message: message, window: frame.inside, style: @style
+      )
+
+      show frame.around(page)
     end
 
     def answer(question)

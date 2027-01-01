@@ -44,7 +44,10 @@ Clone the project from github:
 `bin/struggle`
 
 The terminal should be at least 136 wide and 36 tall. The log of what has happened
-is next to the map if it's 173 or wider.
+is next to the map if it's 177 or wider.
+
+A red or blue frame means that only the USSR or the US should be looking. Without one,
+both players can. Windows that are less than 40 tall only have the sides of it.
 
 The question is always at the bottom:
 

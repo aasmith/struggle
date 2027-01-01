@@ -13,6 +13,8 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "FormosanResolution",
+            effect: "Taiwan is scored as a battleground while the US controls it, until " \
+                    "the US plays The China Card.",
           modifier: TaiwanIsBattleground.new
         )
 

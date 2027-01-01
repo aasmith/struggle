@@ -12,6 +12,8 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "ShuttleDiplomacy",
+            effect: "The next time that the Middle East or Asia is scored, the USSR has " \
+                    "one battleground less.",
           modifier: SubtractBattleground.new
         )
 

@@ -21,6 +21,7 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "TheReformer",
+            effect: "The USSR can't attempt a coup in Europe any more.",
           modifier: Protection.new
         )
 

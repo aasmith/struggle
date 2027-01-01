@@ -26,6 +26,7 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "UsJapanMutualDefensePact",
+            effect: "The USSR can't attempt a coup or realignment in Japan.",
           modifier: Protection.new
         )
 

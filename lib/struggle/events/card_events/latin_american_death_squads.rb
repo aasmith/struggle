@@ -11,8 +11,8 @@ module Events
       def action
         instructions = []
 
-        instructions << modify_coups(player, +1)
-        instructions << modify_coups(player.opponent, -1)
+        instructions << modify_coups(player, +1, announce: true)
+        instructions << modify_coups(player.opponent, -1, announce: false)
 
         instructions << Instructions::Discard.new(
           card_ref: "LatinAmericanDeathSquads"
@@ -21,14 +21,17 @@ module Events
         instructions
       end
 
-      def modify_coups(player, amount)
+      def modify_coups(affected, amount, announce:)
         Instructions::PlaceInEffectThisTurn.new(
           card_ref: "LatinAmericanDeathSquads",
-            player: player,
+            player: affected,
+            effect: "In Central and South America this turn, the %s adds 1 to its coup " \
+                    "rolls, and the %s subtracts 1." % [player, player.opponent],
           modifier: CoupModifier.new(
              amount: amount,
             regions: [CentralAmerica, SouthAmerica]
-          )
+          ),
+          announce: announce
         )
       end
 

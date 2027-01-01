@@ -23,7 +23,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "JohnPaulIiElectedPope"
+          card_ref: "JohnPaulIiElectedPope",
+            effect: "Solidarity can now be played for the event."
         )
 
         instructions << Instructions::Remove.new(

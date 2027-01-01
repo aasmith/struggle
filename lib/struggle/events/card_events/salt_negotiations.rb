@@ -17,7 +17,9 @@ module Events
           instructions << Instructions::PlaceInEffectThisTurn.new(
             card_ref: "SaltNegotiations",
               player: player,
-            modifier: CoupModifier.new(amount: -1)
+              effect: "Both players subtract 1 from their coup rolls this turn.",
+            modifier: CoupModifier.new(amount: -1),
+            announce: player.us?
           )
         end
 

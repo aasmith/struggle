@@ -28,7 +28,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "TheIronLady"
+          card_ref: "TheIronLady",
+            effect: "Socialist Governments can't be played for the event any more."
         )
 
         instructions << Instructions::Remove.new(

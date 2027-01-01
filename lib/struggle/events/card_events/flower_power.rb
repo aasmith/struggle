@@ -15,6 +15,8 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "FlowerPower",
+            effect: "The USSR gets 2 points whenever the US plays a war card, unless " \
+                    "it's for the space race.",
           modifier: WarCardProtest.new(prevented_events, current_cards)
         )
 

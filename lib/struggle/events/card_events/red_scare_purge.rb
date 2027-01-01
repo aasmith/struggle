@@ -13,6 +13,8 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "RedScarePurge",
             player: player.opponent,
+            effect: "%s cards are worth 1 less op this turn, but at least 1." %
+                    player.opponent,
           modifier: OpsModifier.new(amount: -1)
         )
 

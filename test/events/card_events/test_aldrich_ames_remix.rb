@@ -13,8 +13,8 @@ module CardEventTests
       give_cards @game, USSR, "Fidel", "Comecon"
 
       assert_equal(
-        ["  US reveals their hand: Duck and Cover"],
-        lines_from(@game) { @game.hint }
+        "  US reveals their hand: Duck and Cover",
+        lines_from(@game) { @game.hint }.first
       )
     end
 

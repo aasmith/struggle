@@ -23,7 +23,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "DeGaulleLeadsFrance"
+          card_ref: "DeGaulleLeadsFrance",
+            effect: "NATO doesn't protect France."
         )
 
         instructions << Instructions::Remove.new(

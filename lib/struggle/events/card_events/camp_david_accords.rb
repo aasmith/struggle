@@ -30,7 +30,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "CampDavidAccords"
+          card_ref: "CampDavidAccords",
+            effect: "Arab-Israeli War can't be played for the event any more."
         )
 
         instructions << Instructions::Remove.new(

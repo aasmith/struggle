@@ -113,6 +113,8 @@ module Events
 
           instructions << Instructions::PlaceInEffect.new(
             card_ref: "MissileEnvy",
+              effect: "The %s has to use Missile Envy for ops in its next action round." %
+                      player,
             modifier: Obligation.new(player, hands, rounds_left)
           )
 

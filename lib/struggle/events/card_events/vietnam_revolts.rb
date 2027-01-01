@@ -18,6 +18,8 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "VietnamRevolts",
             player: USSR,
+            effect: "USSR cards are worth 1 more op this turn, if all of it is used in " \
+                    "Southeast Asia.",
           modifier: OpsModifier.new(amount: 1, region: SoutheastAsia)
         )
 

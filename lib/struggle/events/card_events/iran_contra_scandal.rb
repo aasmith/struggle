@@ -11,6 +11,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "IranContraScandal",
             player: US,
+            effect: "The US subtracts 1 from its realignment rolls this turn.",
           modifier: RealignmentModifier.new(amount: -1)
         )
 

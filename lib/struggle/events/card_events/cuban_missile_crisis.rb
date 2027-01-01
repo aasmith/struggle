@@ -17,6 +17,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "CubanMissileCrisis",
             player: player.opponent,
+            effect: warning(player.opponent),
           modifier: Crisis.new
         )
 
@@ -25,6 +26,14 @@ module Events
         )
 
         instructions
+      end
+
+      def warning(player)
+        "The %s loses the game if it attempts a coup this turn, unless it removes %s " \
+          "influence from %s first." % [
+            player, RemoveMissiles::INFLUENCE,
+            RemoveMissiles.country_names(player).join(" or ")
+          ]
       end
 
       # The player loses the game if they attempt a coup, unless they remove their
@@ -88,7 +97,7 @@ module Events
         end
 
         def action
-          log "%4s removes missiles from %s. Cuban Missile Crisis is over." % [
+          log "%4s removes missiles from %s." % [
             player, country_name
           ]
 

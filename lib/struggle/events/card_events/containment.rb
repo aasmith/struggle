@@ -11,6 +11,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "Containment",
             player: US,
+            effect: "US cards are worth 1 more op this turn, up to 4.",
           modifier: OpsModifier.new(amount: 1)
         )
 

@@ -9,6 +9,9 @@ module Events
 
     class WeWillBuryYou < Instruction
 
+      EFFECT = "The USSR gets 3 points in the next US action round, unless the US plays " \
+               "UN Intervention for the event."
+
       def action
         instructions = []
 
@@ -16,6 +19,7 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "WeWillBuryYou",
+            effect: EFFECT,
           modifier: UnInterventionDemand.new
         )
 
@@ -83,7 +87,9 @@ module Events
           [
             Instructions::PlaceInEffect.new(
               card_ref: "WeWillBuryYou",
-              modifier: LastChance.new
+                effect: EFFECT,
+              modifier: LastChance.new,
+              announce: false
             )
           ]
         end

@@ -16,7 +16,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "AnEvilEmpire"
+          card_ref: "AnEvilEmpire",
+            effect: "Flower Power can't be played for the event any more."
         )
 
         instructions << Instructions::Remove.new(

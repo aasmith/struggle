@@ -23,7 +23,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "IranianHostageCrisis"
+          card_ref: "IranianHostageCrisis",
+            effect: "Terrorism makes the US discard 2 cards instead of 1."
         )
 
         instructions << Instructions::Remove.new(

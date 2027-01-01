@@ -36,11 +36,11 @@ module Events
         end
 
         def action
-          log "%s is designated for Chernobyl." % region_name
-
           Instructions::PlaceInEffectThisTurn.new(
             card_ref: "Chernobyl",
               player: USSR,
+              effect: "The USSR can't use ops to add influence in %s this turn." %
+                      region_name,
             modifier: InfluenceRestriction.new(region_name: region_name)
           )
         end

@@ -13,6 +13,8 @@ module Events
 
         instructions << Instructions::PlaceInEffect.new(
           card_ref: "Nato",
+            effect: "The USSR can't attempt a coup or realignment in any country in " \
+                    "Europe that the US controls.",
           modifier: Protection.new(events_in_effect)
         )
 

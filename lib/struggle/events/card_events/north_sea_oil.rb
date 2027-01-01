@@ -10,12 +10,14 @@ module Events
         instructions = []
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "NorthSeaOil"
+          card_ref: "NorthSeaOil",
+            effect: "OPEC can't be played for the event any more."
         )
 
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "NorthSeaOil",
             player: US,
+            effect: "The US has an 8th action round this turn.",
           modifier: ExtraActionRound.new
         )
 

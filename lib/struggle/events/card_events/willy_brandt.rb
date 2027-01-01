@@ -7,7 +7,8 @@ module Events
         instructions = []
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "WillyBrandt"
+          card_ref: "WillyBrandt",
+            effect: "NATO doesn't protect West Germany."
         )
 
         instructions << Instructions::AwardVictoryPoints.new(

@@ -13,7 +13,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "TearDownThisWall"
+          card_ref: "TearDownThisWall",
+            effect: "Willy Brandt can't be played for the event any more."
         )
 
         instructions << Instructions::AddInfluence.new(

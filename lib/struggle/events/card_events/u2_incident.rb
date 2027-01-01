@@ -18,7 +18,10 @@ module Events
           instructions << Instructions::PlaceInEffectThisTurn.new(
             card_ref: "U2Incident",
               player: player,
-            modifier: UnInterventionReaction.new
+              effect: "The USSR gets another point if UN Intervention is played for the " \
+                      "event this turn.",
+            modifier: UnInterventionReaction.new,
+            announce: player.us?
           )
         end
 

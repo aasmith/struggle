@@ -11,6 +11,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "NuclearSubs",
             player: US,
+            effect: "US coups in battlegrounds don't affect DEFCON this turn.",
           modifier: CoupModifier.new(affects_defcon: false)
         )
 

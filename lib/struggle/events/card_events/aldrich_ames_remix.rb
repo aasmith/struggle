@@ -14,6 +14,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "AldrichAmesRemix",
             player: US,
+            effect: "The US hand is revealed for the rest of the turn.",
           modifier: RevealedHand.new
         )
 

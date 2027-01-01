@@ -33,7 +33,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "WarsawPactFormed"
+          card_ref: "WarsawPactFormed",
+            effect: "NATO can now be played for the event."
         )
 
         instructions << Instructions::Remove.new(

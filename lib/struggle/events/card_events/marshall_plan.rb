@@ -17,7 +17,8 @@ module Events
         )
 
         instructions << Instructions::PlaceInEffect.new(
-          card_ref: "MarshallPlan"
+          card_ref: "MarshallPlan",
+            effect: "NATO can now be played for the event."
         )
 
         instructions << Instructions::Remove.new(

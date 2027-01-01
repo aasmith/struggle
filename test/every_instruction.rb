@@ -1,13 +1,14 @@
 # Every instruction that a player could ever send, no matter what the game is waiting for.
-# Finds out if an arbitrator accepts something that isn't in its list of possible
-# instructions, as the player would never be shown it.
+# Finds out if the game accepts something that isn't in its list of legal moves, as the
+# player would never be shown it.
 #
 # Tries influence one point at a time, and also as much as there is in the country, as
 # some events are for all of it.
 
 class EveryInstruction
 
-  Missing = Class.new(StandardError)
+  Missing  = Class.new(StandardError)
+  Repeated = Class.new(StandardError)
 
   I = Instructions
   C = Events::CardEvents
@@ -19,11 +20,12 @@ class EveryInstruction
     @fixed = {}
   end
 
-  # Raises an error if the arbitrator accepts anything that it doesn't list.
+  # Raises an error if the game would accept anything that it doesn't list, or if it lists
+  # the same thing twice.
 
   def check(arbitrator)
-    listed = arbitrator.possible_instructions.map do |instruction|
-      describe(instruction, arbitrator.player)
+    listed = game.legal_moves.map do |move|
+      describe(move.instruction, move.player)
     end
 
     accepted = accepted_by(arbitrator)
@@ -32,18 +34,30 @@ class EveryInstruction
       several_points?(instruction, accepted)
     end
 
-    return if missing.empty?
-
-    raise Missing, "#{arbitrator.class} accepts, but doesn't list: " +
-      missing.first(5).map(&:inspect).join(", ")
+    fail_with Missing, arbitrator, missing
+    fail_with Repeated, arbitrator, listed.tally.select { |_, n| n > 1 }.keys
   end
+
+  def fail_with(error, arbitrator, instructions)
+    return if instructions.empty?
+
+    raise error, "#{arbitrator.class}: " +
+      instructions.first(5).map(&:inspect).join(", ")
+  end
+
+  # The same as Engine#accepts?, but much faster when there are this many.
 
   def accepted_by(arbitrator)
     player = arbitrator.player
 
-    all_for(player, arbitrator).
-      select { |i| arbitrator.accepts?(Move.new(player: player, instruction: i)) }.
-      map    { |i| describe(i, player) }
+    accepted = all_for(player, arbitrator).select do |instruction|
+      move = Move.new(player: player, instruction: instruction)
+
+      game.engine.acceptable_anytime?(move, arbitrator) ||
+        game.engine.acceptable?(move, arbitrator)
+    end
+
+    accepted.map { |instruction| describe(instruction, player) }
   end
 
   # Several points at once don't have to be listed, if they can also be moved one at a
@@ -123,6 +137,9 @@ class EveryInstruction
       [
         I::Coup.new(player: player, country_name: name),
         I::Realignment.new(player: player, country_name: name),
+        C::CubanMissileCrisis::RemoveMissiles.new(
+          player: player, country_name: name
+        ),
         *invasions.map { |invasion| invasion.new(country_name: name) }
       ]
     end

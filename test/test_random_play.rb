@@ -15,8 +15,8 @@ require "scorekeeper"
 # The game is also sent a broken version of every move first. They all have to be
 # rejected, without raising an error or changing anything.
 #
-# The moves come from each arbitrator's list of possible instructions. EveryInstruction
-# checks that they don't leave anything out.
+# The moves come from Game#possible_moves. EveryInstruction checks that the ones that are
+# legal don't leave anything out.
 #
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
@@ -108,7 +108,7 @@ class RandomPlayTest < Struggle::Test
       @moves       = []
 
       @every_instruction = EveryInstruction.new(game)
-      @lists_checked     = Set.new
+      @kinds_checked     = Set.new
 
       # How often a player doesn't think about their move. Most games are careful,
       # so that they get as far as the Late War. The others show what happens when
@@ -142,7 +142,7 @@ class RandomPlayTest < Struggle::Test
         referee.before_move(arbitrator)
         scorekeeper.before_move(arbitrator)
 
-        check_list arbitrator
+        check_legal_moves arbitrator
 
         make_move arbitrator
 
@@ -201,8 +201,8 @@ class RandomPlayTest < Struggle::Test
     # Most games would end within a few turns if every move was truly random,
     # so moves that are likely to lose the game are usually left until last.
     def make_move(arbitrator)
-      candidates = moves_for(arbitrator) + anytime_moves(arbitrator)
-      candidates = candidates.shuffle(random: rng)
+      # Some of them aren't allowed right now, and have to be rejected.
+      candidates = game.possible_moves.shuffle(random: rng)
 
       if rng.rand(2).zero?
         candidates = candidates.partition { |move| favourite? move }.flatten
@@ -385,36 +385,14 @@ class RandomPlayTest < Struggle::Test
       game.events_this_turn.affecting(player).include?("CubanMissileCrisis")
     end
 
-    # Moves that can be made before the one that the game is waiting for.
-    def anytime_moves(arbitrator)
-      return [] unless in_crisis?(arbitrator.player)
-
-      ["Cuba", "Turkey", "West Germany"].map do |country_name|
-        move(
-          arbitrator,
-          Events::CardEvents::CubanMissileCrisis::RemoveMissiles.new(
-            player: arbitrator.player, country_name: country_name
-          )
-        )
-      end
-    end
-
-    # Checks that the arbitrator lists everything it would accept. This is too slow for
-    # every decision, so it's for the first of each kind in a game, and one in 100 after
-    # that.
-    def check_list(arbitrator)
-      first = @lists_checked.add?(arbitrator.class)
+    # Checks that the legal moves have everything that the game would accept. This is too
+    # slow for every decision, so it's for the first of each kind in a game, and one in
+    # 100 after that. A crisis adds to the list, so those are kinds of their own.
+    def check_legal_moves(arbitrator)
+      kind  = [arbitrator.class, in_crisis?(arbitrator.player)]
+      first = @kinds_checked.add?(kind)
 
       @every_instruction.check(arbitrator) if first || (moves.size % 100).zero?
-    end
-
-    # Every move that is worth trying. Some of them might not be allowed right now.
-    def moves_for(arbitrator)
-      arbitrator.possible_instructions.map { |i| move(arbitrator, i) }
-    end
-
-    def move(arbitrator, instruction)
-      Move.new(player: arbitrator.player, instruction: instruction)
     end
 
     def scoring?(card_ref)

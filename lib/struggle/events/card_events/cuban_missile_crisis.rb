@@ -17,9 +17,7 @@ module Events
         instructions << Instructions::PlaceInEffectThisTurn.new(
           card_ref: "CubanMissileCrisis",
             player: player.opponent,
-          modifier: CoupModifier.new(
-            loses_game_because: "Cuban Missile Crisis"
-          )
+          modifier: Crisis.new
         )
 
         instructions << Instructions::Remove.new(
@@ -27,6 +25,25 @@ module Events
         )
 
         instructions
+      end
+
+      # The player loses the game if they attempt a coup, unless they remove their
+      # missiles first.
+
+      class Crisis < CoupModifier
+
+        include AnytimeOffer
+
+        def initialize
+          super(loses_game_because: "Cuban Missile Crisis")
+        end
+
+        def possible_instructions(player)
+          RemoveMissiles.country_names(player).map do |name|
+            RemoveMissiles.new(player: player, country_name: name)
+          end
+        end
+
       end
 
       # The player who can't attempt a coup backs down, which cancels the event.
@@ -41,6 +58,12 @@ module Events
 
         needs :countries, :events_this_turn
 
+        # Where the player can have missiles.
+
+        def self.country_names(player)
+          player.ussr? ? ["Cuba"] : ["West Germany", "Turkey"]
+        end
+
         def initialize(player:, country_name:)
           super
 
@@ -50,16 +73,12 @@ module Events
 
         def allowed?
           in_crisis? &&
-            country_names.include?(country_name) &&
+            self.class.country_names(player).include?(country_name) &&
             countries.find(country_name).influence(player) >= INFLUENCE
         end
 
         def in_crisis?
           events_this_turn.affecting(player).include?("CubanMissileCrisis")
-        end
-
-        def country_names
-          player.ussr? ? ["Cuba"] : ["West Germany", "Turkey"]
         end
 
         def action

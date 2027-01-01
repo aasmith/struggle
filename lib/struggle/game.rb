@@ -76,6 +76,31 @@ class Game
     @engine.peek
   end
 
+  # Everything that the player could do right now. Empty once the game is over.
+
+  def legal_moves
+    possible_moves.select { |move| engine.accepts?(move) }
+  end
+
+  # As above, but without checking that each move is allowed. See
+  # MoveArbitrator#possible_instructions.
+
+  def possible_moves
+    arbitrator = hint
+
+    return [] unless arbitrator
+
+    player = arbitrator.player
+    offers = events_this_turn.modifiers(player, AnytimeOffer)
+
+    instructions = arbitrator.possible_instructions +
+      offers.flat_map { |offer| offer.possible_instructions(player) }
+
+    instructions.map do |instruction|
+      Move.new(player: player, instruction: instruction)
+    end
+  end
+
   def hand(player)
     hands.get(player)
   end

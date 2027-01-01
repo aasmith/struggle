@@ -22,6 +22,18 @@ class Engine
     @work_items.clear
   end
 
+  # Would this move be accepted? Only checks, so it isn't made.
+
+  def accepts?(move)
+    arbitrator = peek
+
+    return false unless arbitrator
+
+    move.fill_in_player
+
+    acceptable_anytime?(move, arbitrator) || acceptable?(move, arbitrator)
+  end
+
   # Is the move what the arbitrator is waiting for?
 
   def acceptable?(move, arbitrator)

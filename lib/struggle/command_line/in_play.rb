@@ -15,12 +15,40 @@ module CommandLine
     end
 
     def lines
-      [
-        ["PLAYING",   playing],
-        ["HEADLINES", headlines],
-        ["IN EFFECT", @game.events_in_effect.map { |ref| name(ref) }],
-        ["THIS TURN", this_turn]
-      ].flat_map { |title, items| items.empty? ? [] : list(title, items) }
+      lists.flat_map do |title, items|
+        Text.with_title(
+          heading(title), Text.flow(items, @width - TITLE, gap: " "), TITLE
+        )
+      end
+    end
+
+    # The same, but the lists are next to each other, for when there isn't much room.
+
+    def short_lines
+      items = lists.flat_map do |title, (first, *rest)|
+        *others, last = ["#{heading(title)} #{first}", *rest]
+
+        [*others, "#{last}  "]
+      end
+
+      Text.flow(items, @width, gap: " ").map(&:rstrip)
+    end
+
+    # The titles, with what goes next to them. Leaves out any that are empty.
+
+    def lists
+      lists = {
+        "PLAYING"   => playing,
+        "HEADLINES" => headlines,
+        "IN EFFECT" => @game.events_in_effect.map { |ref| name(ref) },
+        "THIS TURN" => this_turn
+      }
+
+      lists.reject { |_, items| items.empty? }.transform_values do |items|
+        *others, last = items
+
+        [*others.map { |item| "#{item}," }, last]
+      end
     end
 
     def playing
@@ -52,24 +80,8 @@ module CommandLine
       " in #{modifier.region_name}" if InfluenceRestriction === modifier
     end
 
-    # The title, with the items next to it, on as many lines as it takes.
-
-    def list(title, items)
-      lines = [+""]
-
-      items.each_with_index do |item, i|
-        item = "#{item}," unless i == items.size - 1
-
-        lines << +"" if lines.last.size + item.size + 1 > @width - TITLE
-
-        lines.last << " " unless lines.last.empty?
-        lines.last << item
-      end
-
-      lines.each_with_index.map do |line, i|
-        i.zero? ? "#{@style.apply(:heading, title.ljust(TITLE - 2))}  #{line}" :
-          " " * TITLE + line
-      end
+    def heading(title)
+      @style.apply :heading, title.ljust(TITLE - 2)
     end
 
     def name(card_ref)

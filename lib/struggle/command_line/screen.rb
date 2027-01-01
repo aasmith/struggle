@@ -10,20 +10,30 @@ module CommandLine
     GAP   = "  "
     WIDTH = Board::WIDTH * 4 + GAP.size * 3
 
-    def initialize(game, style:)
+    attr_reader :in_play
+
+    # The +targets+ are the names of any countries to point out. Use +tight+ to leave out
+    # the empty lines, and +width+ if the cards in play can be wider than the map.
+
+    def initialize(game, style:, targets: [], tight: false, width: WIDTH)
       @style   = style
+      @tight   = tight
       @status  = Status.new(game, style: style)
       @scoring = Scoring.new(game, style: style)
-      @in_play = InPlay.new(game, width: WIDTH, style: style)
+      @in_play = InPlay.new(game, width: width, style: style)
 
       @board = Board.new(
-        game.countries, style: style,
+        game.countries, style: style, targets: targets,
         restricted: game.defcon.one? ? [] : game.defcon.restricted_regions
       )
     end
 
     def to_s
-      stack(side_by_side(columns), @in_play.lines).join("\n")
+      stack(map, in_play.lines).join("\n")
+    end
+
+    def map
+      side_by_side(columns)
     end
 
     def columns
@@ -42,6 +52,8 @@ module CommandLine
     # Puts lists of lines below each other, with an empty line between them.
 
     def stack(*lists)
+      return lists.flatten if @tight
+
       lists.reject(&:empty?).flat_map { |lines| ["", *lines] }.drop(1)
     end
 
@@ -54,7 +66,7 @@ module CommandLine
 
     def side_by_side(columns)
       Array.new(columns.map(&:size).max) do |i|
-        columns.map { |lines| Style.pad(lines[i].to_s, Board::WIDTH) }.
+        columns.map { |lines| Text.pad(lines[i].to_s, Board::WIDTH) }.
           join(GAP).rstrip
       end
     end

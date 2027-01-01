@@ -18,10 +18,11 @@ Twilight Struggle. It has three logical parts:
 
 ### Current Status
 
-Current development is focused on getting the game engine to a playable state. 
+Two people can play a whole game on the command line, at the same keyboard.
+There's no web version yet.
 
-The game now supports all aspects of a player's move: events, influence,
-coups and realignments.
+The game supports all aspects of a player's move: events, influence, coups and
+realignments.
 
 The events of every card in the deck are implemented. This doesn't include the
 optional cards (104 to 110).
@@ -38,8 +39,27 @@ Clone the project from github:
 
 `git clone git://github.com/aasmith/struggle`
 
-No interactive version exists yet. `bin/struggle` is going to be one, for two
-players on the command line.
+### Playing
+
+`bin/struggle`
+
+The terminal should be at least 136 wide and 36 tall. The log of what has happened
+is next to the map if it's 173 or wider.
+
+The question is always at the bottom:
+
+ * Choose a card by its number, and then what it's for. Both can be typed at once,
+   so `3i` uses the third card for influence.
+ * Choose a country by typing the start of its name, such as `west g`.
+ * Place influence in several countries at once with `italy 2, poland`.
+
+These can be typed at any time:
+
+ * `log` shows everything that has happened.
+ * `map` shows the map by itself.
+ * `quit` stops playing. A game can't be continued yet.
+
+Every game is kept in the `games` folder, including the cards that each player had.
 
 ### Developers
 

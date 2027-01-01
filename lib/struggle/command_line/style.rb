@@ -8,14 +8,15 @@ module CommandLine
   class Style
 
     CODES = {
-      bold:    1,
-      faint:   2,
-      heading: 7,            # Swaps the colours of the text and the background
-      us:      94,           # Blue
-      ussr:    91,           # Red
-      good:    92,           # Green
-      warning: 93,           # Yellow
-      danger:  91,
+      bold:      1,
+      faint:     2,
+      underline: 4,
+      heading:   7,          # Swaps the colours of the text and the background
+      us:        94,         # Blue
+      ussr:      91,         # Red
+      good:      92,         # Green
+      warning:   93,         # Yellow
+      danger:    91,
       us_control:   "97;44", # White, on blue
       ussr_control: "97;41"  # White, on red
     }
@@ -29,7 +30,7 @@ module CommandLine
     end
 
     def apply(*names, text)
-      return text.to_s unless @enabled
+      return text.to_s if names.empty? || !@enabled
 
       "\e[#{CODES.fetch_values(*names).join(";")}m#{text}\e[0m"
     end
@@ -46,12 +47,6 @@ module CommandLine
       name = player.us? ? :us_control : :ussr_control
 
       bold ? apply(:bold, name, text) : apply(name, text)
-    end
-
-    # Adds spaces to the end. The codes don't take up any room, so they don't count.
-
-    def self.pad(text, width)
-      text + " " * [width - text.gsub(ESCAPE, "").size, 0].max
     end
 
   end

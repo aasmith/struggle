@@ -1,0 +1,65 @@
+require "helper"
+require "typist"
+require "struggle/command_line"
+
+# Plays whole games from the command line, by typing random answers. Checks that every
+# screen fits in the window, and never shows a hand to the wrong player.
+#
+# Random answers usually end in a nuclear war, long before there are ten turns.
+
+class TypedGamesTest < Struggle::Test
+
+  # Terminal.app on a 14" MacBook Pro, in full screen with different sizes of font.
+  WINDOWS = [[136, 36], [148, 39], [161, 43], [178, 51], [222, 63]]
+
+  WINDOWS.each.with_index(1) do |(width, height), seed|
+    define_method "test_game_in_a_window_of_#{width}x#{height}" do
+      play_by_typing seed, width, height
+    end
+  end
+
+  def play_by_typing(seed, width, height)
+    session = nil
+
+    typist = Typist.new(seed) do |screen|
+      lines = screen.split("\n")
+
+      assert_operator lines.size,            :<=, height, screen
+      assert_operator lines.map(&:size).max, :<=, width,  screen
+
+      assert_hands_are_secret session.game, screen
+    end
+
+    file = StringIO.new
+
+    session = CommandLine::Session.new(
+      GameRecord.new(file, seed: seed), input: typist, output: typist.output,
+      window: -> { CommandLine::Window.new(width, height) }
+    )
+
+    typist.session = session
+    session.play
+
+    assert_nil session.game.hint, "Should be finished"
+
+    # Everything that was typed is in the record, in the right order.
+    assert_equal session.game.game_log.lines,
+      GameRecord.replay(StringIO.new(file.string)).game_log.lines
+  end
+
+  # Nobody's hand is shown while the keyboard is being passed, and after that it's only the
+  # one for whoever is deciding.
+  def assert_hands_are_secret(game, screen)
+    shown = screen.scan(/^(US|USSR) HAND/).flatten
+
+    if screen.lines.last.start_with?("Press return")
+      assert_empty shown
+    else
+      player   = game.hint.player
+      revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?
+
+      assert_equal [player, *(player.opponent if revealed)].map(&:to_s), shown
+    end
+  end
+
+end

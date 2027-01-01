@@ -16,7 +16,7 @@ module CommandLine
 
     HEADING = "%-23s %2s %4s"
     ROW     = "%s %s %s%s"
-    NAME    = "%-20s"
+    NAME    = 20
 
     # Every country is in exactly one of these.
     GROUPS = {
@@ -32,11 +32,15 @@ module CommandLine
     }
 
     # DEFCON prevents coups and realignment in the +restricted+ regions.
+    #
+    # The +targets+ are the names of the countries that the player can choose from, which
+    # are underlined.
 
-    def initialize(countries, restricted:, style:)
+    def initialize(countries, restricted:, style:, targets: [])
       @countries  = countries
       @restricted = restricted
       @style      = style
+      @targets    = targets
     end
 
     # The lines for one of the groups.
@@ -63,9 +67,17 @@ module CommandLine
     end
 
     def name(country)
-      return NAME % country.name unless country.battleground?
+      symbol = country.battleground? ? " #{BATTLEGROUND}" : ""
+      spaces = " " * (NAME - country.name.size - symbol.size)
+      bold   = country.battleground? ? [:bold] : []
 
-      @style.apply :bold, NAME % "#{country.name} #{BATTLEGROUND}"
+      # Only the name is underlined, so that the lines don't run into the numbers.
+      if @targets.include?(country.name)
+        return @style.apply(*bold, :underline, country.name) +
+          @style.apply(*bold, symbol + spaces)
+      end
+
+      @style.apply(*bold, country.name + symbol + spaces)
     end
 
     # Nothing is a faint dot, so that what's there stands out.

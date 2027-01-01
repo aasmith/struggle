@@ -28,7 +28,9 @@ module CoversEverything
   # Called by mutant for every test class.
 
   def resolve_cover_expressions
-    name == "RandomPlayTest" ? [] : CoversEverything.everything
+    return [] if %w(RandomPlayTest TypedGamesTest).include?(name)
+
+    CoversEverything.everything
   end
 
 end

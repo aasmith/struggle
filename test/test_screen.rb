@@ -16,7 +16,7 @@ class ScreenTest < Struggle::Test
     assert_move_accepted game, US,   add_influence(US,   "Italy",  7)
 
     assert_equal <<~SCREEN.chomp, screen(game)
-      CENTRAL AMERICA         US USSR  WESTERN EUROPE          US USSR  MIDDLE EAST             US USSR  TURN 1, HEADLINES
+      CENTRAL AMERICA         US USSR  WESTERN EUROPE          US USSR  MIDDLE EAST             US USSR  TURN 1, HEADLINES         EARLY
       Mexico ⚔             2   .   .   Norway               4   .   .   Lebanon              1   .   .   Score      even
       Cuba ⚔               3   .   .   Denmark              3   .   .   Syria                2   .   1   USSR ──────────◆────────── US
       Guatemala            1   .   .   Sweden               4   .   .   Israel ⚔             4   1   .   DEFCON     ■■■■■     5
@@ -113,6 +113,28 @@ class ScreenTest < Struggle::Test
 
     game.victory.reason = "Wargames"
     assert_includes screen(game), "GAME OVER"
+  end
+
+  # There's always room for it, even at the end of the longest heading.
+  def test_which_war
+    game = Game.new
+    assert_includes screen(game), "SETUP\n"
+
+    game.turn.start
+    game.action_round.start
+    game.action_round.total = 8
+    6.times { game.action_round.advance }
+
+    wars = (1..10).map do
+      heading = screen(game).lines.first.chomp
+      game.turn.advance
+
+      assert_equal CommandLine::Screen::WIDTH, heading.size
+
+      heading[/OF 8 +(\w+)\z/, 1]
+    end
+
+    assert_equal %w(EARLY) * 3 + %w(MID) * 4 + %w(LATE) * 3, wars
   end
 
   def test_score

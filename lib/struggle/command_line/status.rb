@@ -16,7 +16,7 @@ module CommandLine
 
     def lines
       [
-        @style.apply(:heading, "%-31s" % time),
+        @style.apply(:heading, time.ljust(WIDTH - war.size) + war),
         score,
         track,
         defcon,
@@ -36,6 +36,19 @@ module CommandLine
       return "SETUP"     if game.turn.number.nil?
 
       "TURN %s, %s" % [game.turn.number, phase]
+    end
+
+    # Decides which cards are in the deck, and how many there are in a hand. There isn't
+    # one before the first turn.
+
+    def war
+      turn = game.turn
+
+      return "EARLY" if turn.early_phase?
+      return "MID"   if turn.mid_phase?
+      return "LATE"  if turn.late_phase?
+
+      ""
     end
 
     def phase

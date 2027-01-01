@@ -47,6 +47,28 @@ class InstructionTests::GameTest < Struggle::Test
     )
   end
 
+  # The deck suddenly has a lot more cards in it, so the log says why.
+  def test_log_says_when_there_are_new_cards
+    play_whole_game
+
+    lines = @game.game_log.lines
+
+    assert_equal(
+      ["The Mid War begins, and its cards are added to the deck.",
+       "The Late War begins, and its cards are added to the deck."],
+      lines.grep(/ War begins/)
+    )
+
+    # After the last turn of the war before it.
+    [3, 7].zip(%w(Mid Late)) do |turn, war|
+      ended  = lines.index { |line| line.include?("Rounds for Turn #{turn} have ended") }
+      begins = lines.index { |line| line.include?("The #{war} War begins") }
+
+      assert_operator ended, :<, begins
+      assert_equal 1, lines[ended..begins].grep(/have ended/).size
+    end
+  end
+
   # Neither player does anything all game, so it lasts for every turn.
   def test_hands_and_turns_get_bigger_after_the_early_war
     turns = play_whole_game

@@ -5,6 +5,8 @@ module Instructions
     def action
       instructions = []
 
+      log "The Late War begins, and its cards are added to the deck."
+
       instructions << AddToDeck.new(phase: :late)
 
       3.times do

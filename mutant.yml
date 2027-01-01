@@ -12,6 +12,7 @@ includes:
 
 requires:
   - struggle
+  - struggle/command_line
   - mutation_helper
 
 matcher:

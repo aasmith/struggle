@@ -14,13 +14,8 @@ module Guards
       card.ops_counter(ops_modifiers.for(player)).base_value
     end
 
-    # The number of attempts that the player is allowed each turn.
-    def allowed_attempts
-      space_race.bonus?(player, SpaceRace::ANIMAL_IN_SPACE) ? 2 : 1
-    end
-
     def has_remaining_attempts?
-      space_race.attempts(player) < allowed_attempts
+      space_race.attempts(player) < space_race.allowed_attempts(player)
     end
 
     def meets_ops_entry_requirement?

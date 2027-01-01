@@ -43,6 +43,12 @@ class SpaceRace
     @num_attempts.fetch superpower
   end
 
+  # The number of attempts that the superpower can make each turn.
+
+  def allowed_attempts(superpower)
+    bonus?(superpower, ANIMAL_IN_SPACE) ? 2 : 1
+  end
+
   # Advances the superpower one place on the space race.
   #
   # Returns :first or :second depending on whether the superpower is

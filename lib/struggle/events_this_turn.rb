@@ -29,6 +29,11 @@ class EventsThisTurn
     select(player).map(&:card_ref)
   end
 
+  # As above, but each one comes with its modifier, or nil if it doesn't have one.
+  def details(player)
+    select(player).map { |event| [event.card_ref, event.modifier] }
+  end
+
   # The modifiers of the given +type+ that affect +player+.
   def modifiers(player, type)
     select(player).map(&:modifier).grep(type)

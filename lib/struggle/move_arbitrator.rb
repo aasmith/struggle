@@ -14,6 +14,18 @@ class MoveArbitrator < WorkItem
     raise NotImplementedError
   end
 
+  # Describes one of the player's moves in plain words, such as "Attempt a coup in Iran".
+  # Override this if the instruction doesn't know enough to do it by itself.
+  def describe(move)
+    noop?(move) ? describe_passing : move.instruction.describe
+  end
+
+  # Describes what it means to play a Noop instruction, which is different each time. For
+  # example, it can be to stop early, or to turn something down.
+  def describe_passing
+    "Pass"
+  end
+
   # Explains why a move isn't accepted, for the player who made it. There's nothing to
   # say by default. Override this if they might not know, such as when an event is
   # prevented by another one.

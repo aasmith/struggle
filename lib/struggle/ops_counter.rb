@@ -19,6 +19,8 @@ class OpsCounter
   # operations points on the card) and any active ops points modifiers.
 
   def initialize(count, ops_modifiers = [])
+    @unmodified = count
+
     conditionals   = ops_modifiers.select(&:conditional?)
     unconditionals = ops_modifiers.select(&:unconditional?)
 
@@ -119,6 +121,39 @@ class OpsCounter
 
   def base_value
     @possibles.fetch([])
+  end
+
+  # Describes how many points there are, such as "3 modified ops, or 4 in Asia". They are
+  # modified if that isn't what the card says. A bonus for a region is listed separately,
+  # as it depends on where the points are used.
+  #
+  # As with +value_for_country+, only use this on a freshly initialized instance.
+
+  def describe(countries)
+    modified = base_value == @unmodified ? "" : "modified "
+    plural   = base_value == 1 ? "" : "s"
+
+    *values, last = [
+      "#{base_value} #{modified}op#{plural}",
+      *regional_values(countries).map { |region, value| "#{value} in #{region}" }
+    ]
+
+    values.empty? ? last : "#{values.join(", ")}, or #{last}"
+  end
+
+  # How many points there are if they are all used in a region, for the regions that have
+  # a bonus. Lowest first, as a region can be inside another one.
+
+  def regional_values(countries)
+    regions = @possibles.keys.flatten.map(&:region)
+
+    values = regions.to_h do |region|
+      in_region = countries.select { |country| country.in?(region) }
+
+      [region, in_region.map { |country| value_for_country(country) }.min]
+    end
+
+    values.sort_by(&:last)
   end
 
   def sum(ops_modifiers)

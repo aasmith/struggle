@@ -6,11 +6,17 @@ module Instructions
 
     fancy_accessor :player, :card_ref
 
+    needs :cards
+
     def initialize(player:, card_ref:)
       super
 
       self.player = player
       self.card_ref = card_ref
+    end
+
+    def describe
+      "Discard %s" % cards.find_by_ref(card_ref).name
     end
 
     def action

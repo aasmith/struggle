@@ -44,6 +44,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || valid_relocation?(move))
     end
 
+    def describe_passing
+      "Stop moving influence"
+    end
+
     # Every pair of countries, which can be a couple of thousand.
 
     def possible_instructions

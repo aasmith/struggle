@@ -12,6 +12,10 @@ module Instructions
       self.country_name = country_name
     end
 
+    def describe
+      "Roll for realignment in %s" % country_name
+    end
+
     def action
       opponent = player.opponent
       country  = countries.find(country_name)

@@ -16,6 +16,10 @@ module Instructions
       self.card_ref = card_ref
     end
 
+    def describe
+      "Take %s from the discards" % cards.find_by_ref(card_ref).name
+    end
+
     def action
       card = cards.find_by_ref(card_ref)
 

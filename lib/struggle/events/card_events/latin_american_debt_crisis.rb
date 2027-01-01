@@ -20,7 +20,9 @@ module Events
         instructions << Arbitrators::DiscardToPrevent.new(
                  player: US,
           minimum_value: 3,
-               prevents: double_influence
+               prevents: double_influence,
+                passing: "Don't discard, and let the USSR double its influence in " \
+                         "two countries"
         )
 
         instructions << Instructions::Discard.new(

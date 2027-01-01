@@ -8,18 +8,20 @@ module Arbitrators
 
   class DiscardToPrevent < MoveArbitrator
 
-    fancy_accessor :player, :minimum_value, :prevents
+    fancy_accessor :player, :minimum_value, :prevents, :passing
 
     needs :cards, :hands, :ops_modifiers
 
-    # Everything in +prevents+ is executed if the player doesn't discard a card.
+    # Everything in +prevents+ is executed if the player doesn't discard a card. Describe
+    # that in +passing+, so that they know what they are choosing.
 
-    def initialize(player:, minimum_value:, prevents:)
+    def initialize(player:, minimum_value:, prevents:, passing:)
       super
 
       self.player = player
       self.minimum_value = minimum_value
       self.prevents = [*prevents]
+      self.passing = passing
     end
 
     def accept(move)
@@ -48,6 +50,8 @@ module Arbitrators
       hands.hand(player).include?(card) &&
         ops_modifiers.value(card, player) >= minimum_value
     end
+
+    alias describe_passing passing
 
   end
 end

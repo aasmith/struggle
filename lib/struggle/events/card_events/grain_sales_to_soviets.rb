@@ -52,6 +52,10 @@ module Events
 
         fancy_accessor :player, :card_ref, :if_returned
 
+        needs :countries, :ops_modifiers
+
+        # The player gets the +if_returned+ FreeMove if they don't play the card.
+
         def initialize(player:, card_ref:, if_returned:)
           super(player: player)
 
@@ -109,6 +113,12 @@ module Events
           card.ref == "UnIntervention" &&
             hands.hand(player).include?(card) &&
             cards.find_by_ref(card_ref).side == player.opponent
+        end
+
+        def describe_passing
+          ops = OpsCounter.new(if_returned.ops, ops_modifiers.for(player))
+
+          "Return the card, and use %s instead" % ops.describe(countries)
         end
 
         # Can the player return the card? Not once they have begun to play it.

@@ -101,6 +101,16 @@ class Game
     end
   end
 
+  # Describes one of the possible moves in plain words, such as "Attempt a coup in Iran".
+  # Only makes sense while the game is waiting for that move.
+
+  def describe(move)
+    move.fill_in_player
+    injector.inject(move.instruction)
+
+    hint.describe(move)
+  end
+
   def hand(player)
     hands.get(player)
   end

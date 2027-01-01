@@ -54,6 +54,10 @@ module Events
             in_opponent_hand?(move)
         end
 
+        def describe(move)
+          "%s from the %s hand" % [super, player.opponent]
+        end
+
         def possible_instructions
           hands.hand(player.opponent).map do |card|
             Instructions::DiscardFromHand.new(

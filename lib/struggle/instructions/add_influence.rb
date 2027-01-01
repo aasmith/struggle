@@ -20,6 +20,11 @@ module Instructions
       self.country_name = country_name
     end
 
+    # Players only ever add their own, so there's no need to say whose it is.
+    def describe
+      "Add %s influence to %s" % [amount, country_name]
+    end
+
     def action
       country = countries.find(country_name)
       country.add_influence(influence, amount)

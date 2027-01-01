@@ -8,6 +8,15 @@ SPACE       = :space
 OPERATIONS = [COUP, REALIGNMENT, INFLUENCE, SPACE]
 OPERATIONS_OR_EVENT = [*OPERATIONS, EVENT]
 
+# What a card, or a free move, is used for. To follow "Play Fidel for".
+PURPOSES = {
+  COUP        => "a coup",
+  EVENT       => "the event",
+  INFLUENCE   => "influence",
+  REALIGNMENT => "realignment",
+  SPACE       => "the space race"
+}
+
 # Regions
 EE = EasternEurope  = "Eastern Europe"
 WE = WesternEurope  = "Western Europe"

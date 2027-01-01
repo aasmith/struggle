@@ -11,6 +11,10 @@ module Instructions
       self.amount = amount
     end
 
+    def describe
+      "Raise DEFCON by %s" % amount
+    end
+
     def action
       defcon.improve(amount)
     end

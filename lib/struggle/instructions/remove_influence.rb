@@ -19,6 +19,10 @@ module Instructions
       self.country_name = country_name
     end
 
+    def describe
+      "Remove %s %s influence from %s" % [amount, influence, country_name]
+    end
+
     def action
       country = countries.find(country_name)
       country.remove_influence(influence, amount)

@@ -96,6 +96,10 @@ module Events
           self.card_ref = card_ref
         end
 
+        def describe
+          "Give up %s" % cards.find_by_ref(card_ref).name
+        end
+
         def action
           card = cards.find_by_ref(card_ref)
 

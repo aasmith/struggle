@@ -17,6 +17,10 @@ module Arbitrators
       defcon_move?(move) && correct_player?(move) && valid_amount?(move)
     end
 
+    def describe_passing
+      "Leave DEFCON as it is"
+    end
+
     def possible_instructions
       [
         Instructions::ImproveDefcon.new(amount: 1),

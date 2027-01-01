@@ -19,7 +19,8 @@ module Events
 
           instructions << Arbitrators::Basic.new(
             player: player,
-            allows: [AwardVpAndEndGame, Instructions::Noop]
+            allows: [AwardVpAndEndGame, Instructions::Noop],
+            passing: "Don't end the game"
           )
 
           instructions << Instructions::Remove.new(
@@ -45,6 +46,10 @@ module Events
       class AwardVpAndEndGame < Instruction
 
         fancy_accessor :player
+
+        def describe
+          "Give the %s 6 VP, and end the game" % player.opponent
+        end
 
         def action
           instructions = []

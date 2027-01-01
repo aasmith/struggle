@@ -16,6 +16,10 @@ module Instructions
       self.country_name = country_name
     end
 
+    def describe
+      "Invade %s" % country_name
+    end
+
     def action
       victory = resolve_war(
                player: player,

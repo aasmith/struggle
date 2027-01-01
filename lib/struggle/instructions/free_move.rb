@@ -16,6 +16,10 @@ module Instructions
       end
     end
 
+    def describe
+      "Use the operations for %s" % PURPOSES.fetch(operation)
+    end
+
     def action
       log "%4s uses free move for %s" % [player, operation]
 

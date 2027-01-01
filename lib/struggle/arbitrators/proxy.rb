@@ -44,6 +44,12 @@ module Arbitrators
       end
     end
 
+    # Before the first move, passing turns down all of the choices.
+
+    def describe_passing
+      arbitrator_selected? ? selected_arbitrator.describe_passing : "Decline"
+    end
+
     def possible_instructions
       return selected_arbitrator.possible_instructions if arbitrator_selected?
 

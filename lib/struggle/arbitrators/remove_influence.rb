@@ -4,6 +4,10 @@ module Arbitrators
 
     needs :countries
 
+    def describe_passing
+      "Stop removing influence"
+    end
+
     def instruction_class
       Instructions::RemoveInfluence
     end

@@ -38,6 +38,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || discarding_own_card?(move))
     end
 
+    def describe_passing
+      @discarded.zero? ? "Don't discard a card" : "Stop discarding"
+    end
+
     def possible_instructions
       discards = hands.hand(player).map do |card|
         Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)

@@ -16,6 +16,10 @@ module Instructions
       self.free = false
     end
 
+    def describe
+      "Attempt a coup in %s" % country_name
+    end
+
     def action
       instructions = []
 

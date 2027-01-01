@@ -31,6 +31,10 @@ module Events
           self.region_name = region_name
         end
 
+        def describe
+          "Choose %s" % region_name
+        end
+
         def action
           log "%s is designated for Chernobyl." % region_name
 

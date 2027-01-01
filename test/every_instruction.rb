@@ -9,6 +9,7 @@ class EveryInstruction
 
   Missing  = Class.new(StandardError)
   Repeated = Class.new(StandardError)
+  Unknown  = Class.new(StandardError)
 
   I = Instructions
   C = Events::CardEvents
@@ -20,22 +21,26 @@ class EveryInstruction
     @fixed = {}
   end
 
-  # Raises an error if the game would accept anything that it doesn't list, or if it lists
-  # the same thing twice.
+  # Raises an error if the game would accept anything that it doesn't list, or if two of the
+  # moves are described in the same way, as the player couldn't tell them apart.
+  #
+  # Also if it lists something that isn't here, as then this isn't every instruction.
 
   def check(arbitrator)
-    listed = game.legal_moves.map do |move|
-      describe(move.instruction, move.player)
-    end
+    legal_moves = game.legal_moves
 
+    listed   = legal_moves.map { |move| parts(move.instruction, move.player) }
     accepted = accepted_by(arbitrator)
 
     missing = (accepted - listed).reject do |instruction|
       several_points?(instruction, accepted)
     end
 
-    fail_with Missing, arbitrator, missing
-    fail_with Repeated, arbitrator, listed.tally.select { |_, n| n > 1 }.keys
+    descriptions = legal_moves.map { |move| game.describe(move) }
+
+    fail_with Missing,  arbitrator, missing
+    fail_with Unknown,  arbitrator, listed - accepted
+    fail_with Repeated, arbitrator, descriptions.tally.select { |_, n| n > 1 }.keys
   end
 
   def fail_with(error, arbitrator, instructions)
@@ -57,7 +62,7 @@ class EveryInstruction
         game.engine.acceptable?(move, arbitrator)
     end
 
-    accepted.map { |instruction| describe(instruction, player) }
+    accepted.map { |instruction| parts(instruction, player) }
   end
 
   # Several points at once don't have to be listed, if they can also be moved one at a
@@ -70,9 +75,10 @@ class EveryInstruction
       accepted.include?([instruction_class, { **arguments, amount: 1 }])
   end
 
-  # The instruction can leave out the player, as the move fills it in.
+  # What the instruction is, so that two of them can be compared. It can leave out the
+  # player, as the move fills it in.
 
-  def describe(instruction, player)
+  def parts(instruction, player)
     arguments = instruction.class.arguments.to_h do |name|
       [name, instruction.send(name)]
     end

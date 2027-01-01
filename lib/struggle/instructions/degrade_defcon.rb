@@ -3,6 +3,10 @@ module Instructions
 
     needs :defcon
 
+    def describe
+      "Lower DEFCON by 1"
+    end
+
     def action
       defcon.degrade(1)
 

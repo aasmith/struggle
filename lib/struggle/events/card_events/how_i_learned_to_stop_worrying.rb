@@ -32,7 +32,8 @@ module Events
         def initialize(player:)
           super(
             player: player,
-            allows: [Instructions::SetDefcon, Instructions::Noop]
+            allows: [Instructions::SetDefcon, Instructions::Noop],
+            passing: "Leave DEFCON as it is"
           )
         end
 

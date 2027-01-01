@@ -71,6 +71,12 @@ module Events
           self.country_name = country_name
         end
 
+        def describe
+          "Remove %s influence from %s, to end the crisis" % [
+            INFLUENCE, country_name
+          ]
+        end
+
         def allowed?
           in_crisis? &&
             self.class.country_names(player).include?(country_name) &&

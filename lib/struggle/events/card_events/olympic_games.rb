@@ -31,6 +31,10 @@ module Events
 
         needs :die
 
+        def describe
+          "Take part in the Olympic Games"
+        end
+
         def action
           instructions = []
 
@@ -75,6 +79,11 @@ module Events
       class Boycott < Instruction
 
         fancy_accessor :player
+
+        def describe
+          "Boycott the Olympic Games, which lowers DEFCON and gives the %s 4 ops" %
+            player.opponent
+        end
 
         def action
           instructions = []

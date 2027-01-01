@@ -28,6 +28,10 @@ module Arbitrators
       correct_player?(move) && acceptable_move?(move)
     end
 
+    def describe_passing
+      "Don't use the operations"
+    end
+
     def possible_instructions
       free_moves = only.map do |operation|
         Instructions::FreeMove.new(player: player, operation: operation)

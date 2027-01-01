@@ -91,6 +91,26 @@ module Arbitrators
         (noop?(move) && !must_play?)
     end
 
+    # Warns the player if their opponent's event is going to happen as well.
+
+    def describe(move)
+      return super unless opponent_event_follows?(move)
+
+      "%s. The %s event happens as well." % [super, player.opponent]
+    end
+
+    # Does using the operations of this card mean that the event comes next? It doesn't if
+    # the card is spaced, if the event has already happened, or if it is prevented.
+
+    def opponent_event_follows?(move)
+      return false if second_part? || !card_play?(move)
+      return false if space?(move) || move.instruction.card_action == EVENT
+
+      card = cards.find_by_ref(move.instruction.card_ref)
+
+      card.side == player.opponent && !prevented_events.include?(card)
+    end
+
     def possible_instructions
       plays = second_part? ? second_plays : first_plays
 

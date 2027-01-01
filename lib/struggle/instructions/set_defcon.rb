@@ -11,6 +11,10 @@ module Instructions
       self.amount = amount
     end
 
+    def describe
+      "Set DEFCON to %s" % amount
+    end
+
     def action
       defcon.set(amount)
 

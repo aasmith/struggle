@@ -25,6 +25,10 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || reclaiming?(move))
     end
 
+    def describe_passing
+      "Don't take a card"
+    end
+
     def possible_instructions
       reclaims = discards.map do |card|
         Instructions::ReclaimCard.new(player: player, card_ref: card.ref)

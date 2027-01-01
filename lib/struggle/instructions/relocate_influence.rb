@@ -15,6 +15,10 @@ module Instructions
       self.to = to
     end
 
+    def describe
+      "Move %s influence from %s to %s" % [amount, from, to]
+    end
+
     def action
       [
         RemoveInfluence.new(

@@ -7,7 +7,7 @@ module Instructions
 
     fancy_accessor :player, :card_ref, :card_action
 
-    needs :cards, :ops_modifiers, :events, :current_cards,
+    needs :cards, :ops_modifiers, :events, :current_cards, :countries,
           :events_in_effect, :events_this_turn, :prevented_events
 
     VALID_CARD_ACTIONS = %i(event influence coup realignment space)
@@ -22,6 +22,16 @@ module Instructions
       unless VALID_CARD_ACTIONS.include?(card_action)
         raise "bad card_action #{card_action.inspect}"
       end
+    end
+
+    # Says what the card is worth if that matters. The space race only needs it to be
+    # worth enough.
+    def describe
+      purpose = "Play %s for %s" % [card.name, PURPOSES.fetch(card_action)]
+
+      return purpose if [EVENT, SPACE].include?(card_action)
+
+      "%s (%s)" % [purpose, ops_counter.describe(countries)]
     end
 
     def action

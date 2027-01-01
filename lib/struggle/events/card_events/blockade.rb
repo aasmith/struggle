@@ -12,7 +12,8 @@ module Events
         instructions << Arbitrators::DiscardToPrevent.new(
                  player: US,
           minimum_value: 3,
-               prevents: LoseWestGermany.new
+               prevents: LoseWestGermany.new,
+                passing: "Don't discard, and lose all US influence in West Germany"
         )
 
         instructions << Instructions::Remove.new(

@@ -14,6 +14,12 @@ module Arbitrators
       self.region_instruction = region_instruction
     end
 
+    def possible_instructions
+      REGIONS.map do |region_name|
+        region_instruction.new(region_name: region_name)
+      end
+    end
+
     def accepts?(move)
       region_instruction === move.instruction &&
         correct_player?(move) &&

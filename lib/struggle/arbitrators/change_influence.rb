@@ -60,6 +60,22 @@ module Arbitrators
       stopping?(move) || valid_change?(move)
     end
 
+    # The kind of instruction that changes the influence. Each subclass has its own.
+
+    def instruction_class
+      raise NotImplementedError
+    end
+
+    def possible_instructions
+      changes = country_names.map do |name|
+        instruction_class.new(
+          influence: influence, amount: 1, country_name: name
+        )
+      end
+
+      optional ? [*changes, Instructions::Noop.new] : changes
+    end
+
     def stopping?(move)
       optional &&
         Instructions::Noop === move.instruction &&

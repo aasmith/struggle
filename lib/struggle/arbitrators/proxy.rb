@@ -44,6 +44,14 @@ module Arbitrators
       end
     end
 
+    def possible_instructions
+      return selected_arbitrator.possible_instructions if arbitrator_selected?
+
+      possible = choices.flat_map(&:possible_instructions)
+
+      allows_noop? ? [*possible, Instructions::Noop.new] : possible
+    end
+
     # Selects an arbitrator, if this is the first move. There isn't one to select if the
     # player is passing.
 

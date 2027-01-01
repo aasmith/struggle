@@ -18,6 +18,12 @@ module Arbitrators
       allowed_move?(move) && correct_player?(move)
     end
 
+    # Override this if any of them need more than a player.
+
+    def possible_instructions
+      allows.map(&:new)
+    end
+
     def allowed_move?(move)
       allows.include? move.instruction.class
     end

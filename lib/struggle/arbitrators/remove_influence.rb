@@ -4,8 +4,12 @@ module Arbitrators
 
     needs :countries
 
+    def instruction_class
+      Instructions::RemoveInfluence
+    end
+
     def valid_change?(move)
-      Instructions::RemoveInfluence === move.instruction &&
+      instruction_class === move.instruction &&
         super &&
         enough_influence?(move)
     end

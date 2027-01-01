@@ -86,6 +86,16 @@ module Events
           super || own_un_intervention?(move)
         end
 
+        # Only this card can be played, or UN Intervention to go with it.
+
+        def first_plays
+          plays = card_actions(cards.find_by_ref(card_ref)).map do |card_action|
+            [card_ref, card_action]
+          end
+
+          plays | [["UnIntervention", EVENT]]
+        end
+
         # Is the player using UN Intervention from their own hand to cancel the event
         # of this card? It isn't allowed in the headline phase.
 

@@ -52,6 +52,14 @@ module Arbitrators
         within_spending_limit?(move)
     end
 
+    def possible_instructions
+      countries.map do |country|
+        Instructions::AddInfluence.new(
+          influence: influence, amount: 1, country_name: country.name
+        )
+      end
+    end
+
     def nothing_affordable?
       original_countries.none? do |country|
         accessible?(country) && affordable?(1, countries.find(country.name))

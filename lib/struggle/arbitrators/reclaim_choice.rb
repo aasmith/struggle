@@ -25,6 +25,14 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || reclaiming?(move))
     end
 
+    def possible_instructions
+      reclaims = discards.map do |card|
+        Instructions::ReclaimCard.new(player: player, card_ref: card.ref)
+      end
+
+      [*reclaims, Instructions::Noop.new]
+    end
+
     def reclaiming?(move)
       return false unless Instructions::ReclaimCard === move.instruction
 

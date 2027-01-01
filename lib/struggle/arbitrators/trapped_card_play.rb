@@ -51,6 +51,20 @@ module Arbitrators
       (card_play?(move) && playing_scoring_card?(move))
     end
 
+    def possible_instructions
+      possible_discards = discards.map do |card|
+        Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
+      end
+
+      possible_plays = scoring_cards.map do |card|
+        Instructions::PlayCard.new(
+          player: player, card_ref: card.ref, card_action: EVENT
+        )
+      end
+
+      [*possible_discards, *possible_plays, Instructions::Noop.new]
+    end
+
     # The player couldn't use the event even if it wasn't prevented, so that isn't the
     # reason.
 

@@ -28,6 +28,14 @@ module Arbitrators
       correct_player?(move) && acceptable_move?(move)
     end
 
+    def possible_instructions
+      free_moves = only.map do |operation|
+        Instructions::FreeMove.new(player: player, operation: operation)
+      end
+
+      [*free_moves, Instructions::Noop.new]
+    end
+
     def acceptable_move?(move)
       free_move?(move) || noop?(move)
     end

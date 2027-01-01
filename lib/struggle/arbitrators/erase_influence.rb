@@ -42,6 +42,16 @@ module Arbitrators
         removes_everything?(move)
     end
 
+    def possible_instructions
+      country_names.map do |name|
+        Instructions::RemoveInfluence.new(
+             influence: influence,
+                amount: countries.find(name).influence(influence),
+          country_name: name
+        )
+      end
+    end
+
     def present_in?(country_name)
       countries.find(country_name).presence?(influence)
     end

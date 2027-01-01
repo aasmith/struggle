@@ -1,4 +1,5 @@
 require "helper"
+require "every_instruction"
 require "game_checks"
 require "referee"
 require "scorekeeper"
@@ -13,6 +14,9 @@ require "scorekeeper"
 #
 # The game is also sent a broken version of every move first. They all have to be
 # rejected, without raising an error or changing anything.
+#
+# The moves come from each arbitrator's list of possible instructions. EveryInstruction
+# checks that they don't leave anything out.
 #
 # The test suite always plays the same few games, so it won't fail at random.
 # To look for new problems, play lots of new games:
@@ -103,6 +107,9 @@ class RandomPlayTest < Struggle::Test
       @scorekeeper = Scorekeeper.new(game)
       @moves       = []
 
+      @every_instruction = EveryInstruction.new(game)
+      @lists_checked     = Set.new
+
       # How often a player doesn't think about their move. Most games are careful,
       # so that they get as far as the Late War. The others show what happens when
       # things go wrong.
@@ -134,6 +141,8 @@ class RandomPlayTest < Struggle::Test
         checks.before_move(arbitrator)
         referee.before_move(arbitrator)
         scorekeeper.before_move(arbitrator)
+
+        check_list arbitrator
 
         make_move arbitrator
 
@@ -390,22 +399,21 @@ class RandomPlayTest < Struggle::Test
       end
     end
 
-    # Every move that is worth trying. These are allowed by the rules, but may
-    # not be possible right now.
-    def moves_for(arbitrator)
-      if Arbitrators::Proxy === arbitrator
-        choices = arbitrator.choices.flat_map { |choice| moves_for choice }
-        choices << move(arbitrator, Instructions::Noop.new)
-      else
-        instructions = instructions_for(arbitrator)
-        instructions << Instructions::Noop.new if can_stop?(arbitrator)
+    # Checks that the arbitrator lists everything it would accept. This is too slow for
+    # every decision, so it's for the first of each kind in a game, and one in 100 after
+    # that.
+    def check_list(arbitrator)
+      # Some events don't have a list yet.
+      return if arbitrator.method(:possible_instructions).owner == MoveArbitrator
 
-        instructions.map { |i| move(arbitrator, i) }
-      end
+      first = @lists_checked.add?(arbitrator.class)
+
+      @every_instruction.check(arbitrator) if first || (moves.size % 100).zero?
     end
 
-    def can_stop?(arbitrator)
-      Arbitrators::ChangeInfluence === arbitrator && arbitrator.optional
+    # Every move that is worth trying. Some of them might not be allowed right now.
+    def moves_for(arbitrator)
+      instructions_for(arbitrator).map { |i| move(arbitrator, i) }
     end
 
     def move(arbitrator, instruction)
@@ -416,28 +424,12 @@ class RandomPlayTest < Struggle::Test
       player = arbitrator.player
 
       case arbitrator
-      when Arbitrators::TrappedCardPlay
-        scoring_cards = game.hand(player).select(&:scoring?)
-
-        [
-          *discards_from_hand(player),
-          *play_cards(arbitrator, scoring_cards.map { |c| [c.ref, EVENT] }),
-          Instructions::Noop.new
-        ]
-
-      when Arbitrators::CardPlay
-        card_plays(arbitrator) << Instructions::Noop.new
-
-      when Arbitrators::HeadlineChoice
-        game.hand(player).map do |card|
-          Instructions::ChooseHeadline.new(player: player, card_ref: card.ref)
-        end
-
-      when Arbitrators::DiscardChoice, Arbitrators::DiscardToPrevent
-        discards_from_hand(player) << Instructions::Noop.new
-
       when Events::CardEvents::AldrichAmesRemix::OpponentDiscardChoice
-        discards_from_hand(player.opponent)
+        game.hand(player.opponent).map do |card|
+          Instructions::DiscardFromHand.new(
+            player: player.opponent, card_ref: card.ref
+          )
+        end
 
       when Events::CardEvents::LatinAmericanDebtCrisis::DoubleInfluence
         arbitrator.country_names.map do |name|
@@ -467,166 +459,9 @@ class RandomPlayTest < Struggle::Test
       when Events::CardEvents::StarWars::DiscardedEventChoice
         play_cards(arbitrator, game.discards.map { |card| [card.ref, EVENT] })
 
-      when Arbitrators::ReclaimChoice
-        reclaims = game.discards.map do |card|
-          Instructions::ReclaimCard.new(player: player, card_ref: card.ref)
-        end
-
-        reclaims << Instructions::Noop.new
-
-      when Arbitrators::EraseInfluence
-        arbitrator.country_names.map do |name|
-          country = game.countries.find(name)
-
-          Instructions::RemoveInfluence.new(
-               influence: arbitrator.influence,
-                  amount: country.influence(arbitrator.influence),
-            country_name: name
-          )
-        end
-
-      when Arbitrators::RegionChoice
-        REGIONS.map do |region_name|
-          arbitrator.region_instruction.new(region_name: region_name)
-        end
-
-      when Arbitrators::RelocateInfluence
-        present = game.countries.select { |c| c.presence?(player) }
-
-        # There are far too many combinations to try all of them.
-        relocations = present.map do |country|
-          Instructions::RelocateInfluence.new(
-            influence: player,
-               amount: 1,
-                 from: country.name,
-                   to: all_country_names.sample(random: rng)
-          )
-        end
-
-        relocations << Instructions::Noop.new
-
-      when Arbitrators::RemoveInfluence
-        present = arbitrator.country_names.select do |name|
-          game.countries.find(name).presence?(arbitrator.influence)
-        end
-
-        influence(Instructions::RemoveInfluence, arbitrator, present)
-
-      when Arbitrators::AddInfluence
-        influence(Instructions::AddInfluence, arbitrator,
-                  arbitrator.country_names)
-
-      when Arbitrators::AddRestrictedInfluence
-        influence(Instructions::AddInfluence, arbitrator, all_country_names)
-
-      when Arbitrators::Coup
-        country_names(arbitrator).map do |name|
-          Instructions::Coup.new(player: player, country_name: name)
-        end
-
-      when Arbitrators::Realignment
-        country_names(arbitrator).map do |name|
-          Instructions::Realignment.new(player: player, country_name: name)
-        end
-
-      when Arbitrators::FreeMove
-        arbitrator.only.map do |operation|
-          Instructions::FreeMove.new(player: player, operation: operation)
-        end
-
-      when Arbitrators::War
-        arbitrator.country_names.map do |name|
-          arbitrator.war_instruction.new(country_name: name)
-        end
-
-      when Arbitrators::AdjustDefcon
-        [
-          Instructions::ImproveDefcon.new(amount: 1),
-          Instructions::DegradeDefcon.new,
-          Instructions::Noop.new
-        ]
-
-      when Arbitrators::Basic
-        arbitrator.allows.flat_map do |instruction|
-          if instruction == Instructions::SetDefcon
-            (1..5).map { |amount| instruction.new(amount: amount) }
-          else
-            instruction.new
-          end
-        end
-
       else
-        raise Stuck, "Don't know how to play #{arbitrator.class}"
+        arbitrator.possible_instructions
       end
-    end
-
-    def discards_from_hand(player)
-      game.hand(player).map do |card|
-        Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
-      end
-    end
-
-    def influence(instruction, arbitrator, names)
-      names.map do |name|
-        instruction.new(
-             influence: arbitrator.influence,
-                amount: 1,
-          country_name: name
-        )
-      end
-    end
-
-    def country_names(arbitrator)
-      [*(arbitrator.country_names || all_country_names)]
-    end
-
-    def all_country_names
-      game.countries.map(&:name)
-    end
-
-    def card_plays(arbitrator)
-      if arbitrator.previous_card
-        second_plays(arbitrator)
-      elsif Events::CardEvents::GrainSalesToSoviets::DrawnCardPlay === arbitrator
-        drawn_card_plays(arbitrator)
-      else
-        first_plays(arbitrator)
-      end
-    end
-
-    # The player can also use UN Intervention from their own hand.
-    def drawn_card_plays(arbitrator)
-      plays = OPERATIONS_OR_EVENT.map { |a| [arbitrator.card_ref, a] }
-
-      if game.hand(arbitrator.player).map(&:ref).include?("UnIntervention")
-        plays << ["UnIntervention", EVENT]
-      end
-
-      play_cards(arbitrator, plays)
-    end
-
-    def first_plays(arbitrator)
-      plays = game.hand(arbitrator.player).flat_map do |card|
-        actions = card.scoring? ? [EVENT] : OPERATIONS_OR_EVENT
-
-        actions.map { |action| [card.ref, action] }
-      end
-
-      plays += OPERATIONS.map { |operation| ["TheChinaCard", operation] }
-
-      play_cards(arbitrator, plays)
-    end
-
-    # The other half of playing an opponent's card. The card can't be spaced if
-    # the event has already happened.
-    def second_plays(arbitrator)
-      actions = if arbitrator.previous_action == EVENT
-                  OPERATIONS - [SPACE]
-                else
-                  [EVENT]
-                end
-
-      play_cards(arbitrator, actions.map { |a| [arbitrator.previous_card, a] })
     end
 
     def play_cards(arbitrator, plays)

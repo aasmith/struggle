@@ -44,6 +44,20 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || valid_relocation?(move))
     end
 
+    # Every pair of countries, which can be a couple of thousand.
+
+    def possible_instructions
+      present = countries.select { |country| country.presence?(player) }
+
+      relocations = present.product(countries.to_a).map do |from, to|
+        Instructions::RelocateInfluence.new(
+          influence: player, amount: 1, from: from.name, to: to.name
+        )
+      end
+
+      [*relocations, Instructions::Noop.new]
+    end
+
     def valid_relocation?(move)
       return false unless Instructions::RelocateInfluence === move.instruction
 

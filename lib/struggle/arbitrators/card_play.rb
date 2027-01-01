@@ -91,6 +91,49 @@ module Arbitrators
         (noop?(move) && !must_play?)
     end
 
+    def possible_instructions
+      plays = second_part? ? second_plays : first_plays
+
+      possible = plays.map do |card_ref, card_action|
+        Instructions::PlayCard.new(
+          player: player, card_ref: card_ref, card_action: card_action
+        )
+      end
+
+      [*possible, Instructions::Noop.new]
+    end
+
+    # Every card that the player could use, with everything it could be used for.
+
+    def first_plays
+      playable = hands.hand(player)
+      playable += cards.select(&:china_card?) if china_card.playable_by?(player)
+
+      playable.flat_map do |card|
+        card_actions(card).map { |card_action| [card.ref, card_action] }
+      end
+    end
+
+    # The China Card doesn't have an event, and scoring cards don't have anything else.
+
+    def card_actions(card)
+      if card.china_card?
+        OPERATIONS
+      elsif card.scoring?
+        [EVENT]
+      else
+        OPERATIONS_OR_EVENT
+      end
+    end
+
+    # The other half of playing an opponent's card.
+
+    def second_plays
+      card_actions = previous_action == EVENT ? OPERATIONS - [SPACE] : [EVENT]
+
+      card_actions.map { |card_action| [previous_card, card_action] }
+    end
+
     ##
     # The player must play if this is the second part of a card play. Otherwise,
     # they must play unless this is optional, or their hand is empty.

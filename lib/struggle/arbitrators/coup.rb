@@ -33,6 +33,12 @@ module Arbitrators
       coup?(move) && correct_player?(move) && valid_country?(move)
     end
 
+    def possible_instructions
+      (country_names || countries.map(&:name)).map do |name|
+        Instructions::Coup.new(player: player, country_name: name)
+      end
+    end
+
     def coup?(move)
       Instructions::Coup === move.instruction
     end

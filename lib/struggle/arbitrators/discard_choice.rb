@@ -38,6 +38,14 @@ module Arbitrators
       correct_player?(move) && (noop?(move) || discarding_own_card?(move))
     end
 
+    def possible_instructions
+      discards = hands.hand(player).map do |card|
+        Instructions::DiscardFromHand.new(player: player, card_ref: card.ref)
+      end
+
+      [*discards, Instructions::Noop.new]
+    end
+
     def discarding_own_card?(move)
       return false unless Instructions::DiscardFromHand === move.instruction
 

@@ -40,6 +40,12 @@ module Arbitrators
       realignment?(move) && correct_player?(move) && valid_country?(move)
     end
 
+    def possible_instructions
+      allowed_countries.map do |country|
+        Instructions::Realignment.new(player: player, country_name: country.name)
+      end
+    end
+
     def realignment?(move)
       Instructions::Realignment === move.instruction
     end

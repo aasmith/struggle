@@ -1,5 +1,16 @@
 class MoveArbitrator < WorkItem
+  # Would this accept the move? Only checks, so nothing should change by asking.
   def accepts?(move)
+    raise NotImplementedError
+  end
+
+  # Lists what the player could do, as instructions. Anything that is accepted has to be
+  # listed, but not everything on the list has to be accepted. For example, it can have a
+  # coup in a country that DEFCON protects. Leave the rules to +accepts?+.
+  #
+  # Influence is listed one point at a time, even if the player can move more than that
+  # at once.
+  def possible_instructions
     raise NotImplementedError
   end
 

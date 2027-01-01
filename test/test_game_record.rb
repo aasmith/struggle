@@ -152,6 +152,87 @@ class GameRecordTest < Struggle::Test
     assert_equal "Line 2 isn't allowed: Attempt a coup in Iran", error.message
   end
 
+  def test_record_that_can_not_be_read
+    error = assert_raises(GameRecord::Invalid) { GameRecord.replay(StringIO.new) }
+
+    assert_equal "There is no game here", error.message
+
+    @file.puts "junk"
+
+    error = assert_raises(GameRecord::Invalid) { replay }
+
+    assert_equal "Line 2 can't be read", error.message
+  end
+
+  ## Continuing a game
+
+  # It makes no difference to a game if it's interrupted, even lots of times.
+  def test_continued_game_is_the_same
+    whole  = StringIO.new
+    pieces = StringIO.new
+
+    record = GameRecord.new(whole,  seed: 2)
+    broken = GameRecord.new(pieces, seed: 2)
+    random = Random.new(2)
+
+    while move = random_move(record.game, random)
+      again = GameRecord.from_h(JSON.parse(JSON.generate(GameRecord.to_h(move))))
+
+      record.accept move
+      broken.accept again
+
+      next unless random.rand(10).zero?
+
+      pieces.rewind
+      broken = GameRecord.continue(pieces)
+    end
+
+    assert record.game.victory.reason, "Should have played until the end"
+
+    assert_equal whole.string, pieces.string
+    assert_equal record.game.game_log.lines, broken.game.game_log.lines
+  end
+
+  # The next move would otherwise be on the same line, and neither could be read. The
+  # names of some cards have characters that are more than one byte.
+  def test_incomplete_line_is_removed_before_continuing
+    Tempfile.create("record") do |file|
+      @record = GameRecord.new(file, seed: 123)
+
+      accept USSR, add_influence(USSR, "Poland", 6)
+
+      file.write '{"player":"US","text":"Headline “Lone Gun'
+      file.rewind
+
+      @record = GameRecord.continue(file)
+
+      accept US, add_influence(US, "Italy", 7)
+
+      file.rewind
+
+      assert_equal 3, file.readlines.size
+
+      file.rewind
+      assert_influence GameRecord.replay(file), "Italy", us: 7
+    end
+  end
+
+  # It might still be possible with an older version of the game.
+  def test_record_is_left_alone_if_it_can_not_be_repeated
+    write_move "instruction" => "Coup",
+      "arguments" => { "player" => "USSR", "country_name" => "Iran" },
+      "text" => "Attempt a coup in Iran"
+
+    @file.write "{"
+
+    before = @file.string.dup
+
+    @file.rewind
+    assert_raises(GameRecord::Invalid) { GameRecord.continue(@file) }
+
+    assert_equal before, @file.string
+  end
+
   # A record only ever names an instruction. Anything else could be dangerous.
   def test_something_that_is_not_an_instruction
     [

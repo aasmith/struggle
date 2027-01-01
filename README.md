@@ -60,9 +60,11 @@ These can be typed at any time:
 
  * `log` shows everything that has happened.
  * `map` shows the map by itself.
- * `quit` stops playing. A game can't be continued yet.
+ * `quit` stops playing. Start it again to continue, or to choose between the games that
+   aren't finished. Closing the window does the same.
 
-Every game is kept in the `games` folder, including the cards that each player had.
+Every game is kept in the `games` folder, including the cards that each player had. A
+change to the rules can mean that an older game can't be continued.
 
 ### Developers
 

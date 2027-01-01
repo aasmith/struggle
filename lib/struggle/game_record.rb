@@ -25,13 +25,14 @@ class GameRecord
 
   attr_reader :game
 
-  # Starts a new game. The +file+ should be empty, and open for writing.
+  # Starts a new game. The +file+ should be empty, and open for writing. Without one, the
+  # game isn't written down.
 
-  def initialize(file, seed: rand(2**32))
+  def initialize(file = nil, seed: rand(2**32))
     @file = file
     @game = Game.new(rng: Random.new(seed))
 
-    write seed: seed
+    write seed: seed if file
 
     game.start
   end
@@ -40,7 +41,7 @@ class GameRecord
   # move did it. A move that isn't allowed is left out, as it doesn't change anything.
 
   def accept(move)
-    if game.engine.accepts?(move)
+    if @file && game.engine.accepts?(move)
       write(**self.class.to_h(move), text: game.describe(move))
     end
 
@@ -49,29 +50,67 @@ class GameRecord
 
   # Plays a game again from its record, which doesn't have to be finished. Returns the
   # game.
+
+  def self.replay(file)
+    repeat(complete_lines(file)).game
+  end
+
+  # Carries on with a game. Repeats what's in the +file+, and then adds the next moves to
+  # the end of it. It has to be open for reading and writing.
   #
+  # A line that was never completely written is removed, or the next move would be on the
+  # same line. Nothing is changed if the game can't be repeated.
+
+  def self.continue(file)
+    lines  = complete_lines(file)
+    record = repeat(lines)
+
+    file.truncate lines.sum(&:bytesize)
+    file.seek 0, IO::SEEK_END
+
+    record.write_to file
+    record
+  end
+
   # Every line ends with a newline. If the last one doesn't, then it was never completely
   # written, and the move wasn't made.
 
-  def self.replay(file)
-    first, *moves = file.each_line.
-      select { |line| line.end_with?("\n") }.
-      map    { |line| JSON.parse(line) }
+  def self.complete_lines(file)
+    file.each_line.select { |line| line.end_with?("\n") }
+  end
 
-    game = Game.new(rng: Random.new(first.fetch("seed")))
-    game.start
+  # Makes all of the moves again. They aren't written down, as they already are.
+
+  def self.repeat(lines)
+    raise Invalid, "There is no game here" if lines.empty?
+
+    first, *moves = lines.map.with_index(1) { |line, number| parse(line, number) }
+
+    record = new(seed: first.fetch("seed"))
 
     moves.each.with_index(2) do |line, number|
       move = from_h(line)
 
-      game.accept(move)
+      record.accept(move)
 
       unless move.executed?
         raise Invalid, "Line #{number} isn't allowed: #{line["text"]}"
       end
     end
 
-    game
+    record
+  end
+
+  def self.parse(line, number)
+    JSON.parse(line)
+  rescue JSON::ParserError
+    raise Invalid, "Line #{number} can't be read"
+  end
+
+  # Writes down every move from now on.
+
+  def write_to(file)
+    @file = file
   end
 
   # What has to be written down to be able to make the move again. That's only what the

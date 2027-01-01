@@ -53,14 +53,17 @@ module CommandLine
     ## Score
 
     def score
+      "%-10s %s" % ["Score", leader]
+    end
+
+    # Who is ahead, and by how much.
+
+    def leader
       leader = game.victory_track.leader
 
-      return "%-10s even" % "Score" unless leader
+      return "even" unless leader
 
-      "%-10s %s" % [
-        "Score",
-        @style.player(leader, "%s +%s" % [leader, game.victory_track.score.abs])
-      ]
+      @style.player(leader, "%s +%s" % [leader, game.victory_track.score.abs])
     end
 
     # The USSR wins at the left end, and the US at the right.

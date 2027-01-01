@@ -1,11 +1,9 @@
 #!/usr/bin/env ruby
 
 # A game for two people at the same keyboard. Every move is kept in a file in the games
-# folder, so that the game can be repeated later.
+# folder, so that the game can be continued later.
 
 $: << File.expand_path("../lib", __dir__)
-
-require "fileutils"
 
 require "struggle"
 require "struggle/command_line"
@@ -14,14 +12,6 @@ unless $stdin.tty? && $stdout.tty?
   abort "This needs a terminal, as there are questions to answer."
 end
 
-games = File.expand_path("../games", __dir__)
-path  = File.join(games, Time.now.strftime("%Y-%m-%d-%H%M%S.jsonl"))
-
-FileUtils.mkdir_p games
-
-# Never overwrites another game.
-File.open(path, "wx") do |file|
-  CommandLine::Session.new(GameRecord.new(file)).play
-end
-
-puts "The record of this game is in #{path}"
+CommandLine::Launcher.new(
+  CommandLine::SavedGames.new(File.expand_path("../games", __dir__))
+).run

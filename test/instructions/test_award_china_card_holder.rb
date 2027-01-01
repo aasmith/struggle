@@ -18,7 +18,7 @@ class InstructionTests::AwardChinaCardHolderTest < Struggle::Test
 
       assert_equal [
         "%4s is holding The China Card at the end of the game." % player,
-        "%4s is awarded 1 Victory Points." % player
+        "%4s is awarded 1 Victory Point." % player
       ], lines
     end
   end

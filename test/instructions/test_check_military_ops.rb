@@ -13,7 +13,7 @@ class InstructionTests::CheckMilitaryOpsTest < Struggle::Test
 
     assert_equal [
       "DEFCON 3 requires 3 military ops. US has 4, USSR has 2 (1 short).",
-      "  US is awarded 1 Victory Points."
+      "  US is awarded 1 Victory Point."
     ], check(us: 4, ussr: 2, defcon: 3)
   end
 

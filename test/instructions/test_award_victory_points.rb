@@ -25,6 +25,29 @@ class InstructionTests::AwardVictoryPointsTest < Struggle::Test
     end
   end
 
+  # An event can be worth nothing, such as Nuclear Test Ban at DEFCON 2. The log still says
+  # so, or it would look as if the event had been forgotten.
+  def test_log
+    {
+      0 => "  US is awarded no Victory Points.",
+      1 => "  US is awarded 1 Victory Point.",
+      2 => "  US is awarded 2 Victory Points."
+    }.each do |amount, line|
+      game = Game.new
+
+      lines = lines_from(game) do
+        game.engine.add_work_item(
+          Instructions::AwardVictoryPoints.new(player: US, amount: amount)
+        )
+
+        game.hint
+      end
+
+      assert_equal [line], lines
+      assert_equal amount, game.victory_track.score
+    end
+  end
+
   def award(player, amount)
     award = Instructions::AwardVictoryPoints.new(player: player, amount: amount)
     award.victory_track = @track

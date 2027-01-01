@@ -15,7 +15,9 @@ module Instructions
     # final scoring, where everything is added up before deciding who has won.
 
     def action
-      log "%4s is awarded %s Victory Points." % [player, amount]
+      log "%4s is awarded %s Victory Point%s." % [
+        player, amount.zero? ? "no" : amount, amount == 1 ? "" : "s"
+      ]
 
       victory_track.award(player, amount)
 

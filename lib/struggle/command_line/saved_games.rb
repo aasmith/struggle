@@ -14,7 +14,7 @@ module CommandLine
     Saved = Struct.new(:path, :played_at, :game, :problem)
 
     IN_USE = "Open in another window"
-    BROKEN = "Can't be continued, as the game has changed since then"
+    BROKEN = "Can't be continued, as %s"
 
     def initialize(folder)
       @folder = folder
@@ -79,8 +79,11 @@ module CommandLine
     rescue InUse
       saved.problem = IN_USE
       saved
+    rescue GameRecord::Invalid => error
+      saved.problem = BROKEN % (error.summary || "the file is damaged")
+      saved
     rescue StandardError
-      saved.problem = BROKEN
+      saved.problem = BROKEN % "something went wrong"
       saved
     end
 

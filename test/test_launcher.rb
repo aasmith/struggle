@@ -119,7 +119,7 @@ class LauncherTest < Struggle::Test
     assert_includes text, "US: Add influence (7 left)"
 
     # Nothing is added to the other one.
-    assert_equal [3, 2], [paths.last, paths.first].map { |path| File.readlines(path).size }
+    assert_equal [5, 3], [paths.last, paths.first].map { |path| File.readlines(path).size }
 
     assert_influence replay(paths.last), "Poland", ussr: 6
     assert_influence replay(paths.last), "Italy",  us: 7
@@ -214,8 +214,8 @@ class LauncherTest < Struggle::Test
 
   ## Games that can't be continued
 
-  # Such as after one of the rules was fixed. It doesn't say what the move was, as that
-  # could be a secret.
+  # Such as after one of the rules was fixed. Says which move it was, but not what it was
+  # for, as that could be a secret.
   def test_game_that_can_not_be_repeated
     save "2026-12-31-090500", *ONE_MOVE
     path = paths.first
@@ -229,8 +229,8 @@ class LauncherTest < Struggle::Test
     before = File.read(path)
     text   = run_with("", "", "quit")
 
-    assert_includes text, "      December 31 at 09:05   Can't be continued, as the game " \
-      "has changed since then (2026-12-31-090500.jsonl)\n"
+    assert_includes text, "      December 31 at 09:05   Can't be continued, as move 2, by " \
+      "the US before turn 1, isn't allowed now (2026-12-31-090500.jsonl)\n"
 
     assert_includes text, "Press return for a new game > "
     refute_includes text, "A secret"
@@ -249,8 +249,16 @@ class LauncherTest < Struggle::Test
 
     text = run_with("1", "", "quit")
 
-    assert_includes text, "Can't be continued"
+    assert_includes text, "Can't be continued, as something went wrong"
     assert_includes text, "US: Add influence (7 left)"
+  end
+
+  def test_damaged_file
+    save "2026-12-31-090500", *ONE_MOVE
+
+    File.write paths.first, "junk\n", mode: "a"
+
+    assert_includes run_with("quit"), "Can't be continued, as the file is damaged"
   end
 
   def test_game_that_is_open_in_another_window
@@ -283,7 +291,7 @@ class LauncherTest < Struggle::Test
       assert run_with("", games: games).end_with?("That game is open in another window.\n")
     end
 
-    assert_equal 2, File.readlines(paths.first).size
+    assert_equal 3, File.readlines(paths.first).size
   end
 
   def paths

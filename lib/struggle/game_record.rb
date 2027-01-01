@@ -1,23 +1,48 @@
 require "json"
+require "zlib"
 
 # Plays a game while keeping a record of it in a file, so that it can be repeated later.
 #
 # The first line has the seed, which decides the order of the cards and every roll of the
-# die. Each line after that is a move, in the order that they were made. They are all
-# JSON:
+# die. After that there are two lines for each move, in the order that they were made: the
+# move, and then a check of how the game was afterwards. They are all JSON:
 #
-#   {"seed":123}
+#   {"version":1,"seed":123}
 #   {"player":"USSR","instruction":"AddInfluence","arguments":{...},"text":"Add ..."}
+#   {"check":{"score":0,"defcon":5,"influence":1234567,"cards":7654321}}
 #
 # The +text+ is only there for people to read. It isn't used to repeat the game, so
 # changing how moves are described doesn't matter to old records.
+#
+# A rule can be fixed while a game is half finished. Most of the time that makes no
+# difference to it. The check shows if it did, as the game can't be continued when it has
+# gone differently. The first records didn't have any checks. Those can be repeated for as
+# long as every move is allowed.
 #
 # A record has the secrets of both players, and the seed gives away everything that is
 # still to come.
 
 class GameRecord
 
-  Invalid = Class.new(StandardError)
+  # The version of the file, and not of the rules. Only raise it if the format changes so
+  # much that older files can't be read any more, as none of them could be continued.
+
+  VERSION = 1
+
+  # Why a record can't be repeated. The message can give away a secret, such as which
+  # headline was chosen. The +summary+ doesn't, so it can be shown to both players.
+
+  class Invalid < StandardError
+
+    attr_reader :summary
+
+    def initialize(message, summary: nil)
+      super(message)
+
+      @summary = summary
+    end
+
+  end
 
   # Arguments that aren't the same type in JSON.
   PLAYERS = %w(player influence)
@@ -32,7 +57,7 @@ class GameRecord
     @file = file
     @game = Game.new(rng: Random.new(seed))
 
-    write seed: seed if file
+    write version: VERSION, seed: seed if file
 
     game.start
   end
@@ -41,11 +66,36 @@ class GameRecord
   # move did it. A move that isn't allowed is left out, as it doesn't change anything.
 
   def accept(move)
-    if @file && game.engine.accepts?(move)
-      write(**self.class.to_h(move), text: game.describe(move))
-    end
+    writing = @file && game.engine.accepts?(move)
+
+    write(**self.class.to_h(move), text: game.describe(move)) if writing
 
     game.accept(move)
+
+    write check: check if writing
+  end
+
+  # How the game is right now, to compare with when it's repeated. Only has what matters to
+  # the players, so that changing how the game works inside doesn't make a difference.
+  #
+  # Don't change how any of these are worked out, as that would look like a difference in
+  # every older game. Adding another one is fine.
+
+  def check
+    influence = game.countries.map do |country|
+      [country.name, country.influence(US), country.influence(USSR)]
+    end
+
+    cards = [
+      *[US, USSR].map { |player| game.hand(player) }, game.discards, game.removed
+    ]
+
+    {
+      "score"     => game.victory_track.score,
+      "defcon"    => game.defcon.value,
+      "influence" => checksum(influence.sort),
+      "cards"     => checksum(cards.map { |pile| pile.map(&:ref).sort })
+    }
   end
 
   # Plays a game again from its record, which doesn't have to be finished. Returns the
@@ -84,21 +134,67 @@ class GameRecord
   def self.repeat(lines)
     raise Invalid, "There is no game here" if lines.empty?
 
-    first, *moves = lines.map.with_index(1) { |line, number| parse(line, number) }
+    first, *rest = lines.map.with_index(1) { |line, number| parse(line, number) }
+
+    check_version first
 
     record = new(seed: first.fetch("seed"))
 
-    moves.each.with_index(2) do |line, number|
-      move = from_h(line)
+    # Each move, along with its check if it has one.
+    moves = rest.slice_before { |line| !line.key?("check") }
 
-      record.accept(move)
-
-      unless move.executed?
-        raise Invalid, "Line #{number} isn't allowed: #{line["text"]}"
-      end
+    moves.with_index(1) do |(line, check), number|
+      record.repeat_move(line, check, number)
     end
 
     record
+  end
+
+  # Makes one of the moves again, and compares the game with how it was the first time. A
+  # move that crashed the game doesn't have a check.
+
+  def repeat_move(line, check, number)
+    move = self.class.from_h(line)
+    turn = game.turn.number
+
+    accept move
+
+    problem =
+      if !move.executed?
+        "isn't allowed"
+      elsif check && differences(check.fetch("check")).any?
+        "goes differently"
+      end
+
+    return unless problem
+
+    when_it_was = turn ? "in turn #{turn}" : "before turn 1"
+
+    raise Invalid.new(
+      "Move #{number} #{problem}: #{line["text"]}",
+      summary: "move #{number}, by the #{move.player} #{when_it_was}, #{problem} now"
+    )
+  end
+
+  # The names of anything that isn't the same as in the check.
+
+  def differences(expected)
+    actual = check
+
+    expected.keys.reject { |name| expected[name] == actual[name] }
+  end
+
+  # The first records that were kept didn't have a version, and are the same as version 1.
+
+  def self.check_version(line)
+    version = line.fetch("version", 1)
+
+    return if version == VERSION
+
+    raise Invalid.new(
+      "The file is version #{version}, and this can only read version #{VERSION}",
+      summary: "it was saved by another version"
+    )
   end
 
   def self.parse(line, number)
@@ -173,6 +269,13 @@ class GameRecord
   def write(**line)
     @file.puts JSON.generate(line)
     @file.flush
+  end
+
+  # Short, and the same every time. Goes through JSON so that the numbers and names can't
+  # run into each other.
+
+  def checksum(value)
+    Zlib.crc32(JSON.generate(value))
   end
 
 end

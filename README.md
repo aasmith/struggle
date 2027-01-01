@@ -63,8 +63,9 @@ These can be typed at any time:
  * `quit` stops playing. Start it again to continue, or to choose between the games that
    aren't finished. Closing the window does the same.
 
-Every game is kept in the `games` folder, including the cards that each player had. A
-change to the rules can mean that an older game can't be continued.
+Every game is kept in the `games` folder, including the cards that each player had. If one
+of the rules is fixed, then a game can only be continued if that makes no difference to
+what has happened in it so far.
 
 ### Developers
 

@@ -14,7 +14,7 @@ class GameRecordTest < Struggle::Test
     accept USSR, add_influence(USSR, "Poland", 6)
 
     assert_equal [
-      { "seed" => 123 },
+      { "version" => GameRecord::VERSION, "seed" => 123 },
       {
         "player"      => "USSR",
         "instruction" => "AddInfluence",
@@ -22,7 +22,8 @@ class GameRecordTest < Struggle::Test
           "influence" => "USSR", "amount" => 6, "country_name" => "Poland"
         },
         "text" => "Add 6 influence to Poland"
-      }
+      },
+      { "check" => @record.check }
     ], lines
   end
 
@@ -39,7 +40,7 @@ class GameRecordTest < Struggle::Test
 
       accept USSR, add_influence(USSR, "Poland", 6)
 
-      assert_equal 2, File.readlines(file.path).size
+      assert_equal 3, File.readlines(file.path).size
     end
   end
 
@@ -49,7 +50,7 @@ class GameRecordTest < Struggle::Test
     assert_equal 1, lines.size
   end
 
-  # So that the record shows what went wrong.
+  # So that the record shows what went wrong. There's nothing to check afterwards.
   def test_move_is_written_before_it_is_made
     @record.game.define_singleton_method(:accept) { |_| raise "Crash!" }
 
@@ -149,7 +150,8 @@ class GameRecordTest < Struggle::Test
 
     error = assert_raises(GameRecord::Invalid) { replay }
 
-    assert_equal "Line 2 isn't allowed: Attempt a coup in Iran", error.message
+    assert_equal "Move 1 isn't allowed: Attempt a coup in Iran", error.message
+    assert_equal "move 1, by the USSR before turn 1, isn't allowed now", error.summary
   end
 
   def test_record_that_can_not_be_read
@@ -162,6 +164,188 @@ class GameRecordTest < Struggle::Test
     error = assert_raises(GameRecord::Invalid) { replay }
 
     assert_equal "Line 2 can't be read", error.message
+  end
+
+  ## Checking that a game still goes in the same way
+
+  # Such as after a rule was fixed. Changing the check is the same as changing the rule, as
+  # either way they don't match any more.
+  def test_game_that_goes_differently
+    accept USSR, add_influence(USSR, "Poland", 2)
+    accept USSR, add_influence(USSR, "Poland", 4)
+    accept US,   add_influence(US, "Italy", 7)
+
+    %w(score defcon influence cards).each do |name|
+      changed = lines
+      changed[4]["check"][name] += 1
+
+      file = StringIO.new(changed.map { |line| JSON.generate(line) + "\n" }.join)
+
+      [:replay, :continue].each do |method|
+        file.rewind
+
+        error = assert_raises(GameRecord::Invalid) { GameRecord.send(method, file) }
+
+        assert_equal "Move 2 goes differently: Add 4 influence to Poland", error.message
+
+        assert_equal "move 2, by the USSR before turn 1, goes differently now",
+          error.summary
+      end
+    end
+  end
+
+  # The summary is for both players, so it can't say which headline it was.
+  def test_says_when_it_went_differently
+    accept USSR, add_influence(USSR, "Poland", 6)
+    accept US,   add_influence(US, "Italy", 7)
+
+    headline = @record.game.hand(USSR).first
+
+    accept USSR, Instructions::ChooseHeadline.new(player: USSR, card_ref: headline.ref)
+
+    changed = lines
+    changed.last["check"]["cards"] += 1
+
+    file  = StringIO.new(changed.map { |line| JSON.generate(line) + "\n" }.join)
+    error = assert_raises(GameRecord::Invalid) { GameRecord.replay(file) }
+
+    assert_equal "Move 3 goes differently: Headline #{headline.name}", error.message
+    assert_equal "move 3, by the USSR in turn 1, goes differently now", error.summary
+  end
+
+  # There isn't another move after it to show that something is wrong.
+  def test_last_move_is_checked
+    accept USSR, add_influence(USSR, "Poland", 6)
+
+    changed = lines
+    changed[2]["check"]["defcon"] = 4
+
+    file = StringIO.new(changed.map { |line| JSON.generate(line) + "\n" }.join)
+
+    assert_raises(GameRecord::Invalid) { GameRecord.replay(file) }
+  end
+
+  # The first games that were saved don't have any, or a version. The same goes for the last
+  # move, if it crashed the game.
+  def test_game_without_checks
+    accept USSR, add_influence(USSR, "Poland", 6)
+    accept US,   add_influence(US, "Italy", 7)
+
+    old = lines.reject { |line| line.key?("check") }
+    old.first.delete "version"
+
+    file = StringIO.new(old.map { |line| JSON.generate(line) + "\n" }.join)
+
+    # The ones that are made from now on are checked.
+    @record = GameRecord.continue(file)
+    headline = @record.game.hand(USSR).first.ref
+
+    accept USSR, Instructions::ChooseHeadline.new(player: USSR, card_ref: headline)
+
+    assert_equal [false, false, false, false, true],
+      file.string.lines.map { |line| JSON.parse(line).key?("check") }
+
+    file.rewind
+    assert_influence GameRecord.replay(file), "Italy", us: 7
+  end
+
+  def test_check_notices_what_matters
+    game     = @record.game
+    previous = @record.check
+
+    give_cards game, US, "Fidel", "Nato"
+    game.discards << game.cards.find_by_ref("Blockade")
+
+    {
+      "score"     => -> { game.victory_track.award(US, 1) },
+      "defcon"    => -> { game.defcon.set(3) },
+      "influence" => -> { game.countries.find("Poland").add_influence(US, 1) },
+      "cards"     => -> { game.hands.remove(US, game.cards.find_by_ref("Nato")) }
+    }.each do |name, change|
+      previous = @record.check
+      change.call
+
+      assert_equal [name], @record.differences(previous)
+    end
+
+    # It matters where the influence is, and whose it is, and not only how much.
+    previous = @record.check
+    game.countries.find("Poland").remove_influence(US, 1)
+    game.countries.find("Hungary").add_influence(US, 1)
+
+    assert_equal %w(influence), @record.differences(previous)
+
+    # The same for cards. Fidel has been removed from the game, and not just discarded.
+    fidel = game.cards.find_by_ref("Fidel")
+    game.hands.remove US, fidel
+    game.discards << fidel
+
+    previous = @record.check
+    game.discards.delete fidel
+    game.removed << fidel
+
+    assert_equal %w(cards), @record.differences(previous)
+  end
+
+  # Not the order of the cards in a pile, for example.
+  def test_check_ignores_everything_else
+    game = @record.game
+
+    before = [%w(Fidel Nato), %w(Nato Fidel)].map do |card_refs|
+      game.discards.clear
+      card_refs.each { |ref| game.discards << game.cards.find_by_ref(ref) }
+
+      @record.check
+    end
+
+    assert_equal(*before)
+
+    game.game_log.write "Something else"
+
+    assert_equal before.last, @record.check
+  end
+
+  # These are never allowed to change, or every older game would seem to go differently.
+  def test_check_is_always_worked_out_in_the_same_way
+    game = @record.game
+
+    give_cards game, US, "Fidel", "Nato"
+    game.discards << game.cards.find_by_ref("Blockade")
+    game.removed  << game.cards.find_by_ref("Nasser")
+    game.countries.find("Poland").add_influence(USSR, 3)
+    game.victory_track.award USSR, 4
+
+    assert_equal(
+      {
+        "score" => -4, "defcon" => 5, "influence" => 2_959_243_773,
+        "cards" => 4_294_125_275
+      },
+      @record.check
+    )
+  end
+
+  # None of them can be read, so it doesn't try.
+  def test_other_versions_are_rejected
+    accept USSR, add_influence(USSR, "Poland", 6)
+
+    version = GameRecord::VERSION
+
+    [version - 1, version + 1].each do |other|
+      file = StringIO.new(
+        @file.string.sub(%("version":#{version}), %("version":#{other}))
+      )
+
+      [:replay, :continue].each do |method|
+        file.rewind
+
+        error = assert_raises(GameRecord::Invalid) { GameRecord.send(method, file) }
+
+        assert_equal "The file is version #{other}, and this can only read version " \
+          "#{version}", error.message
+
+        assert_equal "it was saved by another version", error.summary
+      end
+    end
   end
 
   ## Continuing a game
@@ -210,7 +394,7 @@ class GameRecordTest < Struggle::Test
 
       file.rewind
 
-      assert_equal 3, file.readlines.size
+      assert_equal 5, file.readlines.size
 
       file.rewind
       assert_influence GameRecord.replay(file), "Italy", us: 7

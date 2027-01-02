@@ -353,16 +353,78 @@ class SessionTest < Struggle::Test
     assert_includes question,
       "USSR: Add influence (6 left)   There is nothing to take back."
 
-    *, question = screens("", "poland 6", "", "", "undo")
-
-    assert_includes question, "US: Add influence (7 left)   You can't take that back, as " \
-      "the US has already seen it."
-
     # Still waiting for the same player.
     *, waiting = screens("undo")
 
     assert_includes waiting, "It's the USSR's turn to decide"
     assert_includes waiting, "There is nothing to take back.\nPress return when only"
+  end
+
+  # The US has looked at their hand, so it isn't up to the USSR any more.
+  def test_undo_if_both_agree
+    file   = StringIO.new
+    record = GameRecord.new(file, seed: 1)
+
+    *, asking, waiting, question = screens(
+      "", "poland 6", "", "", "undo", " AGREE ", "", record: record, size: [161, 43]
+    )
+
+    assert_includes asking, "You would both have to agree to take this back, as the US has " \
+      "already seen it"
+
+    assert_match(/^6 USSR influence added -> Poland/, asking)
+    refute_includes asking, "EYES ONLY"
+
+    assert asking.end_with?(
+      'If you both agree, type "agree" to take it back, or press return to keep it > '
+    )
+
+    # They are both looking at the screen, so the next hand has to wait.
+    assert_includes waiting, "It's the USSR's turn to decide"
+    assert_includes waiting, "The latest move was taken back."
+    assert_includes question, "USSR: Add influence (6 left)"
+
+    # The dice are different from now on.
+    assert_kind_of Integer, JSON.parse(file.string.lines.last)["seed"]
+  end
+
+  def test_one_player_can_not_agree_alone
+    ["y", "", "yes"].each do |answer|
+      *, question = screens("", "poland 6", "", "", "undo", answer)
+
+      assert_includes question, "US: Add influence (7 left)"
+    end
+  end
+
+  # The same player is asked again, but the other one was looking at the screen as well.
+  def test_hand_is_hidden_after_both_agreed
+    record = GameRecord.new(StringIO.new, seed: 1)
+
+    play "", "poland 2", "", record: record
+    *, waiting = screens("", "undo", "agree", record: record)
+
+    assert_includes waiting, "Press return when only the USSR can see the screen"
+    refute_includes waiting, "USSR HAND"
+  end
+
+  # The US hasn't read anything yet, so they still need to see it all.
+  def test_other_player_does_not_miss_any_news
+    *, news = screens("", "poland 6", "", "undo", "y", "", "hungary 6", "")
+
+    assert_includes news, "It's the US's turn to decide"
+    assert_match(/US influence added -> Panama/, news)
+    assert_match(/^6 USSR influence added -> Hungary/, news)
+  end
+
+  # They had already read further than this, before it was taken back.
+  def test_news_after_going_back_a_long_way
+    *, news = screens(
+      "", "poland 6", "", "", "italy 7", "", "",
+      "undo", "agree", "", "undo", "agree", "", "hungary 6", ""
+    )
+
+    assert_includes news, "It's the US's turn to decide"
+    assert_match(/^6 USSR influence added -> Hungary/, news)
   end
 
   # A headline is a secret, and the other player could be looking at this screen.

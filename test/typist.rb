@@ -49,6 +49,10 @@ class Typist
   def answer(screen)
     return %w(y n).sample(random: @rng) if screen.lines.last.start_with?("Type y to take")
 
+    if screen.lines.last.start_with?("If you both agree")
+      return %w(agree n).sample(random: @rng)
+    end
+
     # Can also take back a move while the keyboard is being passed.
     if Typist.waiting?(screen)
       return @rng.rand(10).zero? ? "undo" : "b"

@@ -7,18 +7,26 @@ module CommandLine
   #  * The other player has looked at their hand, so they're deciding what to do next.
   #  * The player has seen their new cards.
   #
+  # Otherwise both of the players have to agree. There's no limit to how far back they can
+  # go.
+  #
   # Cards that were dealt don't matter until somebody has seen them. They would be dealt
   # the same ones again.
 
   class Takebacks
 
-    # After continuing a game, there's no way to know what the players have already seen.
+    # After continuing a game, there's no way to know what the players have already seen. So
+    # they have to agree about every move from before that.
 
     def initialize(record)
-      @record  = record
-      @unseen  = false
+      @record = record
+      @unseen = false
 
-      settle "it was before the game was continued"
+      # Why both players have to agree, by how many moves there were at the time. They have
+      # to go back to before that.
+      @reasons = (1..record.moves.size).to_h do |count|
+        [count, "it was before the game was continued"]
+      end
     end
 
     # Makes a move, and notices if it gives anything away.
@@ -57,27 +65,32 @@ module CommandLine
       @unseen = false
     end
 
-    # Why the latest move can't be taken back. Nil if it can.
+    # Why both players have to agree to take back the latest move. Nil if they don't.
 
-    def problem
-      return "There is nothing to take back" if @record.moves.empty?
-
-      "You can't take that back, as #{@reason}" if @record.moves.size <= @settled
+    def reason
+      @reasons[count]
     end
 
-    def take_back
-      @unseen = false
+    # If they both had to agree, then the dice are different afterwards. Otherwise they
+    # would know what comes next.
 
-      @record.undo
+    def take_back
+      @record.undo seed: (rand(2**32) if reason)
+
+      @unseen = false
+      @reasons.select! { |earlier, _| earlier <= count }
     end
 
     private
 
-    # Everything up to now has to stay as it is.
+    # The first reason is the one that matters, as the others only came later.
 
     def settle(reason)
-      @settled = @record.moves.size
-      @reason  = reason
+      @reasons[count] ||= reason
+    end
+
+    def count
+      @record.moves.size
     end
 
     def game

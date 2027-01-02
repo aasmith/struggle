@@ -53,7 +53,10 @@ class TypedGamesTest < Struggle::Test
     game  = session.game
     shown = screen.scan(/^ *(US|USSR) HAND/).flatten
 
-    return assert_empty(shown) if screen.lines.last.match?(/\A(Press return|Type y to take)/)
+    # These don't have a frame, as both of them can look.
+    public_screen = /\A(Press return|Type y to take|If you both agree)/
+
+    return assert_empty(shown) if screen.lines.last.match?(public_screen)
 
     player   = game.hint.player
     revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?

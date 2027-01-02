@@ -176,19 +176,50 @@ module CommandLine
     # be looking at the screen.
 
     def undo
-      problem = @takebacks.problem
+      raise Question::Unclear, "There is nothing to take back" if record.moves.empty?
 
-      raise Question::Unclear, problem if problem
+      reason = @takebacks.reason
 
-      show Notice.new(
-        "Take back the latest move?", record.latest_lines,
-        prompt: "Type y to take it back, or press return to keep it",
-        window: @window.call, style: @style
+      reason ? undo_if_both_agree(reason) : undo_alone
+    end
+
+    def undo_alone
+      confirm_undo(
+        "y", "Take back the latest move?",
+        prompt: "Type y to take it back, or press return to keep it"
+      )
+    end
+
+    # It takes more than a "y", so that nobody does this by themselves out of habit. Both of
+    # them are looking at the screen, so the next hand has to wait until they are ready.
+
+    def undo_if_both_agree(reason)
+      undone = confirm_undo(
+        "agree", "You would both have to agree to take this back, as #{reason}",
+        prompt: %(If you both agree, type "agree" to take it back, or press return to keep it)
       )
 
-      return false unless read.strip.downcase == "y"
+      @player = nil if undone
+
+      undone
+    end
+
+    def confirm_undo(answer, title, prompt:)
+      show Notice.new(
+        title, record.latest_lines, prompt: prompt, window: @window.call, style: @style
+      )
+
+      return false unless read.strip.downcase == answer
 
       @takebacks.take_back
+
+      # It's a new game that was played up to here. If there are no moves left, then it
+      # hasn't even dealt the first cards yet.
+      game.hint
+
+      # The log is shorter now, and they haven't read what comes next.
+      @read.transform_values! { |size| [size, log_size].min }
+
       true
     end
 

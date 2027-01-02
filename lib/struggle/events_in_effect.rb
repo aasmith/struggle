@@ -17,9 +17,10 @@ class EventsInEffect
     events.each { |event| add event }
   end
 
-  # An event can have a +modifier+, which describes what it changes.
-  def add(event, modifier = nil)
-    @events[event] = modifier
+  # An event can have a +modifier+, which describes what it changes. The +effect+ says the
+  # same in words, for the players.
+  def add(event, modifier = nil, effect: nil)
+    @events[event] = Event.new(modifier, effect)
   end
 
   def remove(event)
@@ -32,8 +33,15 @@ class EventsInEffect
 
   # The modifiers of the given +type+.
   def modifiers(type)
-    @events.values.grep(type)
+    @events.values.map(&:modifier).grep(type)
   end
+
+  # What each event does, in words.
+  def effects
+    @events.transform_values(&:effect)
+  end
+
+  Event = Struct.new(:modifier, :effect)
 
 end
 

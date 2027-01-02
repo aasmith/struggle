@@ -59,6 +59,7 @@ The question is always at the bottom:
 These can be typed at any time:
 
  * `log` shows everything that has happened.
+ * `effects` shows everything in effect, and what it does.
  * `map` shows the map by itself.
  * `quit` stops playing. Start it again to continue, or to choose between the games that
    aren't finished. Closing the window does the same.

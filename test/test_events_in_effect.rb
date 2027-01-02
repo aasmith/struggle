@@ -25,6 +25,15 @@ class TestEventsInEffect < Struggle::Test
     refute @e.include? :a
   end
 
+  # In the order that they were placed in effect.
+  def test_effects
+    @e.add :b, effect: "Something"
+    @e.add :c, effect: "Something else"
+    @e.remove :b
+
+    assert_equal({ a: nil, c: "Something else" }, @e.effects)
+  end
+
   def test_modifiers
     modifier = ScoringModifier.new
 

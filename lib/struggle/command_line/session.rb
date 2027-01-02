@@ -90,6 +90,7 @@ module CommandLine
       case text.strip.downcase
       when "log" then show_log
       when "map" then show_map
+      when "effects" then show_effects
       else return question.answer(text)
       end
 
@@ -101,6 +102,27 @@ module CommandLine
         join("\n")
 
       read
+    end
+
+    # What each event in effect does, starting from the top.
+
+    def show_effects
+      lines = Effects.new(game, style: @style).lines
+
+      until lines.empty?
+        window = @window.call
+
+        count = Notice.count_first(lines, window: window, style: @style)
+        shown = lines.shift(count)
+
+        show Notice.new(
+          "What is in effect", shown, window: window, style: @style,
+          prompt: lines.empty? ? "Press return to go back" :
+                                 "Press return for more, or b to go back"
+        )
+
+        break if read.strip.downcase == Question::BACK
+      end
     end
 
     # Shows what happened since the player last decided something, which both of them can

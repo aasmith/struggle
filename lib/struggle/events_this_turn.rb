@@ -14,9 +14,9 @@ class EventsThisTurn
   # Red Scare/Purge affects their opponent.
   #
   # An event can have a +modifier+, which describes what it changes for the
-  # player.
-  def add(card_ref, player, modifier = nil)
-    @events << Event.new(card_ref, player, modifier)
+  # player. The +effect+ says the same in words.
+  def add(card_ref, player, modifier = nil, effect: nil)
+    @events << Event.new(card_ref, player, modifier, effect)
   end
 
   # Removes an event completely, for both players.
@@ -34,6 +34,11 @@ class EventsThisTurn
     select(player).map { |event| [event.card_ref, event.modifier] }
   end
 
+  # As above, but with what each one does, in words.
+  def effects(player)
+    select(player).map { |event| [event.card_ref, event.effect] }
+  end
+
   # The modifiers of the given +type+ that affect +player+.
   def modifiers(player, type)
     select(player).map(&:modifier).grep(type)
@@ -43,7 +48,7 @@ class EventsThisTurn
     @events.clear
   end
 
-  Event = Struct.new(:card_ref, :player, :modifier)
+  Event = Struct.new(:card_ref, :player, :modifier, :effect)
 
   private
 

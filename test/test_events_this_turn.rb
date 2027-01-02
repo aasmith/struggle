@@ -23,6 +23,17 @@ class TestEventsThisTurn < Struggle::Test
     assert_equal %w(RedScarePurge), @events.affecting(US)
   end
 
+  def test_effects_for_a_player
+    @events.add "Containment", US, effect: "More"
+    @events.add "RedScarePurge", US, effect: "Less"
+    @events.add "RedScarePurge", US, effect: "Less"
+    @events.add "BrezhnevDoctrine", USSR, effect: "More as well"
+
+    assert_equal [
+      %w(Containment More), %w(RedScarePurge Less), %w(RedScarePurge Less)
+    ], @events.effects(US)
+  end
+
   def test_finds_modifiers_of_one_type_for_a_player
     coup = CoupModifier.new(amount: 1)
 

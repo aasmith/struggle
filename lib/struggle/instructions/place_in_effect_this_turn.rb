@@ -28,7 +28,7 @@ module Instructions
     def action
       log "%s: %s" % [cards.find_by_ref(card_ref).name, effect] if announce
 
-      events_this_turn.add card_ref, player, modifier
+      events_this_turn.add card_ref, player, modifier, effect: effect
     end
 
   end

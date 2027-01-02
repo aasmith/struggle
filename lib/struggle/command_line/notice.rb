@@ -5,6 +5,18 @@ module CommandLine
 
   class Notice
 
+    # The title and the prompt, with a line next to each of them.
+    AROUND = 4
+
+    # How many lines there's room for, starting with the first one. There's always one, even
+    # if the window is too short for it.
+
+    def self.count_first(lines, window:, style:)
+      log = LogView.new(lines.reverse, style: style)
+
+      [log.count_shown(window.width, window.height - AROUND), 1].max
+    end
+
     attr_reader :hidden
 
     def initialize(title, lines, prompt:, window:, style:)
@@ -13,8 +25,7 @@ module CommandLine
       @style  = style
       @width  = window.width
 
-      # Leaves room for the title and the prompt, with a line next to each of them.
-      height = window.height - 4
+      height = window.height - AROUND
       log    = LogView.new(lines, style: style)
 
       @shown  = log.lines(@width, height)

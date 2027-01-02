@@ -25,7 +25,7 @@ module Instructions
     def action
       log "%s: %s" % [cards.find_by_ref(card_ref).name, effect] if announce
 
-      events_in_effect.add card_ref, modifier
+      events_in_effect.add card_ref, modifier, effect: effect
     end
 
   end

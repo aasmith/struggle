@@ -126,6 +126,70 @@ class SessionTest < Struggle::Test
     end
   end
 
+  # Both players can know about these, so there's no hand and no frame.
+  def test_effects
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+    record.game.events_in_effect.add "Nato", effect: "Something has changed."
+
+    *, effects, question = screens("", " EFFECTS ", "", record: record, size: [161, 43])
+
+    assert_equal [
+      "What is in effect".ljust(161), "", "IN EFFECT", "NATO: Something has changed.", "",
+      "Press return to go back > "
+    ], effects.split("\n")
+
+    assert_includes question, "USSR: Add influence (6 left)"
+  end
+
+  # Starts at the top, unlike the log, as the latest one isn't any more important.
+  def test_effects_that_do_not_fit
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+
+    record.game.cards.first(20).each do |card|
+      record.game.events_in_effect.add card.ref, effect: "Something has changed."
+    end
+
+    names  = record.game.cards.first(20).map(&:name)
+    *pages, question = screens("", "effects", "", "", "", record: record, size: [136, 12]).drop(2)
+
+    shown = pages.flat_map { |page| page.scan(/^(.*): Something has changed/).flatten }
+
+    assert_equal 3, pages.size
+    assert_equal names, shown
+    assert pages.all? { |page| page.split("\n").size <= 12 }
+
+    assert_equal ["Press return for more, or b to go back > "] * 2 +
+      ["Press return to go back > "], pages.map { |page| page.split("\n").last }
+
+    assert_includes question, "USSR: Add influence (6 left)"
+
+    # Going back from the first page.
+    assert_includes screens("", "effects", " B ", record: record, size: [136, 12]).last,
+      "USSR: Add influence (6 left)"
+  end
+
+  # Some of them need more than one line, so there isn't room for the same number of events
+  # on every page.
+  def test_how_many_lines_fit
+    short, long = "Short", "Long " * 50
+
+    {
+      [short, short, short, long] => 3,
+      [long, short, short, short] => 2,
+      [long, long]                => 1,
+
+      # There has to be at least one, or it would never get to the end.
+      [long * 9, short] => 1
+    }.each do |lines, count|
+      assert_equal count, CommandLine::Notice.count_first(
+        lines, window: CommandLine::Window.new(136, 7),
+        style: CommandLine::Style.new(enabled: false)
+      )
+    end
+  end
+
   # The same as quitting, which is what Ctrl-D does.
   def test_end_of_the_input
     assert play("").end_with?("\e[?1049l")

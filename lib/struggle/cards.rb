@@ -7,18 +7,20 @@ class Cards
   include Enumerable
 
   def initialize(cards = generate_cards)
-    @cards = cards
+    # By ref, as they are looked up all the time.
+    @cards = cards.to_h { |card| [card.ref, card] }
   end
 
   def find_by_ref(ref)
-    detect { |card| card.ref == ref } or
+    @cards.fetch(ref) do
       raise CardNotFoundError, "No card found with reference #{ref.inspect}"
+    end
   end
 
   CardNotFoundError = Class.new(RuntimeError)
 
   def each(&block)
-    @cards.each(&block)
+    @cards.each_value(&block)
   end
 
   def inspect

@@ -68,6 +68,16 @@ class Game
     @engine.add_work_item Instructions::Game.new
   end
 
+  # Changes everything that is left to chance from now on: the dice, shuffling, and cards
+  # that are picked at random. The cards that have already been shuffled stay in order.
+
+  def reseed(seed)
+    @rng = Random.new(seed)
+
+    die.rng  = rng
+    deck.rng = rng
+  end
+
   def accept(move)
     @engine.accept move
   end

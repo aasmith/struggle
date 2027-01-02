@@ -5,6 +5,8 @@ class Die
   # How many times it has been rolled.
   attr_reader :rolls
 
+  attr_writer :rng
+
   def initialize(rng)
     @rng   = rng
     @rolls = 0

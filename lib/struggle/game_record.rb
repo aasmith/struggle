@@ -10,10 +10,11 @@ require "zlib"
 #   {"version":1,"seed":123}
 #   {"player":"USSR","instruction":"AddInfluence","arguments":{...},"text":"Add ..."}
 #   {"check":{"score":0,"defcon":5,"influence":1234567,"cards":7654321}}
-#   {"undo":"Add ..."}
+#   {"undo":"Add ...","seed":456}
 #
 # The last of these means that the move before it was undone. They can be repeated, to go
-# back further. Nothing is ever removed, so a file has everything that happened.
+# back further. It only has a seed if the dice have to be different from then on. Nothing
+# is ever removed, so a file has everything that happened.
 #
 # The +text+ is only there for people to read. It isn't used to repeat the game, so
 # changing how moves are described doesn't matter to old records.
@@ -68,6 +69,9 @@ class GameRecord
     @moves = []
     @game  = Game.new(rng: Random.new(seed))
 
+    # Any new seeds, by how many moves there were when they began.
+    @seeds = {}
+
     # How long the log was before the latest move.
     @log_size = 0
 
@@ -109,19 +113,25 @@ class GameRecord
   # The game starts again, and repeats all of the other moves. So +game+ isn't the same one
   # afterwards. The dice and the cards come from the seed, so they don't change.
   #
+  # Use a new +seed+ if the players have seen what was rolled, as they would know what comes
+  # next. It's for everything that is left to chance from then on. Cards that have already
+  # been dealt or shuffled stay as they are.
+  #
   # Nothing is removed from the file, as it has everything that happened. There's a line
   # after the move to say that it was undone.
 
-  def undo
-    *others, latest = moves
+  def undo(seed: nil)
+    return if moves.empty?
 
-    return unless latest
+    latest        = moves.last
+    others, seeds = self.class.take_back(moves, @seeds, seed)
 
-    record = self.class.repeat_moves(others, seed: @seed)
+    record = self.class.repeat_moves(others, seed: @seed, seeds: seeds)
 
-    write undo: latest["text"]
+    write(**{ undo: latest["text"], seed: seed }.compact)
 
-    @game, @moves, @log_size = record.game, record.moves, record.log_size
+    @game, @moves, @seeds, @log_size =
+      record.game, record.moves, record.seeds, record.log_size
 
     latest
   end
@@ -189,30 +199,66 @@ class GameRecord
 
     check_version first
 
-    repeat_moves current_moves(rest), seed: first.fetch("seed")
+    moves, seeds = current_moves(rest)
+
+    repeat_moves moves, seed: first.fetch("seed"), seeds: seeds
   end
 
   # Puts each move together with its check, if it has one. Leaves out any move that was
-  # undone, so it makes no difference if it isn't allowed any more.
+  # undone, so it makes no difference if it isn't allowed any more. Also returns the new
+  # seeds.
 
   def self.current_moves(lines)
-    lines.each_with_object([]) do |line, moves|
+    moves, seeds = [], {}
+
+    lines.each do |line|
       if line.key?("undo")
-        moves.pop
+        moves, seeds = take_back(moves, seeds, line["seed"])
       elsif line.key?("check")
         moves.last.merge! line
       else
         moves << line
       end
     end
+
+    [moves, seeds]
   end
 
-  def self.repeat_moves(moves, seed:)
-    record = new(seed: seed)
+  # The moves and seeds without the latest move. If there was a new seed after that move,
+  # then it's still the one to use. Everybody has already seen what the one before it does.
 
-    moves.each.with_index(1) { |line, number| record.repeat_move(line, number) }
+  def self.take_back(moves, seeds, seed)
+    count = moves.size - 1
+    seed  = seed || seeds[moves.size]
+
+    seeds = seeds.select { |start, _| start <= count }
+    seeds = { **seeds, count => seed } if seed
+
+    [moves.first(count), seeds]
+  end
+
+  def self.repeat_moves(moves, seed:, seeds:)
+    record = new(seed: seed)
+    record.start_seed seeds[0]
+
+    moves.each.with_index(1) do |line, number|
+      record.repeat_move line, number
+      record.start_seed seeds[number]
+    end
 
     record
+  end
+
+  # Uses a new seed from now on, if there is one. Anything that is still unfinished uses the
+  # old one, such as dealing the first cards.
+
+  def start_seed(seed)
+    return unless seed
+
+    game.hint
+    game.reseed seed
+
+    @seeds[moves.size] = seed
   end
 
   # Makes one of the moves again, and compares the game with how it was the first time. A
@@ -337,7 +383,7 @@ class GameRecord
 
   protected
 
-  attr_reader :log_size
+  attr_reader :log_size, :seeds
 
   private
 

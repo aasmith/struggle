@@ -2,6 +2,8 @@ class Deck
   # How many cards have been drawn, over the whole game.
   attr_reader :drawn
 
+  attr_writer :rng
+
   def initialize(rng = Random.new)
     @rng = rng
     @cards = []

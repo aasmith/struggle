@@ -376,6 +376,97 @@ class GameRecordTest < Struggle::Test
     assert_equal({ "undo" => "Add 2 influence to Hungary" }, lines.last)
   end
 
+  # Otherwise everybody would know what the next roll is going to be.
+  def test_undo_with_a_new_seed
+    accept USSR, add_influence(USSR, "Poland", 6)
+
+    hands = [US, USSR].map { |player| @record.game.hand(player).map(&:ref) }
+
+    accept US, add_influence(US, "Italy", 7)
+
+    @record.undo seed: 5
+
+    assert_equal({ "undo" => "Add 7 influence to Italy", "seed" => 5 }, lines.last)
+
+    # It's only for what comes next. Nobody is dealt different cards.
+    assert_equal hands, [US, USSR].map { |player| @record.game.hand(player).map(&:ref) }
+
+    rolls = next_rolls(@record.game)
+
+    die = Die.new(Random.new(5))
+
+    assert_equal Array.new(5) { die.roll }, rolls
+
+    [replay, continue.game].each { |game| assert_equal rolls, next_rolls(game) }
+
+    # These are the real ones.
+    assert_equal rolls, Array.new(5) { @record.game.die.roll }
+  end
+
+  # The deck is shuffled again when there are new cards, and some are picked at random.
+  def test_new_seed_is_for_everything_that_is_left_to_chance
+    accept USSR, add_influence(USSR, "Poland", 6)
+    @record.undo seed: 5
+
+    game = @record.game
+    same = Random.new(5)
+
+    assert_equal same, game.rng
+
+    deck = Deck.new(same)
+    deck.add (1..20).to_a
+    game.deck.draw until game.deck.empty?
+    game.deck.add (1..20).to_a
+
+    assert_equal Array.new(20) { deck.draw }, Array.new(20) { game.deck.draw }
+  end
+
+  # Going back further must not bring back the dice that everybody knows about.
+  def test_new_seed_stays_when_more_is_undone
+    accept USSR, add_influence(USSR, "Poland", 2)
+    accept USSR, add_influence(USSR, "Poland", 2)
+    accept USSR, add_influence(USSR, "Poland", 1)
+
+    @record.undo seed: 5
+
+    rolls = next_rolls(@record.game)
+
+    # Taking back the very next move.
+    accept USSR, add_influence(USSR, "Poland", 1)
+    @record.undo
+
+    assert_equal rolls, next_rolls(@record.game)
+
+    2.times do
+      @record.undo
+
+      assert_equal rolls, next_rolls(@record.game)
+      assert_equal rolls, next_rolls(replay)
+    end
+
+    # It also stays for the moves after it, and if one of those is undone.
+    accept USSR, add_influence(USSR, "Hungary", 2)
+    assert_equal rolls, next_rolls(@record.game)
+
+    accept USSR, add_influence(USSR, "Hungary", 1)
+    @record.undo
+
+    assert_equal rolls, next_rolls(@record.game)
+    assert_equal rolls, next_rolls(replay)
+
+    @record.undo seed: 6
+
+    refute_equal rolls, next_rolls(@record.game)
+    assert_equal next_rolls(@record.game), next_rolls(replay)
+  end
+
+  # Without using any of them up.
+  def next_rolls(game)
+    die = Die.new(game.rng.dup)
+
+    Array.new(5) { die.roll }
+  end
+
   # The same words as in the log, as the move itself could be a secret.
   def test_lines_about_the_latest_move
     accept USSR, add_influence(USSR, "Poland", 6)
@@ -501,6 +592,31 @@ class GameRecordTest < Struggle::Test
     [@record.game, replay].each do |game|
       assert_equal plain.game.game_log.lines, game.game_log.lines
       assert_equal plain.game.victory.reason, game.victory.reason
+    end
+  end
+
+  # As above, but with a new seed for some of them.
+  def test_new_seeds_in_a_whole_game
+    random = Random.new(4)
+    seeds  = 0
+
+    while move = random_move(@record.game, random)
+      @record.accept move
+
+      next unless random.rand(8).zero?
+
+      random.rand(1..3).times do
+        seed = random.rand(2).zero? ? random.rand(1000) : nil
+
+        seeds += 1 if @record.undo(seed: seed) && seed
+      end
+    end
+
+    assert_operator seeds, :>, 5
+
+    [replay, continue.game].each do |game|
+      assert_equal @record.game.game_log.lines, game.game_log.lines
+      assert_equal @record.game.rng, game.rng
     end
   end
 

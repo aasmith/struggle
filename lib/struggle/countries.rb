@@ -3,11 +3,14 @@ class Countries
   include Enumerable
 
   def initialize(data)
-    @countries = data.map { |row| Country.new(*row) }
+    countries = data.map { |row| Country.new(*row) }
+
+    # By name, as they are looked up all the time.
+    @countries = countries.to_h { |country| [country.name, country] }
   end
 
   def initialize_copy(orig)
-    @countries = @countries.map(&:dup)
+    @countries = @countries.transform_values(&:dup)
   end
 
   ##
@@ -18,12 +21,13 @@ class Countries
   # Not finding a country with the given name is considered an error.
   #
   def find(name)
-    @countries.detect { |country| country.name == name } or
+    @countries.fetch(name) do
       raise CountryNotFoundError, "No country found for #{name.inspect}"
+    end
   end
 
   def each(&block)
-    @countries.each(&block)
+    @countries.each_value(&block)
   end
 
   def inspect

@@ -110,9 +110,7 @@ module Arbitrators
       return true if country.presence?(player)
       return true if country.adjacent_superpower?(player)
 
-      original_countries.any? do |other|
-        other.presence?(player) && country.neighbor?(other)
-      end
+      country.neighbors.any? { |name| original_countries.find(name).presence?(player) }
     end
 
     def restricted?(country)

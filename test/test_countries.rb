@@ -56,5 +56,18 @@ class TestCountries < Struggle::Test
 
     refute_same d.find("Poland"), @countries.find("Poland"),
       "Each country should be duplicated"
+
+    # It's one country, however it was found.
+    [@countries, d].each do |countries|
+      assert_same countries.find("Poland"), countries.detect { |c| c.name == "Poland" }
+    end
+  end
+
+  # The order that they are in on the map, such as for a list of choices.
+  def test_stay_in_order
+    names = COUNTRY_DATA.map(&:first)
+
+    assert_equal names, @countries.map(&:name)
+    assert_equal names, @countries.dup.map(&:name)
   end
 end

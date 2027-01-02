@@ -44,10 +44,17 @@ class GameRecordTest < Struggle::Test
     end
   end
 
+  # The game still says why it was rejected.
   def test_rejected_move_is_left_out
-    accept USSR, add_influence(USSR, "Italy", 6)
+    start_action_round @record.game, US, holding: %w(Nato)
 
+    move = Move.new(player: US, instruction: play_card(US, "Nato", EVENT))
+
+    @record.accept move
+
+    assert_match(/NATO needs the event of/, move.rejected_because)
     assert_equal 1, lines.size
+    assert_empty @record.moves
   end
 
   # So that the record shows what went wrong. There's nothing to check afterwards.
@@ -346,6 +353,156 @@ class GameRecordTest < Struggle::Test
         assert_equal "it was saved by another version", error.summary
       end
     end
+  end
+
+  ## Going back a move
+
+  def test_undo
+    accept USSR, add_influence(USSR, "Poland", 4)
+
+    before = [@record.check, @record.game.game_log.lines]
+
+    accept USSR, add_influence(USSR, "Hungary", 2)
+
+    assert_equal "Add 2 influence to Hungary", @record.undo["text"]
+
+    assert_equal before, [@record.check, @record.game.game_log.lines]
+    assert_equal USSR, @record.game.hint.player
+
+    # Nothing is removed from the file. The move is still there, and then it's undone.
+    assert_equal [nil, "Add 4 influence to Poland", nil, "Add 2 influence to Hungary", nil],
+      lines.map { |line| line["text"] }.first(5)
+
+    assert_equal({ "undo" => "Add 2 influence to Hungary" }, lines.last)
+  end
+
+  def test_undo_everything
+    accept USSR, add_influence(USSR, "Poland", 6)
+    accept US,   add_influence(US, "Italy", 7)
+
+    assert_equal ["Add 7 influence to Italy", "Add 6 influence to Poland"],
+      2.times.map { @record.undo["text"] }
+
+    written = lines.size
+
+    assert_nil @record.undo, "There should be nothing left"
+    assert_equal written, lines.size
+
+    assert_influence @record.game, "Poland"
+    assert_equal [], @record.moves
+  end
+
+  # The dice and the cards come from the seed, so they are the same as they were.
+  def test_undone_game_carries_on_in_the_same_way
+    accept USSR, add_influence(USSR, "Poland", 6)
+    accept US,   add_influence(US, "Italy", 7)
+
+    expected = [@record.check, @record.game.rng.dup.rand]
+
+    accept USSR, headline(USSR)
+    accept US,   headline(US)
+
+    2.times { @record.undo }
+
+    assert_equal expected, [@record.check, @record.game.rng.dup.rand]
+  end
+
+  def test_different_move_after_an_undo
+    accept USSR, add_influence(USSR, "Poland", 6)
+    @record.undo
+    accept USSR, add_influence(USSR, "Hungary", 6)
+
+    assert_equal ["Add 6 influence to Hungary"], @record.moves.map { |move| move["text"] }
+
+    [replay, continue.game].each do |game|
+      assert_influence game, "Poland"
+      assert_influence game, "Hungary", ussr: 6
+    end
+  end
+
+  # A move that was made before the game was continued can be undone as well.
+  def test_undo_after_continuing
+    accept USSR, add_influence(USSR, "Poland", 6)
+    accept US,   add_influence(US, "Italy", 7)
+
+    @record = continue
+
+    assert_equal "Add 7 influence to Italy", @record.undo["text"]
+    assert_equal "Add 6 influence to Poland", continue.undo["text"]
+
+    assert_influence replay, "Poland"
+  end
+
+  # It was never made.
+  def test_rejected_move_is_not_undone
+    accept USSR, add_influence(USSR, "Poland", 4)
+    accept USSR, add_influence(USSR, "Italy", 2)
+
+    assert_equal "Add 4 influence to Poland", @record.undo["text"]
+  end
+
+  # It doesn't matter if a rule about it has changed since.
+  def test_move_that_was_undone_is_not_checked
+    write_move "instruction" => "Coup",
+      "arguments" => { "player" => "USSR", "country_name" => "Iran" },
+      "text" => "Attempt a coup in Iran"
+
+    assert_raises(GameRecord::Invalid) { replay }
+
+    @file.puts JSON.generate("undo" => "Attempt a coup in Iran")
+
+    assert_equal USSR, replay.hint.player
+  end
+
+  # Random moves, with some of them undone. It should end up in the same way as a game that
+  # only ever had the other ones.
+  def test_undo_in_a_whole_game
+    random = Random.new(3)
+    undone = 0
+
+    while move = random_move(@record.game, random)
+      @record.accept move
+
+      next unless random.rand(8).zero?
+
+      random.rand(1..3).times { undone += 1 if @record.undo }
+    end
+
+    assert_operator undone, :>, 10
+
+    plain = GameRecord.new(StringIO.new, seed: 123)
+
+    @record.moves.each { |line| plain.accept GameRecord.from_h(line) }
+
+    [@record.game, replay].each do |game|
+      assert_equal plain.game.game_log.lines, game.game_log.lines
+      assert_equal plain.game.victory.reason, game.victory.reason
+    end
+  end
+
+  # Nothing should change if it isn't possible to get back to where it was.
+  def test_undo_that_goes_wrong
+    accept USSR, add_influence(USSR, "Poland", 4)
+    accept USSR, add_influence(USSR, "Hungary", 2)
+
+    @record.moves.first["check"]["score"] = 5
+
+    before = [@record.game, @record.moves.size, lines.size]
+
+    assert_raises(GameRecord::Invalid) { @record.undo }
+
+    assert_equal before, [@record.game, @record.moves.size, lines.size]
+  end
+
+  def headline(player)
+    Instructions::ChooseHeadline.new(
+      player: player, card_ref: @record.game.hand(player).first.ref
+    )
+  end
+
+  def continue
+    @file.rewind
+    GameRecord.continue(@file)
   end
 
   ## Continuing a game

@@ -10,6 +10,10 @@ require "zlib"
 #   {"version":1,"seed":123}
 #   {"player":"USSR","instruction":"AddInfluence","arguments":{...},"text":"Add ..."}
 #   {"check":{"score":0,"defcon":5,"influence":1234567,"cards":7654321}}
+#   {"undo":"Add ..."}
+#
+# The last of these means that the move before it was undone. They can be repeated, to go
+# back further. Nothing is ever removed, so a file has everything that happened.
 #
 # The +text+ is only there for people to read. It isn't used to repeat the game, so
 # changing how moves are described doesn't matter to old records.
@@ -50,14 +54,21 @@ class GameRecord
 
   attr_reader :game
 
+  # Every move that led to where the game is now, in order. They are in the same form as in
+  # the file, each with its check. Doesn't have any that were undone.
+
+  attr_reader :moves
+
   # Starts a new game. The +file+ should be empty, and open for writing. Without one, the
   # game isn't written down.
 
   def initialize(file = nil, seed: rand(2**32))
-    @file = file
-    @game = Game.new(rng: Random.new(seed))
+    @file  = file
+    @seed  = seed
+    @moves = []
+    @game  = Game.new(rng: Random.new(seed))
 
-    write version: VERSION, seed: seed if file
+    write version: VERSION, seed: seed
 
     game.start
   end
@@ -66,13 +77,41 @@ class GameRecord
   # move did it. A move that isn't allowed is left out, as it doesn't change anything.
 
   def accept(move)
-    writing = @file && game.engine.accepts?(move)
+    return game.accept(move) unless game.engine.accepts?(move)
 
-    write(**self.class.to_h(move), text: game.describe(move)) if writing
+    line = { **self.class.to_h(move), text: game.describe(move) }
+
+    write(**line)
 
     game.accept(move)
 
-    write check: check if writing
+    write check: check
+
+    # In the same form as if it had been read from the file.
+    @moves << JSON.parse(JSON.generate({ **line, check: check }))
+  end
+
+  # Goes back to how the game was before the latest move. Returns that move, or nil if there
+  # aren't any.
+  #
+  # The game starts again, and repeats all of the other moves. So +game+ isn't the same one
+  # afterwards. The dice and the cards come from the seed, so they don't change.
+  #
+  # Nothing is removed from the file, as it has everything that happened. There's a line
+  # after the move to say that it was undone.
+
+  def undo
+    *others, latest = moves
+
+    return unless latest
+
+    record = self.class.repeat_moves(others, seed: @seed)
+
+    write undo: latest["text"]
+
+    @game, @moves = record.game, record.moves
+
+    latest
   end
 
   # How the game is right now, to compare with when it's repeated. Only has what matters to
@@ -138,14 +177,28 @@ class GameRecord
 
     check_version first
 
-    record = new(seed: first.fetch("seed"))
+    repeat_moves current_moves(rest), seed: first.fetch("seed")
+  end
 
-    # Each move, along with its check if it has one.
-    moves = rest.slice_before { |line| !line.key?("check") }
+  # Puts each move together with its check, if it has one. Leaves out any move that was
+  # undone, so it makes no difference if it isn't allowed any more.
 
-    moves.with_index(1) do |(line, check), number|
-      record.repeat_move(line, check, number)
+  def self.current_moves(lines)
+    lines.each_with_object([]) do |line, moves|
+      if line.key?("undo")
+        moves.pop
+      elsif line.key?("check")
+        moves.last.merge! line
+      else
+        moves << line
+      end
     end
+  end
+
+  def self.repeat_moves(moves, seed:)
+    record = new(seed: seed)
+
+    moves.each.with_index(1) { |line, number| record.repeat_move(line, number) }
 
     record
   end
@@ -153,16 +206,18 @@ class GameRecord
   # Makes one of the moves again, and compares the game with how it was the first time. A
   # move that crashed the game doesn't have a check.
 
-  def repeat_move(line, check, number)
+  def repeat_move(line, number)
     move = self.class.from_h(line)
     turn = game.turn.number
 
-    accept move
+    game.accept move
+
+    @moves << line
 
     problem =
       if !move.executed?
         "isn't allowed"
-      elsif check && differences(check.fetch("check")).any?
+      elsif line.key?("check") && differences(line["check"]).any?
         "goes differently"
       end
 
@@ -267,6 +322,8 @@ class GameRecord
   private
 
   def write(**line)
+    return unless @file
+
     @file.puts JSON.generate(line)
     @file.flush
   end

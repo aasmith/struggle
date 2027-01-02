@@ -192,7 +192,7 @@ class PageTest < Struggle::Test
     assert_equal [
       "US: Use Fidel for what?   2 ops. The USSR event happens as well",
       *CommandLine::Text.wrap(question.about.description, 148, indent: 0),
-      "i influence   s the space race   e the event   b go back",
+      "i influence   s the space race (roll 1 to 3)   e the event   b go back",
       "? for help > "
     ], page(game, question: question).split("\n").drop_while { |line| line !~ /^US: / }
   end
@@ -355,7 +355,8 @@ class PageTest < Struggle::Test
     ], below_map(busy_game, size: [140, 34])
 
     assert_equal(
-      "i influence   s the space race   e the event   b go back   ? for help > ",
+      "i influence   s the space race (roll 1 to 3)   e the event   b go back   " \
+        "? for help > ",
       below_map(busy_game, "1", size: [140, 35]).last
     )
   end

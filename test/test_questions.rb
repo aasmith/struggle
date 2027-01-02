@@ -28,7 +28,7 @@ class QuestionsTest < Struggle::Test
     assert_equal(
       {
         "i" => "influence", "c" => "a coup", "r" => "realignment",
-        "s" => "the space race", "e" => "the event", "b" => "go back"
+        "s" => "the space race (roll 1 to 3)", "e" => "the event", "b" => "go back"
       },
       question.choices
     )
@@ -106,9 +106,35 @@ class QuestionsTest < Struggle::Test
     game = Game.new
     start_action_round game, USSR, holding: %w(Fidel)
 
-    assert_equal "Play Fidel for the space race?", ask(game, "1s").title
+    question = ask(game, "1s")
+
+    assert_equal "Play Fidel for the space race?", question.title
+    assert_equal "Roll 1 to 3 to reach Earth Satellite", question.help
 
     assert_moves ["Play Fidel for the space race"], game, "1s", "y"
+  end
+
+  # It depends on how far the player has got. Their opponent makes no difference.
+  def test_roll_for_the_space_race
+    game = Game.new
+    start_action_round game, USSR, holding: %w(Nato)
+
+    game.space_race.advance(US)
+
+    [
+      ["1 to 3", "Earth Satellite"],       ["1 to 4", "Animal in Space"],
+      ["1 to 3", "Man in Space"],          ["1 to 4", "Man in Earth Orbit"],
+      ["1 to 3", "Lunar Orbit"],           ["1 to 4", "Eagle/Bear has Landed"],
+      ["1 to 3", "Space Shuttle"],         ["1 to 2", "Space Station"]
+    ].each do |roll, space|
+      assert_equal "the space race (roll #{roll})", ask(game, "1").choices["s"]
+      assert_equal "Roll #{roll} to reach #{space}", ask(game, "1s").help
+
+      game.space_race.advance(USSR)
+    end
+
+    # There's nowhere left to go.
+    refute_includes ask(game, "1").choices, "s"
   end
 
   def test_unknown_cards

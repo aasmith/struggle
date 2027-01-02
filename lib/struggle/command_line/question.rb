@@ -163,10 +163,11 @@ module CommandLine
       raise Unclear, message
     end
 
-    # Shows the player what they typed, as it's easy to get the wrong country.
+    # Shows the player what they typed, as it's easy to get the wrong country. Use +help+ for
+    # anything else that they should know first.
 
-    def confirm(moves, title: game.describe(moves.first))
-      ConfirmQuestion.new(game, moves, title: "#{title}?")
+    def confirm(moves, title: game.describe(moves.first), help: nil)
+      ConfirmQuestion.new(game, moves, title: "#{title}?", help: help)
     end
 
   end
@@ -315,7 +316,9 @@ module CommandLine
 
     def choices
       purposes = by_letter.transform_values do |move|
-        PURPOSES.fetch(action(move), "nothing, and discard it")
+        purpose = PURPOSES.fetch(action(move), "nothing, and discard it")
+
+        action(move) == SPACE ? "#{purpose} (roll #{space_race_roll})" : purpose
       end
 
       { **purposes, **super }
@@ -336,7 +339,21 @@ module CommandLine
     def answer_for(text)
       move = find_choice(by_letter, text)
 
-      action(move) == SPACE ? confirm([move]) : [move]
+      return [move] unless action(move) == SPACE
+
+      confirm [move], help: "Roll #{space_race_roll} to reach #{next_space}"
+    end
+
+    # What the player needs to roll to advance, such as "1 to 3".
+
+    def space_race_roll
+      range = game.space_race.entry_requirement(game.hint.player).roll_range
+
+      "#{range.begin} to #{range.end}"
+    end
+
+    def next_space
+      game.space_race.label(game.space_race.position(game.hint.player) + 1)
     end
 
     # Always in the same order, so that a player gets used to it.
@@ -549,12 +566,18 @@ module CommandLine
 
   class ConfirmQuestion < Question
 
+    def initialize(game, moves, title:, help: nil)
+      super(game, moves, title: title)
+
+      @help = help
+    end
+
     def choices
       { "y" => "yes", BACK => "go back" }
     end
 
     def help
-      "Press return for yes" unless careful?
+      careful? ? @help : "Press return for yes"
     end
 
     def about

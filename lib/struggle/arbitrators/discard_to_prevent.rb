@@ -46,6 +46,10 @@ module Arbitrators
       [*discards, Instructions::Noop.new]
     end
 
+    def reason_to_leave_out(card)
+      card.china_card? ? "can't be discarded" : "worth too little"
+    end
+
     def discarding_suitable_card?(move)
       return false unless Instructions::DiscardFromHand === move.instruction
 

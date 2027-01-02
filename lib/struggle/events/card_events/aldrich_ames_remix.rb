@@ -71,6 +71,10 @@ module Events
           end
         end
 
+        def reason_to_leave_out(card)
+          "not in the %s hand" % player.opponent
+        end
+
         def in_opponent_hand?(move)
           card = cards.find_by_ref(move.instruction.card_ref)
 

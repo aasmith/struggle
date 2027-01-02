@@ -50,6 +50,13 @@ class MoveArbitrator < WorkItem
   def reason_to_reject(move)
   end
 
+  # Says in a few words why the player can't choose one of the cards that they have, such
+  # as "not a headline". Only asked about a card that they can't choose. Override this if
+  # the player chooses a card, as the default doesn't tell them much.
+  def reason_to_leave_out(card)
+    "not one of the choices"
+  end
+
   # Should the log say what the player decided? Most instructions say what they do when
   # they are executed, so by default this is only for passing.
   def log_decision?(move)

@@ -53,7 +53,7 @@ The question is always at the bottom:
 
  * Choose a card by its number to read it, and then what it's for. Nothing happens to
    it until then, and `b` goes back. Both can be typed at once, so `3i` uses the third
-   card for influence.
+   card for influence. A faint card can't be used right now, and its number shows why.
  * Choose a country by typing the start of its name, such as `west g`.
  * Place influence in several countries at once with `italy 2, poland`.
 

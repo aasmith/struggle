@@ -54,6 +54,10 @@ module Arbitrators
       [*discards, Instructions::Noop.new]
     end
 
+    def reason_to_leave_out(card)
+      "can't be discarded"
+    end
+
     def discarding_own_card?(move)
       return false unless Instructions::DiscardFromHand === move.instruction
 

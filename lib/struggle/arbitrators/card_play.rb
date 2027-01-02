@@ -287,6 +287,28 @@ module Arbitrators
       prevented_events.reason(cards.find_by_ref(move.instruction.card_ref))
     end
 
+    # Either the card has to wait, or an event says that the player has to use another one.
+
+    def reason_to_leave_out(card)
+      if second_part?
+        return "%s has to be finished first" % cards.find_by_ref(previous_card).name
+      end
+
+      return "face down until next turn" if card.china_card? && !china_card.playable?
+
+      plays = card_actions(card).map do |card_action|
+        Instructions::PlayCard.new(
+          player: player, card_ref: card.ref, card_action: card_action
+        )
+      end
+
+      restriction = restrictions.find do |possible|
+        plays.none? { |play| possible.allows_play?(play, player) }
+      end
+
+      restriction ? restriction.reason : super
+    end
+
     # Rejects a card if an event says that the player has to use another one. Makes
     # no difference to the second part, as the card has already been chosen.
 

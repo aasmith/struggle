@@ -80,6 +80,10 @@ module Events
           end
         end
 
+        def reason_to_leave_out(card)
+          card.china_card? ? "can't be given up" : "worth less than the others"
+        end
+
       end
 
       # The +player+ gives up a card, and gets Missile Envy in return. Their
@@ -199,6 +203,10 @@ module Events
 
         def allows_headline?(card, player)
           !applies_to?(player) || card.ref != "MissileEnvy"
+        end
+
+        def reason
+          "Missile Envy has to be used first"
         end
 
         def before_action_round(play, player)

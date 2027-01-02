@@ -125,6 +125,12 @@ module Events
           ]
         end
 
+        def reason_to_leave_out(card)
+          return super if second_part?
+
+          "only %s can be used" % cards.find_by_ref(card_ref).name
+        end
+
         def describe_passing
           ops = OpsCounter.new(if_returned.ops, ops_modifiers.for(player))
 

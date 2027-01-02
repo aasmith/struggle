@@ -83,6 +83,12 @@ module Events
           end
         end
 
+        def reason_to_leave_out(card)
+          return "not a %s event" % player.opponent unless card.side == player.opponent
+
+          "only %s can be used" % cards.find_by_ref(card_ref).name
+        end
+
         def suitable_card?(move)
           card_ref.nil? || move.instruction.card_ref == card_ref
         end

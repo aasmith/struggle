@@ -100,6 +100,10 @@ module Events
           prevented_events.reason(card) if discards.include?(card)
         end
 
+        def reason_to_leave_out(card)
+          "not in the discards"
+        end
+
         def choosing_event?(move)
           Instructions::PlayCard === move.instruction &&
             move.instruction.card_action == EVENT

@@ -136,10 +136,36 @@ class QuestionsTest < Struggle::Test
     assert_equal %w(DuckAndCover), question.card_refs
     assert_equal %w(pass),         question.choices.keys
 
-    assert_unclear "Asia Scoring can't be used right now", game, "1"
-
     assert_equal "Discard Duck and Cover?", ask(game, "2").title
     assert_moves ["Discard Duck and Cover"], game, "2", "y"
+
+    # There's nothing to do with it, but the player can read it.
+    reading = ask(game, "1")
+
+    assert_equal "Asia Scoring can't be used right now (worth too little)", reading.title
+    assert_equal card(game, "AsiaScoring"), reading.about
+    assert_equal({ "b" => "go back" },      reading.choices)
+
+    ["b", ""].each { |back| assert_equal question.title, ask(game, "1", back).title }
+
+    assert_unclear "Type b to go back", game, "1", "y"
+
+    assert_unclear "Asia Scoring can't be used right now (worth too little)", game, "1e"
+  end
+
+  # The USSR can see the US hand, so those cards have numbers as well.
+  def test_cards_that_belong_to_the_other_player
+    game = Game.new
+    give_cards game, USSR, "Fidel"
+    give_cards game, US,   "Nato"
+    game.events_this_turn.add "AldrichAmesRemix", US, RevealedHand.new
+
+    game.engine.add_work_item Arbitrators::HeadlineChoice.new(player: USSR)
+
+    assert_equal "The China Card can't be used right now (not a headline)",
+      ask(game, "2").title
+
+    assert_equal "NATO can't be used right now (in the US hand)", ask(game, "3").title
   end
 
   def test_why_an_event_is_not_possible
@@ -247,7 +273,7 @@ class QuestionsTest < Struggle::Test
     assert_equal %w(Nato DuckAndCover), question.card_refs
     assert_empty question.choices
 
-    assert_unclear "Fidel can't be used right now", game, "1"
+    assert_equal "Fidel can't be used right now (not in the US hand)", ask(game, "1").title
     assert_moves ["Discard NATO from the US hand"],           game, "3", "y"
     assert_moves ["Discard Duck and Cover from the US hand"], game, "4", "y"
   end

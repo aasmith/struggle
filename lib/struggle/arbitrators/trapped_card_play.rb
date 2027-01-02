@@ -77,6 +77,12 @@ module Arbitrators
     def reason_to_reject(move)
     end
 
+    def reason_to_leave_out(card)
+      return "can't be discarded" if card.china_card?
+
+      valuable_cards.include?(card) ? super : "worth too little"
+    end
+
     # The player only passes if there is nothing that they can use, or if this is
     # an extra action round.
 

@@ -58,6 +58,9 @@ class TypedGamesTest < Struggle::Test
 
     return assert_empty(shown) if screen.lines.last.match?(public_screen)
 
+    # Something should always say why a card can't be used.
+    refute_includes screen, "not one of the choices"
+
     player   = game.hint.player
     revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?
     allowed  = [player, *(player.opponent if revealed)].map(&:to_s)

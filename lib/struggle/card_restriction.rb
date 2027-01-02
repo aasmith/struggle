@@ -16,4 +16,10 @@ module CardRestriction
     true
   end
 
+  # Says in a few words why a card can't be played, for the player who wants to use it. See
+  # MoveArbitrator#reason_to_leave_out.
+  def reason
+    raise NotImplementedError
+  end
+
 end

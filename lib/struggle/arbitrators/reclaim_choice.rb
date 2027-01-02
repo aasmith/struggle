@@ -41,6 +41,10 @@ module Arbitrators
       [*reclaims, Instructions::Noop.new]
     end
 
+    def reason_to_leave_out(card)
+      "not in the discards"
+    end
+
     def reclaiming?(move)
       return false unless Instructions::ReclaimCard === move.instruction
 

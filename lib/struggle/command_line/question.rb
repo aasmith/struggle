@@ -227,11 +227,33 @@ module CommandLine
 
       ref = numbers.key(number) or unclear "There is no card #{number}"
 
-      chosen = by_card[ref] or unclear "#{name(ref)} can't be used right now"
+      chosen = by_card[ref] or return read_only(ref, letter)
 
       question = question_about(chosen, name(ref))
 
       letter.empty? ? question : question.answer(letter)
+    end
+
+    # Nothing can be done with the card, but the player can still read it, and find out why.
+    # The hand doesn't say, as there would be too much to read.
+
+    def read_only(ref, letter)
+      card  = game.cards.find_by_ref(ref)
+      title = "#{card.name} can't be used right now (#{reason_to_leave_out(card)})"
+
+      unclear title unless letter.empty?
+
+      UnusableCardQuestion.new(game, card, title: title)
+    end
+
+    # An event might have revealed the other player's hand, so those have numbers as well.
+
+    def reason_to_leave_out(card)
+      player = game.hint.player
+
+      return "in the #{player.opponent} hand" if game.hand(player.opponent).include?(card)
+
+      game.hint.reason_to_leave_out(card)
     end
 
     # Always shows the card before anything happens to it, even if there's only one thing to
@@ -255,6 +277,27 @@ module CommandLine
 
     def name(ref)
       game.cards.find_by_ref(ref).name
+    end
+
+  end
+
+  # Shows what is written on a card that can't be chosen. There's nothing to decide, so the
+  # player can only go back.
+
+  class UnusableCardQuestion < Question
+
+    attr_reader :about
+
+    def initialize(game, card, title:)
+      super(game, [], follows: true, title: title)
+
+      @about = card
+    end
+
+    private
+
+    def answer_for(text)
+      unclear "Type b to go back"
     end
 
   end

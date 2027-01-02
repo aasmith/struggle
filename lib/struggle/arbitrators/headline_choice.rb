@@ -33,6 +33,10 @@ module Arbitrators
       end
     end
 
+    def reason_to_leave_out(card)
+      "not a headline"
+    end
+
     def choosing_headline?(move)
       Instructions::ChooseHeadline === move.instruction
     end

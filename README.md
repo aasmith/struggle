@@ -51,8 +51,9 @@ both players can. Windows that are less than 40 tall only have the sides of it.
 
 The question is always at the bottom:
 
- * Choose a card by its number, and then what it's for. Both can be typed at once,
-   so `3i` uses the third card for influence.
+ * Choose a card by its number to read it, and then what it's for. Nothing happens to
+   it until then, and `b` goes back. Both can be typed at once, so `3i` uses the third
+   card for influence.
  * Choose a country by typing the start of its name, such as `west g`.
  * Place influence in several countries at once with `italy 2, poland`.
 

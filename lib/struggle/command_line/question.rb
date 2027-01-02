@@ -110,10 +110,10 @@ module CommandLine
     def answer(text)
       text = text.strip.downcase.squeeze(" ")
 
-      # There's nothing to decide if there is only one thing to do.
-      return [*moves, *@extra] if text.empty? && [*moves, *@extra].one?
-
       return Question.for(game) if @follows && [BACK, ""].include?(text)
+
+      # There's nothing to decide if there is only one thing to do.
+      return answer_for_only(*moves, *@extra) if text.empty? && [*moves, *@extra].one?
 
       unclear "Type one of the choices" if text.empty?
 
@@ -123,6 +123,10 @@ module CommandLine
     end
 
     private
+
+    def answer_for_only(move)
+      [move]
+    end
 
     # These are words, or have a letter, so that they don't get mixed up with a number.
 
@@ -183,8 +187,8 @@ module CommandLine
 
   end
 
-  # A card, by its number. If it can be used in more than one way, then that's the next
-  # question. Both can be answered at once, such as "3i" to use the third card for
+  # A card, by its number. The next question shows what is written on it, and asks what to
+  # do with it. Both can be answered at once, such as "3i" to use the third card for
   # influence.
 
   class CardQuestion < Question
@@ -225,13 +229,24 @@ module CommandLine
 
       chosen = by_card[ref] or unclear "#{name(ref)} can't be used right now"
 
-      return chosen if chosen.one? && letter.empty?
-
-      question = PurposeQuestion.new(
-        game, chosen, follows: true, title: "Use #{name(ref)} for what?"
-      )
+      question = question_about(chosen, name(ref))
 
       letter.empty? ? question : question.answer(letter)
+    end
+
+    # Always shows the card before anything happens to it, even if there's only one thing to
+    # do with it. Otherwise a player could play a card when they only wanted to read it.
+
+    def question_about(moves, name)
+      if moves.any? { |move| Instructions::PlayCard === move.instruction }
+        PurposeQuestion.new(game, moves, follows: true, title: "Use #{name} for what?")
+      else
+        confirm moves
+      end
+    end
+
+    def answer_for_only(move)
+      answer_for numbers.fetch(move.instruction.card_ref)
     end
 
     def by_card
@@ -486,8 +501,8 @@ module CommandLine
 
   # Shows a player what they are about to do, before it counts.
   #
-  # Return is enough for influence, as there can be a lot of it. Anything that rolls the
-  # die needs a "y", so that pressing return twice can't start a war.
+  # Return is enough for influence, as there can be a lot of it. A card, or anything that
+  # rolls the die, needs a "y", so that pressing return twice can't start a war.
 
   class ConfirmQuestion < Question
 
@@ -497,6 +512,12 @@ module CommandLine
 
     def help
       "Press return for yes" unless careful?
+    end
+
+    def about
+      instruction = moves.first.instruction
+
+      game.cards.find_by_ref(instruction.card_ref) if instruction.respond_to?(:card_ref)
     end
 
     def countries

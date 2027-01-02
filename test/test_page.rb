@@ -362,15 +362,19 @@ class PageTest < Struggle::Test
   def test_squeezed_question_that_is_too_long
     game = busy_game
 
+    move = Move.new(player: US, instruction: add_influence(US, "Italy"))
+
     question = CommandLine::ConfirmQuestion.new(
-      game, [], title: "Add 1 influence to #{"Somewhere " * 15}?"
+      game, [move], title: "Add 1 influence to #{"Somewhere " * 15}?"
     )
 
     *, first, second = page(game, question: question, size: [140, 35]).split("\n")
 
     assert first.start_with?("US: Add 1 influence to Somewhere")
     assert_equal 120, CommandLine::Text.size(first).ceil(-1)
-    assert_match(/\A  (Somewhere )+\?   y yes   b go back > \z/, second)
+    assert_match(
+      /\A  (Somewhere )+\?   Press return for yes   y yes   b go back > \z/, second
+    )
   end
 
   # Discards are listed with the question, so there can be a lot of choices.

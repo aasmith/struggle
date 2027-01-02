@@ -61,13 +61,45 @@ class QuestionsTest < Struggle::Test
     end
   end
 
-  def test_card_with_one_purpose_is_chosen_straight_away
+  # Typing its number is how to read a card, so that can't be enough to play it. Otherwise
+  # it would depend on which card it is.
+  def test_card_with_one_purpose_is_shown_first
     game = Game.new
     start_action_round game, USSR, holding: %w(Fidel AsiaScoring)
 
-    assert_moves ["Play Asia Scoring for the event"], game, "2"
+    question = ask(game, "2")
+
+    assert_equal "Use Asia Scoring for what?", question.title
+    assert_equal "AsiaScoring",                question.about.ref
+    assert_equal({ "e" => "the event", "b" => "go back" }, question.choices)
+
+    assert_moves ["Play Asia Scoring for the event"], game, "2", "e"
+
+    # Pressing return twice isn't a way to play it either.
+    ["b", ""].each { |back| assert_equal "Play a card", ask(game, "2", back).title }
+
+    # This can't be an accident.
     assert_moves ["Play Asia Scoring for the event"], game, "2e"
     assert_unclear "\"i\" isn't one of the choices", game, "2i"
+  end
+
+  def test_headline_is_shown_first
+    game = Game.new
+    give_cards game, USSR, "Fidel", "Comecon"
+    game.engine.add_work_item Arbitrators::HeadlineChoice.new(player: USSR)
+
+    question = ask(game, "2")
+
+    assert_equal "Headline Comecon?", question.title
+    assert_equal "Comecon",           question.about.ref
+    assert_equal({ "y" => "yes", "b" => "go back" }, question.choices)
+
+    assert_moves ["Headline Comecon"], game, "2", "y"
+    assert_moves ["Headline Comecon"], game, "2y"
+
+    assert_equal "Choose a headline", ask(game, "2", "b").title
+    assert_unclear "Type y or b", game, "2", ""
+    assert_unclear "Type y or b", game, "2i"
   end
 
   def test_space_race_has_to_be_confirmed
@@ -105,7 +137,9 @@ class QuestionsTest < Struggle::Test
     assert_equal %w(pass),         question.choices.keys
 
     assert_unclear "Asia Scoring can't be used right now", game, "1"
-    assert_moves ["Discard Duck and Cover"], game, "2"
+
+    assert_equal "Discard Duck and Cover?", ask(game, "2").title
+    assert_moves ["Discard Duck and Cover"], game, "2", "y"
   end
 
   def test_why_an_event_is_not_possible
@@ -173,11 +207,15 @@ class QuestionsTest < Struggle::Test
       game, "12e"
   end
 
-  def test_only_one_thing_to_do
+  # Return is enough to choose it, but not to play it.
+  def test_only_one_card
     game = Game.new
     start_action_round game, US, holding: %w(AsiaScoring)
 
-    assert_moves ["Play Asia Scoring for the event"], game, ""
+    assert_equal "Use Asia Scoring for what?", ask(game, "").title
+    assert_equal "Play a card",                ask(game, "", "").title
+
+    assert_moves ["Play Asia Scoring for the event"], game, "", "e"
   end
 
   # They aren't in a hand, so they have to be listed.
@@ -192,7 +230,8 @@ class QuestionsTest < Struggle::Test
     assert_empty question.card_refs
     assert_equal({ "2" => "Fidel", "3" => "Duck and Cover" }, question.choices)
 
-    assert_moves ["Play Duck and Cover for the event"], game, "3"
+    assert_equal "DuckAndCover", ask(game, "3").about.ref
+    assert_moves ["Play Duck and Cover for the event"], game, "3", "e"
   end
 
   # The numbers carry on from the player's own hand, so the same number can't mean two
@@ -209,8 +248,8 @@ class QuestionsTest < Struggle::Test
     assert_empty question.choices
 
     assert_unclear "Fidel can't be used right now", game, "1"
-    assert_moves ["Discard NATO from the US hand"],           game, "3"
-    assert_moves ["Discard Duck and Cover from the US hand"], game, "4"
+    assert_moves ["Discard NATO from the US hand"],           game, "3", "y"
+    assert_moves ["Discard Duck and Cover from the US hand"], game, "4", "y"
   end
 
   ## Influence

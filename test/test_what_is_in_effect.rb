@@ -57,6 +57,28 @@ class WhatIsInEffectTest < Struggle::Test
     ], effects(game)
   end
 
+  def test_space_race_bonuses
+    game = Game.new
+    4.times { game.space_race.advance(USSR) }
+
+    assert_equal [
+      "SPACE RACE",
+      "The USSR can make two attempts on the Space Race each turn.",
+      "The USSR can see its opponent's headline before choosing its own."
+    ], effects(game)
+
+    put_in_effect game, "Nato", by: US
+    put_in_effect game, "Containment", by: US
+
+    assert_equal ["IN EFFECT", "SPACE RACE", "THIS TURN"],
+      effects(game).grep(/\A[A-Z ]+\z/)
+
+    # Nobody has either of them once the US gets there.
+    4.times { game.space_race.advance(US) }
+
+    refute_includes effects(game), "SPACE RACE"
+  end
+
   def test_titles_stand_out
     game = Game.new
     put_in_effect game, "Nato", by: US

@@ -2,11 +2,21 @@ module CommandLine
 
   # Lists the cards that are in play right now, which both players know about: the events in
   # effect, and whatever is being played. Goes below the board, as there can be a lot of
-  # them in a long game.
+  # them in a long game. Also has the bonuses from the space race, as they matter in the
+  # same way.
 
   class InPlay
 
     TITLE = 11
+
+    # What the player with each bonus on the space race can do, in only a few words. See
+    # Effects for the rest.
+    BONUSES = {
+      SpaceRace::ANIMAL_IN_SPACE       => "2 attempts a turn",
+      SpaceRace::MAN_IN_EARTH_ORBIT    => "sees the %{opponent} headline first",
+      SpaceRace::EAGLE_BEAR_HAS_LANDED => "can discard a held card",
+      SpaceRace::SPACE_STATION         => "extra action round"
+    }
 
     def initialize(game, width:, style:)
       @game  = game
@@ -44,10 +54,11 @@ module CommandLine
 
     def lists
       lists = {
-        "PLAYING"   => playing,
-        "HEADLINES" => headlines,
-        "IN EFFECT" => @game.events_in_effect.map { |ref| name(ref) },
-        "THIS TURN" => this_turn
+        "PLAYING"    => playing,
+        "HEADLINES"  => headlines,
+        "IN EFFECT"  => @game.events_in_effect.map { |ref| name(ref) },
+        "SPACE RACE" => space_race,
+        "THIS TURN"  => this_turn
       }
 
       lists.reject { |_, items| items.empty? }.transform_values do |items|
@@ -70,6 +81,21 @@ module CommandLine
 
         "#{player}: #{status}" unless status == "none"
       end
+    end
+
+    # Only one player can have any, as they have to be ahead. So it only says who that is
+    # once.
+
+    def space_race
+      bonuses = BONUSES.select { |space, _| @game.space_race.bonus_holder(space) }
+
+      return [] if bonuses.empty?
+
+      player = @game.space_race.bonus_holder(bonuses.keys.first)
+
+      first, *rest = bonuses.values.map { |bonus| bonus % { opponent: player.opponent } }
+
+      ["#{player}: #{first}", *rest]
     end
 
     def this_turn

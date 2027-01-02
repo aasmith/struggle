@@ -258,7 +258,7 @@ class ScreenTest < Struggle::Test
   def test_nothing_in_play
     game = Game.new
 
-    ["PLAYING", "HEADLINES  ", "IN EFFECT", "THIS TURN"].each do |title|
+    ["PLAYING", "HEADLINES  ", "IN EFFECT", "SPACE RACE", "THIS TURN"].each do |title|
       refute_includes screen(game), title
     end
   end
@@ -273,6 +273,48 @@ class ScreenTest < Struggle::Test
     assert_includes screen(game), "IN EFFECT  Marshall Plan, NATO"
     assert_includes screen(game),
       "THIS TURN  US: Containment, USSR: Red Scare/Purge"
+  end
+
+  # Only while one of the players is ahead, as nobody has it otherwise.
+  def test_space_race_bonuses
+    game = Game.new
+
+    {
+      2 => "2 attempts a turn",
+      4 => "sees the %{opponent} headline first",
+      6 => "can discard a held card",
+      8 => "extra action round"
+    }.each do |position, bonus|
+      [US, USSR].each do |player|
+        race = game.space_race
+
+        (position - race.position(player)).times { race.advance(player) }
+
+        # The bonuses before this one are gone by now.
+        if race.position(player.opponent) < position
+          text = bonus % { opponent: player.opponent }
+
+          assert_match(/^SPACE RACE #{player}: #{text}$/, screen(game))
+        else
+          refute_includes screen(game), "SPACE RACE"
+        end
+      end
+    end
+  end
+
+  # They all belong to whoever is ahead.
+  def test_more_than_one_space_race_bonus
+    game = Game.new
+
+    4.times { game.space_race.advance(US) }
+    game.events_in_effect.add "Nato"
+    put_in_effect game, "Containment", by: US
+
+    assert_equal [
+      "IN EFFECT  NATO",
+      "SPACE RACE US: 2 attempts a turn, sees the USSR headline first",
+      "THIS TURN  US: Containment"
+    ], screen(game).lines(chomp: true).last(3)
   end
 
   def test_region_chosen_for_chernobyl

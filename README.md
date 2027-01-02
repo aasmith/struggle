@@ -79,14 +79,17 @@ what has happened in it so far.
 
 Running tests:
 
-`TESTOPTS=-p RUBYOPT=-w RAKEOPT=-q rake`
+`RUBYOPT=-w RAKEOPT=-q rake`
+
+This uses every core. Set `NCPU` to use fewer. Each test class runs on a single core, so
+give a slow test a class of its own.
 
 Add `-g` to `TESTOPTS` to get GC stats.
 Add `--profile` to `TESTOPTS` to show slowest tests.
 
 Running a test:
 
-`TESTOPTS=-p RUBYOPT=-w RAKEOPT=-q rake N=test_name`
+`RUBYOPT=-w RAKEOPT=-q rake N=test_name`
 
 Playing lots of random games, to look for moves that crash the game, leave it
 stuck, or break something that should always be true, such as every card being in

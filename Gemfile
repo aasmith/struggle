@@ -11,6 +11,7 @@ group :test do
   gem "test-unit"
   gem "minitest"
   gem "minitest-gcstats"
+  gem "minitest-parallel_fork"
   gem "minitest-profile"
   gem "minitest-proveit"
   gem "autotest"

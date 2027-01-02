@@ -38,18 +38,25 @@ class RandomPlayTest < Struggle::Test
             1..12
           end
 
-  def test_random_games_reach_an_ending
-    SEEDS.each do |seed|
-      random_game = RandomGame.new(seed)
-
-      begin
-        random_game.play
-      rescue => error
-        flunk random_game.describe(error)
-      end
-
-      assert random_game.finished?, "Game #{seed} stopped before the end"
+  # Each game has its own class, so that they can be played at the same time.
+  SEEDS.each do |seed|
+    game = Class.new(self) do
+      define_method(:test_reaches_an_ending) { play_until_the_end seed }
     end
+
+    const_set "Game#{seed}", game
+  end
+
+  def play_until_the_end(seed)
+    random_game = RandomGame.new(seed)
+
+    begin
+      random_game.play
+    rescue => error
+      flunk random_game.describe(error)
+    end
+
+    assert random_game.finished?, "Game #{seed} stopped before the end"
   end
 
   class RandomGame

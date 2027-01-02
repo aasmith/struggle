@@ -4,7 +4,7 @@ require "mutant/minitest/coverage"
 #
 # Tells mutant which tests to run for each mutation. That is all of them, as they take
 # less than a second, and a mistake in one class is often noticed by the test for
-# another. The random games are left out, as they are much slower.
+# another. Whole games are left out, as they are much slower.
 
 module CoversEverything
 
@@ -28,7 +28,7 @@ module CoversEverything
   # Called by mutant for every test class.
 
   def resolve_cover_expressions
-    return [] if %w(RandomPlayTest TypedGamesTest).include?(name)
+    return [] if name.start_with?("RandomPlayTest", "TypedGamesTest")
 
     CoversEverything.everything
   end

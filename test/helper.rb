@@ -1,6 +1,15 @@
+require "etc"
+
 require "minitest/autorun"
 require "minitest/proveit"
-require "minitest/pride"
+
+# Uses every core, by sharing out the test classes between a process for each of them.
+# Threads wouldn't help, as Ruby only runs one of those at a time.
+#
+# A class is never split up, so give a slow test one of its own. See TypedGamesTest.
+ENV["NCPU"] ||= Etc.nprocessors.to_s
+
+require "minitest/parallel_fork"
 
 require "struggle"
 

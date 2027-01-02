@@ -12,10 +12,13 @@ class TypedGamesTest < Struggle::Test
   # Terminal.app on a 14" MacBook Pro, in full screen with different sizes of font.
   WINDOWS = [[136, 36], [148, 39], [161, 43], [178, 51], [222, 63]]
 
+  # Each game has its own class, so that they can all be played at the same time.
   WINDOWS.each.with_index(1) do |(width, height), seed|
-    define_method "test_game_in_a_window_of_#{width}x#{height}" do
-      play_by_typing seed, width, height
+    game = Class.new(self) do
+      define_method(:test_every_screen) { play_by_typing seed, width, height }
     end
+
+    const_set "Window#{width}x#{height}", game
   end
 
   def play_by_typing(seed, width, height)

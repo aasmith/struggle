@@ -84,8 +84,12 @@ Running tests:
 This uses every core. Set `NCPU` to use fewer. Each test class runs on a single core, so
 give a slow test a class of its own.
 
-Add `-g` to `TESTOPTS` to get GC stats.
-Add `--profile` to `TESTOPTS` to show slowest tests.
+Finding the slowest tests, and the ones that allocate the most objects. Both of these have
+to be on a single core:
+
+`NCPU=1 A=-v rake | sort -t= -k2 -rn | head`
+
+`NCPU=1 A=-g rake`
 
 Running a test:
 

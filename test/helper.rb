@@ -2,14 +2,22 @@ require "etc"
 
 require "minitest/autorun"
 require "minitest/proveit"
+require "minitest/gcstats"
 
 # Uses every core, by sharing out the test classes between a process for each of them.
 # Threads wouldn't help, as Ruby only runs one of those at a time.
 #
 # A class is never split up, so give a slow test one of its own. See TypedGamesTest.
+#
+# With NCPU=1 the tests run one at a time, in this process and without any threads. That's
+# for measuring them, as they would get in each other's way otherwise.
 ENV["NCPU"] ||= Etc.nprocessors.to_s
 
-require "minitest/parallel_fork"
+if ENV["NCPU"] == "1"
+  Minitest.parallel_executor = nil
+else
+  require "minitest/parallel_fork"
+end
 
 require "struggle"
 

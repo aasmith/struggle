@@ -43,13 +43,9 @@ Clone the project from github:
 
 `bin/struggle`
 
-The terminal should be at least 136 wide and 36 tall. The log of what has happened
-is next to the map if it's 177 or wider.
+Starts an interactive terminal-based game.
 
-A red or blue frame means that only the USSR or the US should be looking. Without one,
-both players can. Windows that are less than 40 tall only have the sides of it.
-
-The question is always at the bottom:
+The player action input at the bottom works thusly:
 
  * Choose a card by its number to read it, and then what it's for. Nothing happens to
    it until then, and `b` goes back. Both can be typed at once, so `3i` uses the third
@@ -57,7 +53,7 @@ The question is always at the bottom:
  * Choose a country by typing the start of its name, such as `west g`.
  * Place influence in several countries at once with `italy 2, poland`.
 
-These can be typed instead of an answer. `?` lists them:
+These can be typed instead of an action input . `?` lists them:
 
  * `hand` shows your hand, with what is written on each card.
  * `card nato` shows any card, by the start of its name. `card 3` is the third one in
@@ -68,12 +64,7 @@ These can be typed instead of an answer. `?` lists them:
  * `undo` takes back the latest move. That also works before the other player presses
    return to see their hand. Once somebody has learned something from it, such as what
    was rolled, you both have to agree. The dice are different after that.
- * `quit` stops playing. Start it again to continue, or to choose between the games that
-   aren't finished. Closing the window does the same.
-
-Every game is kept in the `games` folder, including the cards that each player had. If one
-of the rules is fixed, then a game can only be continued if that makes no difference to
-what has happened in it so far.
+ * `quit` stops playing. The game is persisted.
 
 ### Developers
 

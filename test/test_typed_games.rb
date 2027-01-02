@@ -27,7 +27,7 @@ class TypedGamesTest < Struggle::Test
       assert_operator lines.size,            :<=, height, screen
       assert_operator lines.map(&:size).max, :<=, width,  screen
 
-      assert_hands_are_secret session.game, screen
+      assert_hands_are_secret session, screen
     end
 
     file = StringIO.new
@@ -49,11 +49,15 @@ class TypedGamesTest < Struggle::Test
 
   # Nobody's hand is shown while the keyboard is being passed, and after that it's only the
   # one for whoever is deciding. There can be a frame in front of it.
-  def assert_hands_are_secret(game, screen)
+  def assert_hands_are_secret(session, screen)
+    game  = session.game
     shown = screen.scan(/^ *(US|USSR) HAND/).flatten
 
     if screen.lines.last.start_with?("Press return")
       assert_empty shown
+    elsif session.question.about && shown.empty?
+      # The text of a card can take its place, if there isn't room for both.
+      assert_includes screen, session.question.about.description.split.first(3).join(" ")
     else
       player   = game.hint.player
       revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?

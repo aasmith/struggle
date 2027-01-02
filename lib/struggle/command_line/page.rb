@@ -61,7 +61,8 @@ module CommandLine
     end
 
     # The log gets whatever is left, which matters more than empty lines do. If there still
-    # isn't enough room, then everything is squeezed together.
+    # isn't enough room, then what is written on a card that has been chosen matters more
+    # than the rest of the hand, or the events. Otherwise everything is squeezed together.
     #
     # As a last resort the map is left out. That only happens in a short window, when there
     # are a lot of discards to choose from.
@@ -69,12 +70,16 @@ module CommandLine
     def below
       hands  = hands(@window.width)
       events = screen.in_play.lines
+      short  = screen.in_play.short_lines
       bottom = [*question, PROMPT]
 
+      about_card = [[short, with_prompt(question), 0], [[], with_prompt(question), 0]]
+
       [
-        [["", *events, "", *hands, ""],    ["", *bottom], LOG_HEIGHT],
-        [[*events, *hands],                bottom,        0],
-        [[*screen.in_play.short_lines, *hands], squeezed, 0]
+        [["", *events, "", *hands, ""], ["", *bottom], LOG_HEIGHT],
+        [[*events, *hands], bottom, 0],
+        *(about_card if description.any?),
+        [[*short, *hands], squeezed, 0]
       ].each do |top, bottom, minimum|
         spare = @window.height - screen.map.size - top.size - bottom.size
 
@@ -84,7 +89,7 @@ module CommandLine
       [*events, *hands, *question, %(Type "map" to see the map), PROMPT]
     end
 
-    # The question and the choices, with the prompt at the end of the last line.
+    # The question and the choices, next to each other.
 
     def squeezed
       width = @window.width - TYPING
@@ -93,7 +98,13 @@ module CommandLine
         Text.size(item) > width ? Text.wrap(item, width) : [item]
       end
 
-      *lines, last = Text.flow(items, width, gap: GAP)
+      with_prompt Text.flow(items, width, gap: GAP)
+    end
+
+    # Puts the prompt at the end of the last line, instead of on its own.
+
+    def with_prompt(lines)
+      *lines, last = lines
 
       [*lines, "#{last} #{PROMPT}"]
     end
@@ -125,8 +136,17 @@ module CommandLine
     def question
       [
         *Text.wrap(title.join(GAP), @window.width),
+        *description,
         *Text.flow(choices, @window.width, gap: GAP)
       ]
+    end
+
+    # What is written on the card that the question is about, if there is one.
+
+    def description
+      card = @question.about
+
+      card ? Text.wrap(card.description, @window.width, indent: 0) : []
     end
 
     def title

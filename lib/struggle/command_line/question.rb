@@ -73,6 +73,11 @@ module CommandLine
       []
     end
 
+    # The card that the question is about, so that the player can read it.
+
+    def about
+    end
+
     # The cards that could be an answer, to point them out in the hand.
 
     def card_refs
@@ -233,6 +238,10 @@ module CommandLine
       end
 
       { **purposes, **super }
+    end
+
+    def about
+      game.cards.find_by_ref(moves.first.instruction.card_ref)
     end
 
     # What the card is worth, and anything else that might change the player's mind.

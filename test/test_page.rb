@@ -145,9 +145,86 @@ class PageTest < Struggle::Test
 
     assert_equal [
       "US: Use Fidel for what?   2 ops. The USSR event happens as well",
+      *CommandLine::Text.wrap(question.about.description, 148, indent: 0),
       "i influence   s the space race   e the event   b go back",
       "> "
-    ], page(game, question: question).split("\n").last(3)
+    ], page(game, question: question).split("\n").drop_while { |line| line !~ /^US: / }
+  end
+
+  # What is written on the card matters more than the rest of the hand or the events, once it
+  # has been chosen. The map matters more than any of them.
+  def test_text_of_the_card_that_was_chosen
+    game = Game.new
+    put_in_effect game, "Nato", by: US
+    start_action_round game, US, holding: %w(Fidel)
+
+    question = CommandLine::Question.for(game).answer("1")
+
+    # This takes up four lines, which is as long as any of them are.
+    question.define_singleton_method(:about) do
+      Card.new(description: ("What it says. " * 36).strip)
+    end
+
+    parts = {
+      map: "CENTRAL AMERICA", events: "IN EFFECT", hand: "US HAND", text: "What it says."
+    }
+
+    {
+      50 => %i(map events hand text),
+      40 => %i(map events hand text),
+      39 => %i(map events text),
+      37 => %i(map events text),
+      36 => %i(map text),
+      35 => %i(map events hand)
+    }.each do |height, shown|
+      screen = page(game, size: [132, height], question: question)
+
+      assert_equal shown, parts.select { |_, part| screen.include?(part) }.keys,
+        "#{height}\n#{screen}"
+
+      assert_operator screen.split("\n").size, :<=, height
+    end
+  end
+
+  # There isn't even a line for the prompt, so it goes after the choices.
+  def test_text_of_a_card_in_a_short_window
+    game = Game.new
+    put_in_effect game, "Nato", by: US
+    start_action_round game, US, holding: %w(Fidel)
+
+    question = CommandLine::Question.for(game).answer("1")
+
+    question.define_singleton_method(:about) do
+      Card.new(description: ("What it says. " * 36).strip)
+    end
+
+    _, *text, choices = page(game, size: [132, 36], question: question).split("\n").last(6)
+
+    assert_equal 4, text.size
+    assert text.all? { |line| line.start_with?(/\S/) }, "Should all line up"
+    assert choices.end_with?("b go back > ")
+  end
+
+  # However long it is, it's always there in a window that the game is meant for.
+  def test_text_of_every_card_fits
+    game = busy_game
+    plain = CommandLine::Style.new(enabled: false)
+
+    # There's a frame around it as well.
+    window = CommandLine::Frame.new(
+      US, window: CommandLine::Window.new(136, 36), style: plain
+    ).inside
+
+    game.cards.each do |card|
+      question = CommandLine::Question.for(game).answer("1")
+      question.define_singleton_method(:about) { card }
+
+      screen = page(game, size: [window.width, window.height], question: question)
+
+      assert_includes screen.split.join(" "), card.description, card.name
+      assert_includes screen, "CENTRAL AMERICA", card.name
+      assert_operator screen.split("\n").size, :<=, window.height, card.name
+    end
   end
 
   def test_message_is_shown_instead_of_the_help
@@ -229,11 +306,10 @@ class PageTest < Struggle::Test
       "US: Play a card   Type the number of a card > "
     ], below_map(busy_game, size: [140, 34])
 
-    assert_equal [
-      "US: Use Fidel for what?   3 modified ops. The USSR event happens as well   " \
-        "i influence   s the space race   e the event",
-      "b go back > "
-    ], below_map(busy_game, "1", size: [140, 35]).last(2)
+    assert_equal(
+      "i influence   s the space race   e the event   b go back > ",
+      below_map(busy_game, "1", size: [140, 35]).last
+    )
   end
 
   # A question can be longer than the window, such as with influence in lots of countries.

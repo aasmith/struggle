@@ -231,7 +231,11 @@ class GameLogTest < Struggle::Test
 
     lines = lines_from(game) { score_asia game }
 
-    assert_equal ["Both sides draw in scoring Asia"], lines
+    assert_equal [
+      "  US scores nothing in Asia.",
+      "USSR scores nothing in Asia.",
+      "Both sides draw in scoring Asia"
+    ], lines
   end
 
   def assert_says(game, line, &block)

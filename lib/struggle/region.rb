@@ -69,28 +69,25 @@ class Region
     end
   end
 
-  def score(presence:, domination:, control:)
-    scores = { US => 0, USSR => 0 }
+  # What the superpower scores, in parts. The +rewards+ are for reaching each level.
 
-    rewards = {
-      presence:   presence,
-      domination: domination,
-      control:    control,
-      none:       0
-    }
+  def points(superpower, **rewards)
+    level = level(superpower)
 
-    scores.each_key do |superpower|
-      scores[superpower] += rewards[level(superpower)]
-      scores[superpower] += controlled_battlegrounds(superpower).size
-      scores[superpower] += enemy_adjacency(superpower).size
-    end
+    Points.new(
+      level,
+      level == :none ? 0 : rewards.fetch(level),
+      controlled_battlegrounds(superpower),
+      enemy_adjacency(superpower)
+    )
+  end
 
-    winner, winner_score = scores.max_by { |player, score| score }
-    _,      loser_score  = scores.min_by { |player, score| score }
+  # Who gets the points for this region, and how many. Nil if it's a draw.
 
-    if winner_score != loser_score
-      VpReward.new(winner, winner_score - loser_score)
-    end
+  def score(**rewards)
+    us, ussr = [US, USSR].map { |superpower| points(superpower, **rewards).total }
+
+    VpReward.new(us > ussr ? US : USSR, (us - ussr).abs) unless us == ussr
   end
 
   def controlled?
@@ -102,5 +99,14 @@ class Region
   end
 
   VpReward = Struct.new(:player, :amount)
+
+  # Each battleground is worth a point, and so is each country that is next to the other
+  # superpower.
+
+  Points = Struct.new(:level, :for_level, :battlegrounds, :next_to_enemy) do
+    def total
+      for_level + battlegrounds.size + next_to_enemy.size
+    end
+  end
 
 end

@@ -41,26 +41,53 @@ module Instructions
 
       else
 
-        vp_award = region.score(**VP_REWARDS.fetch(region_name))
+        rewards  = VP_REWARDS.fetch(region_name)
+        vp_award = region.score(**rewards)
+
+        [US, USSR].each do |player|
+          log explain(player, region.points(player, **rewards))
+        end
 
         if vp_award
           instructions << Instructions::AwardVictoryPoints.new(
             player: vp_award.player,
             amount: vp_award.amount
           )
-
-          log "%s gets %s VP in #{region_name}" % [
-            vp_award.player, vp_award.amount
-          ]
-
         else
           log "Both sides draw in scoring #{region_name}"
-
         end
       end
 
       instructions.push(*modifiers.flat_map(&:after_scoring))
       instructions
+    end
+
+    # Says what a player scores and why, such as "US scores 4 in Asia: 3 for presence, 1
+    # for a battleground (Japan)."
+
+    def explain(player, points)
+      return "%4s scores nothing in %s." % [player, region_name] if points.total.zero?
+
+      parts = [
+        "#{points.for_level} for #{points.level}",
+        *explain_countries(points.battlegrounds, "a battleground", "battlegrounds"),
+        *explain_countries(
+          points.next_to_enemy, "a country next to the #{player.opponent}",
+                                "countries next to the #{player.opponent}"
+        )
+      ]
+
+      "%4s scores %s in %s: %s." % [player, points.total, region_name, parts.join(", ")]
+    end
+
+    # Each of them is worth a point. Nil if there aren't any.
+
+    def explain_countries(countries, one, many)
+      return if countries.empty?
+
+      "%s for %s (%s)" % [
+        countries.size, countries.one? ? one : many, countries.map(&:name).join(", ")
+      ]
     end
 
     # The countries in the region, after any events have changed how they should

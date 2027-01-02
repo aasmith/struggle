@@ -52,6 +52,10 @@ class InstructionTests::ScoreRegionTest < Struggle::Test
       @battleground  = battleground
     end
 
+    def name
+      "Somewhere"
+    end
+
     def battleground?
       @battleground
     end

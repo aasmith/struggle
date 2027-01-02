@@ -376,6 +376,30 @@ class GameRecordTest < Struggle::Test
     assert_equal({ "undo" => "Add 2 influence to Hungary" }, lines.last)
   end
 
+  # The same words as in the log, as the move itself could be a secret.
+  def test_lines_about_the_latest_move
+    accept USSR, add_influence(USSR, "Poland", 6)
+
+    assert_equal 1, @record.latest_lines.size
+    assert_match(/6 USSR influence added -> Poland/, @record.latest_lines.first)
+
+    accept US,   add_influence(US, "Italy", 7)
+    accept USSR, headline(USSR)
+
+    assert_equal ["USSR has chosen a headline"], @record.latest_lines
+
+    [@record, continue].each do |record|
+      record.undo
+
+      assert_match(/7 +US influence added -> Italy/, record.latest_lines.first)
+
+      record.undo
+
+      assert_equal 1, record.latest_lines.size
+      assert_match(/Poland/, record.latest_lines.first)
+    end
+  end
+
   def test_undo_everything
     accept USSR, add_influence(USSR, "Poland", 6)
     accept US,   add_influence(US, "Italy", 7)

@@ -27,6 +27,8 @@ module CommandLine
       @window = window
       @style  = style
 
+      @takebacks = Takebacks.new(record)
+
       # How much of the log each player has had the chance to read.
       @read = { US => 0, USSR => 0 }
     end
@@ -38,9 +40,12 @@ module CommandLine
     def play
       @output.print ENTER
 
-      ask while game.hint
+      # Carries on if the move that ended the game was taken back.
+      loop do
+        ask while game.hint
 
-      show_ending
+        break if show_ending
+      end
     rescue Quit, Interrupt
       # Nothing to do. Every move so far is in the record.
     ensure
@@ -51,9 +56,11 @@ module CommandLine
 
     # Asks until there's an answer, and then makes the moves. One answer can be for more
     # than one move, and the game might need something from the other player in between.
+    #
+    # If a move is taken back then the game is waiting for something else, so it stops.
 
     def ask
-      hand_over unless @player == game.hint.player
+      return unless @player == game.hint.player || hand_over
 
       @question = Question.for(game)
       message   = nil
@@ -63,19 +70,21 @@ module CommandLine
 
         begin
           message   = nil
-          @question = answer(@question)
+          @question = answer(@question) or return
         rescue Question::Unclear => error
           message = error.message
         end
       end
 
-      @question.each { |move| record.accept(move) }
+      @question.each { |move| @takebacks.make(move) }
     end
 
     # Has the player's hand, so there's a frame around it. That goes for everything that the
     # other player shouldn't see.
 
     def show_page(message)
+      @takebacks.shown_to @player
+
       frame = Frame.new(@player, window: @window.call, style: @style)
 
       page = Page.new(
@@ -85,10 +94,14 @@ module CommandLine
       show frame.around(page)
     end
 
+    # What the player typed leads to some moves, or another question. Nil if they took back a
+    # move instead.
+
     def answer(question)
       text = read
 
       case text.strip.downcase
+      when "undo"    then return if undo
       when "log"     then show_log
       when "map"     then show_map
       when "effects" then show_effects
@@ -156,8 +169,34 @@ module CommandLine
       end
     end
 
+    # Takes back the latest move, once the player has seen which one it is. Returns true if
+    # they did.
+    #
+    # Only says what is in the log, as the move might be for a headline. Both players could
+    # be looking at the screen.
+
+    def undo
+      problem = @takebacks.problem
+
+      raise Question::Unclear, problem if problem
+
+      show Notice.new(
+        "Take back the latest move?", record.latest_lines,
+        prompt: "Type y to take it back, or press return to keep it",
+        window: @window.call, style: @style
+      )
+
+      return false unless read.strip.downcase == "y"
+
+      @takebacks.take_back
+      true
+    end
+
     # Shows what happened since the player last decided something, which both of them can
     # see. Their hand comes after this.
+    #
+    # Returns false if the other player took back their move instead, as it's often the last
+    # point of influence that ends their turn.
 
     def hand_over
       @read[@player] = log_size if @player
@@ -165,14 +204,39 @@ module CommandLine
       @player = game.hint.player
 
       news = game.game_log.lines.drop(@read[@player])
+      news = ["The latest move was taken back."] if news.empty?
 
-      show Notice.new(
+      show_to_both(
         "It's the #{@player}'s turn to decide", news,
-        prompt: "Press return when only the #{@player} can see the screen",
-        window: @window.call, style: @style
+        prompt: "Press return when only the #{@player} can see the screen"
       )
+    end
 
-      read
+    # Waits until one of the players presses return. They can also take back the latest
+    # move, which returns false. Then it's up to the next screen whose turn it is.
+
+    def show_to_both(title, lines, prompt:)
+      message = nil
+
+      loop do
+        show Notice.new(
+          title, lines, prompt: prompt, message: message, window: @window.call,
+          style: @style
+        )
+
+        return true unless read.strip.downcase == "undo"
+
+        begin
+          message = nil
+
+          if undo
+            @player = nil
+            return false
+          end
+        rescue Question::Unclear => error
+          message = error.message
+        end
+      end
     end
 
     # The whole log, starting from the end.
@@ -195,15 +259,16 @@ module CommandLine
       end
     end
 
+    # Returns false if the move that ended it was taken back, such as starting a nuclear war
+    # by mistake.
+
     def show_ending
       winner = game.victory.winner
 
-      show Notice.new(
+      show_to_both(
         winner ? "The #{winner} wins" : "It's a draw", game.game_log.lines,
-        prompt: "Press return to finish", window: @window.call, style: @style
+        prompt: "Press return to finish"
       )
-
-      read
     end
 
     def log_size

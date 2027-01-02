@@ -305,6 +305,111 @@ class SessionTest < Struggle::Test
     end
   end
 
+  ## Taking back a move
+
+  def test_undo
+    *, asking, question = screens("", "poland 2", "", " UNDO ", " Y ", size: [161, 43])
+
+    # Doesn't have a frame, as it only says what is in the log.
+    assert_includes asking, "Take back the latest move?"
+    assert_match(/^2 USSR influence added -> Poland/, asking)
+    assert asking.end_with?("Type y to take it back, or press return to keep it > ")
+
+    # The same player carries on, so the keyboard isn't passed.
+    assert_includes question, "USSR: Add influence (6 left)"
+  end
+
+  def test_undo_is_only_a_question
+    ["", "n", "yes?"].each do |answer|
+      *, question = screens("", "poland 2", "", "undo", answer)
+
+      assert_includes question, "USSR: Add influence (4 left)"
+    end
+  end
+
+  # The last point of influence ends a turn by itself, so this is where a player notices
+  # their mistake. The other one hasn't pressed return yet.
+  def test_undo_while_passing_the_keyboard
+    record = GameRecord.new(StringIO.new, seed: 1)
+
+    *, passing, asking, waiting, question =
+      screens("", "poland 6", "", " UNDO ", "y", "", record: record)
+
+    assert_includes passing, "It's the US's turn to decide"
+    assert_match(/^6 USSR influence added -> Poland/, asking)
+
+    # Somebody else might be looking at the screen by now.
+    assert_includes waiting, "It's the USSR's turn to decide"
+    assert_includes waiting, "The latest move was taken back."
+    refute_includes waiting, "HAND"
+
+    assert_includes question, "USSR: Add influence (6 left)"
+    assert_influence record.game, "Poland"
+  end
+
+  def test_undo_that_is_not_possible
+    *, question = screens("", "undo")
+
+    assert_includes question,
+      "USSR: Add influence (6 left)   There is nothing to take back."
+
+    *, question = screens("", "poland 6", "", "", "undo")
+
+    assert_includes question, "US: Add influence (7 left)   You can't take that back, as " \
+      "the US has already seen it."
+
+    # Still waiting for the same player.
+    *, waiting = screens("undo")
+
+    assert_includes waiting, "It's the USSR's turn to decide"
+    assert_includes waiting, "There is nothing to take back.\nPress return when only"
+  end
+
+  # A headline is a secret, and the other player could be looking at this screen.
+  def test_undo_does_not_give_away_a_headline
+    record = GameRecord.new(StringIO.new, seed: 1)
+
+    *, asking = screens("", "poland 6", "", "", "italy 7", "", "", "1y", "undo",
+                        record: record)
+
+    assert_match(/^USSR has chosen a headline$/, asking)
+    refute_includes asking, record.game.headlines.get(USSR).name
+  end
+
+  # Such as starting a nuclear war by mistake.
+  def test_undo_the_end_of_the_game
+    record = GameRecord.new(StringIO.new, seed: 1)
+
+    # The next move ends it.
+    record.game.hint
+    record.game.define_singleton_method(:accept) do |move|
+      super(move)
+      engine.halt
+    end
+
+    *, ending, asking, waiting, question =
+      screens("", "poland 2", "", "undo", "y", "", record: record)
+
+    assert_includes ending, "It's a draw"
+    assert_includes asking, "Take back the latest move?"
+    assert_includes waiting, "It's the USSR's turn to decide"
+    assert_includes question, "USSR: Add influence (6 left)"
+  end
+
+  # It's in the file, so it's still undone when the game is continued.
+  def test_undo_is_kept
+    file = StringIO.new
+
+    play "", "poland 2", "", "undo", "y", "hungary 3", "",
+      record: GameRecord.new(file, seed: 1)
+
+    file.rewind
+    game = GameRecord.continue(file).game
+
+    assert_influence game, "Poland"
+    assert_influence game, "Hungary", ussr: 3
+  end
+
   # The same as quitting, which is what Ctrl-D does.
   def test_end_of_the_input
     assert play("").end_with?("\e[?1049l")

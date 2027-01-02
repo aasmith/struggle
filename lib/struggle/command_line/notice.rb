@@ -19,11 +19,14 @@ module CommandLine
 
     attr_reader :hidden
 
-    def initialize(title, lines, prompt:, window:, style:)
-      @title  = title
-      @prompt = prompt
-      @style  = style
-      @width  = window.width
+    # Use +message+ to tell the players what was wrong with the last thing that they typed.
+
+    def initialize(title, lines, prompt:, window:, style:, message: nil)
+      @title   = title
+      @prompt  = prompt
+      @message = message
+      @style   = style
+      @width   = window.width
 
       height = window.height - AROUND
       log    = LogView.new(lines, style: style)
@@ -36,7 +39,7 @@ module CommandLine
       [
         @style.apply(:heading, @title.ljust(@width)),
         hidden.zero? ? "" : @style.apply(:faint, "#{hidden} earlier lines"),
-        *@shown, "", "#{@prompt} > "
+        *@shown, @message ? @style.apply(:warning, "#{@message}.") : "", "#{@prompt} > "
       ].join("\n")
     end
 

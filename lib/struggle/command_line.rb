@@ -22,6 +22,7 @@ require "struggle/command_line/page"
 require "struggle/command_line/frame"
 require "struggle/command_line/notice"
 require "struggle/command_line/effects"
+require "struggle/command_line/takebacks"
 require "struggle/command_line/session"
 
 require "struggle/command_line/saved_games"

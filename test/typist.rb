@@ -11,7 +11,7 @@ class Typist
   MAX_ANSWERS = 20_000
 
   NONSENSE = ["", "junk 7", "0", "-1", "99", "x9", ",", "1 2 3", "3z", "italy to", "b",
-              "log", "map", "effects", "hand", "card", "card 1", "card nato"]
+              "log", "map", "effects", "hand", "card", "card 1", "card nato", "undo", "undo"]
 
   attr_accessor :session
   attr_reader   :output
@@ -47,7 +47,13 @@ class Typist
   end
 
   def answer(screen)
-    return "b" if Typist.waiting?(screen)
+    return %w(y n).sample(random: @rng) if screen.lines.last.start_with?("Type y to take")
+
+    # Can also take back a move while the keyboard is being passed.
+    if Typist.waiting?(screen)
+      return @rng.rand(10).zero? ? "undo" : "b"
+    end
+
     return NONSENSE.sample(random: @rng) if @rng.rand(12).zero?
 
     answer_to(session.question)

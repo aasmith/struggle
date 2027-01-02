@@ -68,9 +68,19 @@ class GameRecord
     @moves = []
     @game  = Game.new(rng: Random.new(seed))
 
+    # How long the log was before the latest move.
+    @log_size = 0
+
     write version: VERSION, seed: seed
 
     game.start
+  end
+
+  # What the log says about the latest move, and everything that it led to. Both players can
+  # see this, unlike the move itself. It could be for a headline that is still a secret.
+
+  def latest_lines
+    game.game_log.lines.drop(@log_size)
   end
 
   # Makes a move. It's written first, so if the game crashes then the record shows which
@@ -82,6 +92,8 @@ class GameRecord
     line = { **self.class.to_h(move), text: game.describe(move) }
 
     write(**line)
+
+    @log_size = game.game_log.lines.size
 
     game.accept(move)
 
@@ -109,7 +121,7 @@ class GameRecord
 
     write undo: latest["text"]
 
-    @game, @moves = record.game, record.moves
+    @game, @moves, @log_size = record.game, record.moves, record.log_size
 
     latest
   end
@@ -209,6 +221,10 @@ class GameRecord
   def repeat_move(line, number)
     move = self.class.from_h(line)
     turn = game.turn.number
+
+    game.hint
+
+    @log_size = game.game_log.lines.size
 
     game.accept move
 
@@ -318,6 +334,10 @@ class GameRecord
 
     raise Invalid, "#{name.inspect} isn't an instruction"
   end
+
+  protected
+
+  attr_reader :log_size
 
   private
 

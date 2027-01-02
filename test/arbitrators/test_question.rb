@@ -141,6 +141,48 @@ class ArbitratorTests::QuestionTest < Struggle::Test
     assert_asks "Remove USSR influence (3 left)", game
   end
 
+  # Otherwise a player only finds out when they try to use more in the same country.
+  def test_limits_on_influence
+    {
+      { limit_per_country: 1 } => "3 left, 1 per country",
+      { limit_per_country: 2 } => "3 left, up to 2 per country",
+      { total_countries: 1 }   => "3 left, in one country",
+      { total_countries: 2 }   => "3 left, in up to 2 countries",
+
+      { limit_per_country: 2, total_countries: 2 } =>
+        "3 left, up to 2 per country, in up to 2 countries",
+
+      # There isn't enough influence to go over these.
+      { limit_per_country: 3 } => "3 left",
+      { total_countries: 3 }   => "3 left"
+    }.each do |limits, left|
+      choices = { player: US, influence: USSR, country_names: %w(Poland Hungary),
+                  total_influence: 3, **limits }
+
+      assert_asks "Add influence (#{left})",
+        game_with(Arbitrators::AddInfluence.new(**choices))
+
+      game = game_with(Arbitrators::RemoveInfluence.new(**choices))
+      game.countries.find("Poland").add_influence(USSR, 3)
+
+      assert_asks "Remove USSR influence (#{left})", game
+    end
+  end
+
+  # It still matters for the last one, as it can't go in the same country again.
+  def test_limits_stay_until_the_end
+    game = Game.new
+    play_event game, "Decolonization"
+
+    assert_asks "Add influence (4 left, 1 per country)", game
+
+    %w(Burma Angola Zaire).each do |country_name|
+      assert_move_accepted game, USSR, add_influence(USSR, country_name)
+    end
+
+    assert_asks "Add influence (1 left, 1 per country)", game
+  end
+
   def test_influence_from_operations
     game = Game.new
     start_action_round game, US, holding: %w(Nato)
@@ -178,7 +220,7 @@ class ArbitratorTests::QuestionTest < Struggle::Test
     game.countries.find("Poland").add_influence(USSR, 1)
     play_event game, "DeStalinization"
 
-    assert_asks "Move influence (4 left)", game
+    assert_asks "Move influence (4 left, up to 2 to each country)", game
   end
 
   ## Anything that rolls the die
@@ -222,11 +264,11 @@ class ArbitratorTests::QuestionTest < Struggle::Test
     play_event game, "WarsawPactFormed"
 
     assert_asks "Remove all US influence from a country (4 left), or " \
-      "Add influence (5 left)", game
+      "Add influence (5 left, up to 2 per country)", game
 
     assert_move_accepted game, USSR, add_influence(USSR, "Poland")
 
-    assert_asks "Add influence (4 left)", game
+    assert_asks "Add influence (4 left, up to 2 per country)", game
   end
 
   # Junta has a realignment for each region, but that's the same question.

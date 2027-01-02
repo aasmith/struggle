@@ -45,7 +45,9 @@ module Arbitrators
     end
 
     def question
-      "Move influence (%s left)" % @remaining_influence
+      "Move influence (%s left, up to %s to each country)" % [
+        @remaining_influence, limit_per_country
+      ]
     end
 
     def describe_passing

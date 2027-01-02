@@ -67,6 +67,25 @@ module Arbitrators
         (total_countries.nil? || (affected_countries | names).size <= total_countries)
     end
 
+    # Says how much influence there is to change, and any limit on where, such as "3 left, 1
+    # per country". Leaves out a limit if there was never enough influence to go over it.
+
+    def describe_what_is_left
+      left = ["%s left" % remaining_influence]
+
+      if limit_per_country && limit_per_country < total_influence
+        left << (limit_per_country == 1 ? "1 per country" :
+                                          "up to %s per country" % limit_per_country)
+      end
+
+      if total_countries && total_countries < total_influence
+        left << (total_countries == 1 ? "in one country" :
+                                        "in up to %s countries" % total_countries)
+      end
+
+      left.join(", ")
+    end
+
     # The kind of instruction that changes the influence. Each subclass has its own.
 
     def instruction_class

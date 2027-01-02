@@ -5,7 +5,7 @@ module Arbitrators
     needs :countries
 
     def question
-      "Remove %s influence (%s left)" % [influence, remaining_influence]
+      "Remove %s influence (%s)" % [influence, describe_what_is_left]
     end
 
     def describe_passing

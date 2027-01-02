@@ -3,9 +3,9 @@ module Instructions
   # Advance player on the space race by amount. Only collect the VP
   # award on the final square. Stops at the end of the track.
   #
-  # Nothing happens on reaching a space that has a bonus. Who has the bonus is
-  # worked out from where the players are, when it is needed. See
-  # SpaceRace#bonus?.
+  # Nothing happens on reaching a space that has a bonus, apart from saying what
+  # it's for. Who has the bonus is worked out from where the players are, when it
+  # is needed. See SpaceRace#bonus?.
 
   class AdvanceSpaceRace < Instruction
 
@@ -38,6 +38,8 @@ module Instructions
           space_race.position_name(player),
           space_race.position(player)
         ]
+
+        explain_bonus
       end
 
       reward = VP_REWARDS[space_race.position(player)]
@@ -49,6 +51,20 @@ module Instructions
       end
 
       instructions
+    end
+
+    # Says what the player gets for reaching this space, or what their opponent loses by
+    # not being the only one there any more.
+
+    def explain_bonus
+      space = space_race.position(player)
+      bonus = SpaceRace::BONUSES[space] or return
+
+      if space_race.bonus?(player, space)
+        log "Until the #{player.opponent} gets there too, the #{player} can #{bonus}."
+      else
+        log "The #{player.opponent} can no longer #{bonus}."
+      end
     end
 
     VpReward = Struct.new(:first, :second) do

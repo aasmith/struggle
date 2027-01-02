@@ -23,6 +23,15 @@ class SpaceRace
   EAGLE_BEAR_HAS_LANDED = 6
   SPACE_STATION         = 8
 
+  # What a superpower can do if it has the bonus.
+  BONUSES = {
+    ANIMAL_IN_SPACE       => "make two attempts on the Space Race each turn",
+    MAN_IN_EARTH_ORBIT    => "see its opponent's headline before choosing its own",
+    EAGLE_BEAR_HAS_LANDED => "discard a card that it's still holding at the end of " \
+                             "each turn",
+    SPACE_STATION         => "play an extra action round each turn"
+  }
+
   MAX_POSITION = 8
 
   def initialize

@@ -11,7 +11,7 @@ class Typist
   MAX_ANSWERS = 20_000
 
   NONSENSE = ["", "junk 7", "0", "-1", "99", "x9", ",", "1 2 3", "3z", "italy to", "b",
-              "log", "map", "effects"]
+              "log", "map", "effects", "hand", "card", "card 1", "card nato"]
 
   attr_accessor :session
   attr_reader   :output
@@ -39,11 +39,15 @@ class Typist
     "#{@typed.last}\n"
   end
 
-  # Only the question is at the very end of its screen. The others have something to read,
-  # and then wait.
+  # Is this something to read, which then waits? Otherwise there's a question at the bottom.
+  # There can be a frame around either of them.
+
+  def self.waiting?(screen)
+    screen.lines.last(2).any? { |line| line =~ /\A *Press return .* > / }
+  end
 
   def answer(screen)
-    return "b" if screen.lines.last =~ /\APress return/
+    return "b" if Typist.waiting?(screen)
     return NONSENSE.sample(random: @rng) if @rng.rand(12).zero?
 
     answer_to(session.question)

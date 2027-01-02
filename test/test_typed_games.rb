@@ -48,21 +48,25 @@ class TypedGamesTest < Struggle::Test
   end
 
   # Nobody's hand is shown while the keyboard is being passed, and after that it's only the
-  # one for whoever is deciding. There can be a frame in front of it.
+  # one for whoever is deciding. There's a frame in front of it.
   def assert_hands_are_secret(session, screen)
     game  = session.game
     shown = screen.scan(/^ *(US|USSR) HAND/).flatten
 
-    if screen.lines.last.start_with?("Press return")
-      assert_empty shown
+    return assert_empty(shown) if screen.lines.last.start_with?("Press return")
+
+    player   = game.hint.player
+    revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?
+    allowed  = [player, *(player.opponent if revealed)].map(&:to_s)
+
+    if Typist.waiting?(screen)
+      # Could be one of the cards, or the second half of a long hand.
+      assert_empty shown - allowed
     elsif session.question.about && shown.empty?
       # The text of a card can take its place, if there isn't room for both.
       assert_includes screen, session.question.about.description.split.first(3).join(" ")
     else
-      player   = game.hint.player
-      revealed = game.events_this_turn.modifiers(player.opponent, RevealedHand).any?
-
-      assert_equal [player, *(player.opponent if revealed)].map(&:to_s), shown
+      assert_equal allowed, shown
     end
   end
 

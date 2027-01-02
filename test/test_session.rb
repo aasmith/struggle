@@ -190,6 +190,121 @@ class SessionTest < Struggle::Test
     end
   end
 
+  # With what is written on each card, and a reminder of what is in effect. Only for the
+  # player whose hand it is.
+  def test_hand
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+    put_in_effect record.game, "Nato", by: US
+    put_in_effect record.game, "FlowerPower", by: USSR
+
+    *, hand, question = screens("", " HAND ", "", record: record, size: [161, 50])
+
+    assert_includes hand, "USSR EYES ONLY"
+    assert_includes hand, "What you are holding"
+    assert_match(/^ +USSR HAND +$/, hand)
+    assert_match(/^ +$\n +IN EFFECT  NATO, Flower Power +$/, hand)
+    assert_includes hand, "Press return to go back > "
+    refute_includes hand, "US HAND  "
+
+    # There can be a new line in the middle of a description.
+    text = hand.split.join(" ")
+
+    record.game.hand(USSR).each.with_index(1) do |card, number|
+      assert_includes text, "#{number} #{card.name}"
+      assert_includes text, card.description
+    end
+
+    assert_includes text, "9 The China Card (4)"
+    assert_includes question, "USSR: Add influence (6 left)"
+
+    assert_equal [161], hand.split("\n").map(&:size).uniq, "Should fit inside the frame"
+  end
+
+  # Otherwise there's nothing to leave a line for.
+  def test_hand_when_nothing_is_in_effect
+    *, hand = screens("", "hand", size: [161, 50])
+
+    refute_match(/^ +$\n^ +$/, hand)
+    refute_includes hand, "IN EFFECT"
+  end
+
+  # Some events let a player see both of them.
+  def test_hand_that_was_revealed
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+    record.game.events_this_turn.add "AldrichAmesRemix", US, RevealedHand.new
+
+    *, hand = screens("", "hand", record: record, size: [161, 63])
+
+    assert_equal %w(USSR US), hand.scan(/^ +(USSR|US) HAND/).flatten
+    assert_includes hand.split.join(" "), record.game.hand(US).first.description
+  end
+
+  # The rest is on the next screen, which has a frame as well.
+  def test_hand_that_does_not_fit
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+
+    *pages, question = screens("", "hand", *[""] * 9, record: record, size: [136, 14]).
+      drop(2).take_while { |screen| screen.include?("What you are holding") }.push("end")
+
+    assert_operator pages.size, :>, 1
+    assert_equal "end", question
+    assert pages.all? { |page| page.split("\n").size <= 14 }
+
+    assert_equal [*["more, or b to go back"] * (pages.size - 1), "return to go back"],
+      pages.map { |page| page[/more, or b to go back|return to go back/] }
+
+    record.game.hand(USSR).each do |card|
+      assert_includes pages.join(" ").split.join(" "), card.description
+    end
+  end
+
+  def test_card_by_name_or_number
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+
+    first = record.game.hand(USSR).first
+    nato  = record.game.cards.find_by_ref("Nato")
+
+    { "card nato" => nato, " CARD  NAT " => nato, "card 1" => first }.each do |typed, card|
+      *, text, question = screens("", typed, "", record: record, size: [161, 43])
+
+      # It could be in a hand, so it's only for the player who asked.
+      assert_includes text, "USSR EYES ONLY"
+      assert_includes text, card.name
+      assert_includes text.split.join(" "), card.description
+      assert_includes text, "Press return to go back > "
+      assert_includes question, "USSR: Add influence (6 left)"
+    end
+  end
+
+  # What it would be worth to the player who asked.
+  def test_value_of_a_card
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+    put_in_effect record.game, "BrezhnevDoctrine", by: USSR
+
+    *, text = screens("", "card fidel", record: record, size: [161, 43])
+
+    assert_match(/^ +Fidel\* \(USSR 2→3\) +$/, text)
+  end
+
+  def test_card_that_can_not_be_found
+    {
+      "card"        => 'Type a name or a number after it, such as "card nato".',
+      "card narnia" => 'There is no "narnia".',
+      "card 42"     => "There is no card 42.",
+      "card war"    => '"war" could be Warsaw Pact Formed or Wargames.',
+      "card s"      => '"s" could be 12 cards.'
+    }.each do |typed, message|
+      *, question = screens("", typed)
+
+      assert_includes question, "USSR: Add influence (6 left)   #{message}"
+    end
+  end
+
   # The same as quitting, which is what Ctrl-D does.
   def test_end_of_the_input
     assert play("").end_with?("\e[?1049l")

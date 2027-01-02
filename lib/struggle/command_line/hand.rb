@@ -51,23 +51,52 @@ module CommandLine
 
       items = ["Empty"] if items.empty?
 
-      Text.with_title(
-        @style.apply(:heading, "#{@player} HAND".ljust(TITLE - 2)),
-        Text.flow(items, width - TITLE, gap: "   "), TITLE
-      )
+      Text.with_title(title, Text.flow(items, width - TITLE, gap: "   "), TITLE)
     end
 
-    # The name, whose event it is, and what it's worth. The star is for cards that are
-    # removed after the event.
+    # The same, but with what is written on each card. They each have their own line.
+
+    def with_descriptions
+      items = cards.map do |card|
+        number = @style.apply(:bold, "#{numbers.fetch(card.ref)} #{name(card)}")
+
+        "#{number} (#{details(card)}): #{card.description}"
+      end
+
+      [title, *(items.empty? ? ["Empty"] : items)]
+    end
+
+    # Everything else there is to know about a card, which doesn't have to be in this hand.
+
+    def about(card)
+      war  = { early: "Early War", mid: "Mid War", late: "Late War" }.fetch(card.phase)
+      star = " Removed from the game after the event." if card.remove_after_event
+
+      ["#{war}.#{star}", card.description]
+    end
+
+    def title
+      @style.apply :heading, "#{@player} HAND".ljust(TITLE - 2)
+    end
 
     def label(card)
-      name = "#{card.name}#{"*" if card.remove_after_event}"
+      "#{name(card)} (#{details(card)})"
+    end
 
-      return "#{name} (scoring)" if card.scoring?
+    # The star is for cards that are removed after the event.
+
+    def name(card)
+      "#{card.name}#{"*" if card.remove_after_event}"
+    end
+
+    # Whose event it is, and what it's worth.
+
+    def details(card)
+      return "scoring" if card.scoring?
 
       side = card.side ? @style.player(card.side, card.side) + " " : ""
 
-      "%s (%s%s)" % [name, side, value(card)]
+      "#{side}#{value(card)}"
     end
 
     # Shows both values if something has changed it.

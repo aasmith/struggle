@@ -114,6 +114,52 @@ class PageTest < Struggle::Test
     assert_includes text, "US HAND    3 NATO* (US 4)"
   end
 
+  ## What is written on the cards
+
+  def test_hand_with_descriptions
+    game = Game.new
+    give_cards game, US, "Fidel", "AsiaScoring"
+
+    fidel, scoring = %w(Fidel AsiaScoring).map { |ref| game.cards.find_by_ref(ref) }
+
+    assert_equal [
+      "US HAND",
+      "1 Fidel* (USSR 2): #{fidel.description}",
+      "2 Asia Scoring (scoring): #{scoring.description}"
+    ], hand(game, US).with_descriptions.map(&:strip)
+
+    assert_equal ["US HAND", "Empty"],
+      hand(Game.new, US).with_descriptions.map(&:strip)
+
+    # The name has to stand out from the rest.
+    coloured = CommandLine::Hand.new(
+      game, US, style: CommandLine::Style.new(enabled: true)
+    ).with_descriptions
+
+    assert_equal "\e[7mUS HAND  \e[0m", coloured.first
+
+    assert_equal "\e[1m1 Fidel*\e[0m (\e[91mUSSR\e[0m 2): #{fidel.description}",
+      coloured[1]
+  end
+
+  def test_everything_about_a_card
+    game = Game.new
+
+    {
+      "Fidel"     => "Early War. Removed from the game after the event.",
+      "BrushWar"  => "Mid War.",
+      "Terrorism" => "Late War."
+    }.each do |ref, line|
+      card = game.cards.find_by_ref(ref)
+
+      assert_equal [line, card.description], hand(game, US).about(card)
+    end
+  end
+
+  def hand(game, player)
+    CommandLine::Hand.new(game, player, style: CommandLine::Style.new(enabled: false))
+  end
+
   ## The map
 
   def test_possible_countries_are_underlined
@@ -504,6 +550,7 @@ class PageTest < Struggle::Test
   def test_wrapping
     text = CommandLine::Text
 
+    assert_equal [""],                             text.wrap("", 7)
     assert_equal ["one two", "  three", "  four"], text.wrap("one two three four", 7)
     assert_equal ["one"],                          text.wrap("one", 2)
 

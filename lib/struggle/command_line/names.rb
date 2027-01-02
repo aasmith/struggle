@@ -5,8 +5,11 @@ module CommandLine
 
   class Names
 
-    def initialize(names)
+    # Use +kind+ for what they are the names of, such as "countries".
+
+    def initialize(names, kind)
       @names = names
+      @kind  = kind
     end
 
     def find(text)
@@ -45,7 +48,7 @@ module CommandLine
     end
 
     def list(names)
-      return "#{names.size} countries" if names.size > 5
+      return "#{names.size} #{@kind}" if names.size > 5
 
       *first, last = names
 

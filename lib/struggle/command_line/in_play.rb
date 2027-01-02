@@ -34,6 +34,12 @@ module CommandLine
       Text.flow(items, @width, gap: " ").map(&:rstrip)
     end
 
+    # Each list on a single line, however long it is, for something else to wrap.
+
+    def long_lines
+      lists.map { |title, items| "#{heading(title)}  #{items.join(" ")}" }
+    end
+
     # The titles, with what goes next to them. Leaves out any that are empty.
 
     def lists

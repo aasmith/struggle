@@ -72,7 +72,8 @@ module CommandLine
       @question.each { |move| record.accept(move) }
     end
 
-    # The only thing that isn't for both players to see, so it has a frame.
+    # Has the player's hand, so there's a frame around it. That goes for everything that the
+    # other player shouldn't see.
 
     def show_page(message)
       frame = Frame.new(@player, window: @window.call, style: @style)
@@ -88,13 +89,35 @@ module CommandLine
       text = read
 
       case text.strip.downcase
-      when "log" then show_log
-      when "map" then show_map
+      when "log"     then show_log
+      when "map"     then show_map
       when "effects" then show_effects
+      when "hand"    then show_hand
+      when /\Acard\b(.*)/ then show_card(question.find_card($1.strip))
       else return question.answer(text)
       end
 
       question
+    end
+
+    # What is written on each of the player's cards, along with what is in effect, as that
+    # matters when they are thinking about how to use them.
+
+    def show_hand
+      hands   = Hand.shown_to(@player, game, style: @style).flat_map(&:with_descriptions)
+      in_play = InPlay.new(game, width: nil, style: @style).long_lines
+
+      in_play = ["", *in_play] if in_play.any?
+
+      show_in_pages "What you are holding", [*hands, *in_play], secret: true
+    end
+
+    # Any card in the game. It's a secret, as the other player might wonder why they asked.
+
+    def show_card(card)
+      hand = Hand.new(game, @player, style: Style.new(enabled: false))
+
+      show_in_pages hand.label(card), hand.about(card), secret: true
     end
 
     def show_map
@@ -104,22 +127,30 @@ module CommandLine
       read
     end
 
-    # What each event in effect does, starting from the top.
+    # What each event in effect does.
 
     def show_effects
-      lines = Effects.new(game, style: @style).lines
+      show_in_pages "What is in effect", Effects.new(game, style: @style).lines
+    end
 
+    # Starts from the top, and waits before each page. Use +secret+ if it's only for the
+    # player who is deciding.
+
+    def show_in_pages(title, lines, secret: false)
       until lines.empty?
-        window = @window.call
+        frame  = Frame.new(@player, window: @window.call, style: @style)
+        window = secret ? frame.inside : @window.call
 
         count = Notice.count_first(lines, window: window, style: @style)
         shown = lines.shift(count)
 
-        show Notice.new(
-          "What is in effect", shown, window: window, style: @style,
+        notice = Notice.new(
+          title, shown, window: window, style: @style,
           prompt: lines.empty? ? "Press return to go back" :
                                  "Press return for more, or b to go back"
         )
+
+        show secret ? frame.around(notice) : notice
 
         break if read.strip.downcase == Question::BACK
       end

@@ -84,6 +84,29 @@ module CommandLine
       []
     end
 
+    # Any card in the game, by the start of its name. Or one that's on the screen, by its
+    # number.
+
+    def find_card(text)
+      unclear 'Type a name or a number after it, such as "card nato"' if text.empty?
+
+      if text.match?(/\A\d+\z/)
+        ref = numbers.key(text) or unclear "There is no card #{text}"
+
+        game.cards.find_by_ref(ref)
+      else
+        name = Names.new(game.cards.map(&:name), "cards").find(text)
+
+        game.cards.find { |card| card.name == name }
+      end
+    end
+
+    # The numbers of the cards that are on the screen, by their ref.
+
+    def numbers
+      in_hand
+    end
+
     def answer(text)
       text = text.strip.downcase.squeeze(" ")
 
@@ -116,6 +139,10 @@ module CommandLine
       choices = extra_moves.transform_values { |move| game.describe(move) }
 
       @follows ? { **choices, BACK => "go back" } : choices
+    end
+
+    def in_hand
+      @in_hand ||= Hand.shown_to(game.hint.player, game).map(&:numbers).reduce(:merge)
     end
 
     # Numbers for a list of choices.
@@ -179,6 +206,14 @@ module CommandLine
       by_card.keys & in_hand.keys
     end
 
+    # Carries on counting after the last card in a hand, so that every number is different.
+
+    def numbers
+      others = (by_card.keys - in_hand.keys).each.with_index(in_hand.size + 1)
+
+      { **in_hand, **others.to_h { |ref, number| [ref, number.to_s] } }
+    end
+
     private
 
     def answer_for(text)
@@ -201,18 +236,6 @@ module CommandLine
 
     def by_card
       @by_card ||= moves.group_by { |move| move.instruction.card_ref }
-    end
-
-    def in_hand
-      @in_hand ||= Hand.shown_to(game.hint.player, game).map(&:numbers).reduce(:merge)
-    end
-
-    # Carries on counting after the last card in a hand, so that every number is different.
-
-    def numbers
-      others = (by_card.keys - in_hand.keys).each.with_index(in_hand.size + 1)
-
-      { **in_hand, **others.to_h { |ref, number| [ref, number.to_s] } }
     end
 
     def name(ref)
@@ -376,7 +399,7 @@ module CommandLine
     def move_for(part)
       text, amount = part.match(/\A(.*?)(?: ?(\d+))?\z/).captures
 
-      name = Names.new(game.countries.map(&:name)).find(text)
+      name = Names.new(game.countries.map(&:name), "countries").find(text)
       move = moves.find { |possible| possible.instruction.country_name == name }
 
       unclear "#{name} isn't possible right now" unless move
@@ -443,7 +466,7 @@ module CommandLine
 
       unclear help if names.empty?
 
-      all      = Names.new(game.countries.map(&:name))
+      all      = Names.new(game.countries.map(&:name), "countries")
       from, to = names.map { |name| all.find(name) }
       amount   = (amount || 1).to_i
 

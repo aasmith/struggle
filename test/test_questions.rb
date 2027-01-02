@@ -453,9 +453,30 @@ class QuestionsTest < Struggle::Test
 
   # Typing all of a name always works, even if it's the start of another one.
   def test_whole_name_wins
-    names = CommandLine::Names.new(["Niger", "Nigeria"])
+    names = CommandLine::Names.new(["Niger", "Nigeria"], "countries")
 
     assert_equal "Niger", names.find("niger")
+  end
+
+  # Cards from the discards have numbers as well, but only while they are on the screen.
+  def test_find_a_card
+    game = Game.new
+    game.discards << game.cards.find_by_ref("DuckAndCover")
+    start_action_round game, US, holding: %w(Fidel)
+
+    assert_equal "Fidel", ask(game).find_card("1").ref
+    assert_equal "Nato",  ask(game).find_card("nato").ref
+
+    error = assert_raises(CommandLine::Question::Unclear) { ask(game).find_card("2") }
+
+    assert_equal "There is no card 2", error.message
+
+    game = Game.new
+    game.discards << game.cards.find_by_ref("DuckAndCover")
+    give_cards game, US, "Fidel"
+    play_event game, "SaltNegotiations", player: US
+
+    assert_equal "DuckAndCover", ask(game).find_card("2").ref
   end
 
   # Any more than five would be a lot to read.
@@ -465,7 +486,7 @@ class QuestionsTest < Struggle::Test
     { 5 => '"a" could be Aa, Ab, Ac, Ad or Ae', 6 => '"a" could be 6 countries' }.
       each do |size, message|
         error = assert_raises(CommandLine::Question::Unclear) do
-          CommandLine::Names.new(names.first(size)).find("a")
+          CommandLine::Names.new(names.first(size), "countries").find("a")
         end
 
         assert_equal message, error.message
@@ -485,7 +506,7 @@ class QuestionsTest < Struggle::Test
   end
 
   def find(typed)
-    CommandLine::Names.new(COUNTRY_DATA.map(&:first)).find(typed)
+    CommandLine::Names.new(COUNTRY_DATA.map(&:first), "countries").find(typed)
   end
 
   # The start of a game, when the USSR places 6 influence in Eastern Europe.

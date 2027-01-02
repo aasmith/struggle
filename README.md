@@ -58,6 +58,9 @@ The question is always at the bottom:
 
 These can be typed at any time:
 
+ * `hand` shows your hand, with what is written on each card.
+ * `card nato` shows any card, by the start of its name. `card 3` is the third one in
+   your hand.
  * `log` shows everything that has happened.
  * `effects` shows everything in effect, and what it does.
  * `map` shows the map by itself.

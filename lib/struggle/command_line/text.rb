@@ -20,6 +20,8 @@ module CommandLine
     # clear that they belong together.
 
     def self.wrap(line, width, indent: 2)
+      return [""] if line.empty?
+
       lines = line.split(/(?<=\S) /).each_with_object([]) do |word, lines|
         if lines.any? && size(lines.last) + 1 + size(word) <= width
           lines.last << " " << word

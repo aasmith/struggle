@@ -154,7 +154,7 @@ class GameRecord
     {
       "score"     => game.victory_track.score,
       "defcon"    => game.defcon.value,
-      "influence" => checksum(influence.sort),
+      "influence" => checksum(influence.sort_by(&:first)),
       "cards"     => checksum(cards.map { |pile| pile.map(&:ref).sort })
     }
   end

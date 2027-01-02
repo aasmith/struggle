@@ -14,6 +14,7 @@ class GameLogTest < Struggle::Test
 
     assert_equal(
       ["DEFCON goes from 5 to 4.",
+       "The award is 5 minus DEFCON, and DEFCON is 4.",
        "  US is awarded 1 Victory Point.",
        "Adding card Duck and Cover to the 'discards' pile."],
       game.game_log.lines

@@ -9,6 +9,8 @@ module Events
         instructions = []
 
         if china_card.holder.us?
+          log "The US already has The China Card."
+
           instructions << Instructions::AwardVictoryPoints.new(
             player: US,
             amount: 2

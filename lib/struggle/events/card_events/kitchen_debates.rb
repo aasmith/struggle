@@ -11,7 +11,11 @@ module Events
         # Returns a remove or discard instruction based on whether
         # the award condition is true. See Rules 5.2 example 4.
 
-        if us_controls_more_battlegrounds?
+        us, ussr = [US, USSR].map { |player| battlegrounds_controlled_by(player) }
+
+        if us > ussr
+          log "The US controls more battlegrounds than the USSR (%s to %s)." % [us, ussr]
+
           instructions << Instructions::AwardVictoryPoints.new(
             player: US,
             amount: 2
@@ -22,7 +26,9 @@ module Events
           )
 
         else
-          log "The US doesn't control more battlegrounds than the USSR."
+          log "The US doesn't control more battlegrounds than the USSR (%s to %s)." % [
+            us, ussr
+          ]
 
           instructions << Instructions::Discard.new(
             card_ref: "KitchenDebates"
@@ -33,13 +39,8 @@ module Events
         instructions
       end
 
-      def us_controls_more_battlegrounds?
-        battlegrounds = countries.select { |c| c.battleground? }
-
-        ussr = battlegrounds.count { |c| c.controlled_by?(USSR) }
-        us   = battlegrounds.count { |c| c.controlled_by?(US)   }
-
-        us > ussr
+      def battlegrounds_controlled_by(player)
+        countries.count { |c| c.battleground? && c.controlled_by?(player) }
       end
 
     end

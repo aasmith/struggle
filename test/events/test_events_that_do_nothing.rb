@@ -11,10 +11,10 @@ class EventsThatDoNothingTest < Struggle::Test
     game.military_ops.increment USSR, 2
 
     assert_log game, "ArmsRace",
-      "The US doesn't have more military ops than the USSR.", player: US
+      "The US doesn't have more military ops than the USSR (2 to 2).", player: US
 
     assert_log game, "ArmsRace",
-      "The USSR doesn't have more military ops than the US.", player: USSR
+      "The USSR doesn't have more military ops than the US (2 to 2).", player: USSR
 
     game.military_ops.increment US, 1
 
@@ -25,7 +25,7 @@ class EventsThatDoNothingTest < Struggle::Test
     game = Game.new
 
     assert_log game, "KitchenDebates",
-      "The US doesn't control more battlegrounds than the USSR."
+      "The US doesn't control more battlegrounds than the USSR (0 to 0)."
 
     take_control game, US, "Cuba"
 

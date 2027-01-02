@@ -14,6 +14,8 @@ module Events
             playable: true
           )
         else
+          log "The USSR already has The China Card."
+
           instructions << Instructions::AwardVictoryPoints.new(
             player: USSR,
             amount: 1

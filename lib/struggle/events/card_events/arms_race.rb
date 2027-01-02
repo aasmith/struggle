@@ -10,15 +10,20 @@ module Events
       def action
         instructions = []
 
-        if vp_award.zero?
-          log "The %s doesn't have more military ops than the %s." % [
-            player, player.opponent
-          ]
-        else
+        if more?
+          log "The %s has more military ops than the %s (%s), %s the %s that DEFCON " \
+            "requires." % [
+              player, player.opponent, totals, met? ? "and" : "but not", defcon.value
+            ]
+
           instructions << Instructions::AwardVictoryPoints.new(
             player: player,
-            amount: vp_award
+            amount: met? ? 3 : 1
           )
+        else
+          log "The %s doesn't have more military ops than the %s (%s)." % [
+            player, player.opponent, totals
+          ]
         end
 
         instructions << Instructions::Discard.new(
@@ -28,16 +33,16 @@ module Events
         instructions
       end
 
-      def vp_award
-        opponent = player.opponent
+      def more?
+        military_ops.value(player) > military_ops.value(player.opponent)
+      end
 
-        more = military_ops.value(player) >  military_ops.value(opponent)
-        met  = military_ops.value(player) >= defcon.value
+      def met?
+        military_ops.value(player) >= defcon.value
+      end
 
-        if    more && met then 3
-        elsif more        then 1
-        else  0
-        end
+      def totals
+        "%s to %s" % [player, player.opponent].map { |p| military_ops.value(p) }
       end
 
     end

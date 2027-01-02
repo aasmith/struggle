@@ -12,6 +12,14 @@ module CardEventTests
       assert_equal 0, score(us: ["Peru", "Italy"])
     end
 
+    def test_is_removed_from_the_game
+      [["Mexico"], []].each do |controlled|
+        game = play_with_control(Events::CardEvents::AllianceForProgress, us: controlled)
+
+        assert_equal %w(AllianceForProgress), game.removed.map(&:ref)
+      end
+    end
+
     def score(**controlled)
       event = Events::CardEvents::AllianceForProgress
 

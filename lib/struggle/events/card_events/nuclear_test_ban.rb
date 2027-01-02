@@ -10,6 +10,8 @@ module Events
       def action
         instructions = []
 
+        log "The award is DEFCON minus 2, and DEFCON is %s." % defcon.value
+
         instructions << Instructions::AwardVictoryPoints.new(
           player: player,
           amount: defcon.value - 2

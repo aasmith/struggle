@@ -25,13 +25,23 @@ class Engine
   # Would this move be accepted? Only checks, so it isn't made.
 
   def accepts?(move)
+    acceptable_moves([move]).any?
+  end
+
+  # Which of these moves would be accepted? The same as asking about each of them, but it
+  # only works out once what the game is waiting for. That can take a while, such as when
+  # it depends on every country.
+
+  def acceptable_moves(moves)
     arbitrator = peek
 
-    return false unless arbitrator
+    return [] unless arbitrator
 
-    move.fill_in_player
+    moves.select do |move|
+      move.fill_in_player
 
-    acceptable_anytime?(move, arbitrator) || acceptable?(move, arbitrator)
+      acceptable_anytime?(move, arbitrator) || acceptable?(move, arbitrator)
+    end
   end
 
   # Is the move what the arbitrator is waiting for?

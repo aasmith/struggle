@@ -89,7 +89,7 @@ class Game
   # Everything that the player could do right now. Empty once the game is over.
 
   def legal_moves
-    possible_moves.select { |move| engine.accepts?(move) }
+    engine.acceptable_moves(possible_moves)
   end
 
   # As above, but without checking that each move is allowed. See

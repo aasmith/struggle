@@ -33,6 +33,26 @@ class LegalMovesTest < Struggle::Test
     assert_influence game, "South Africa", ussr: 1
   end
 
+  # Finding out if there's anywhere left for influence means looking at every country. It
+  # would be very slow to do that again for each of the moves.
+  def test_does_not_start_again_for_every_move
+    game = Game.new
+    start_action_round game, US, holding: %w(Nato)
+    game.countries.find("Italy").add_influence(US, 1)
+
+    assert_move_accepted game, US, play_card(US, "Nato", INFLUENCE)
+
+    times = 0
+
+    game.hint.define_singleton_method(:complete?) do
+      times += 1
+      super()
+    end
+
+    assert_operator game.legal_moves.size, :>, 5
+    assert_operator times, :<, 5
+  end
+
   # Olympic Games doesn't say who is choosing.
   def test_moves_are_ready_to_be_made
     game = game_with_event("OlympicGames")

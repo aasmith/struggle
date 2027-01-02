@@ -1,6 +1,8 @@
 module Instructions
   class DegradeDefcon < Instruction
 
+    include ChangesDefcon
+
     needs :defcon
 
     def describe
@@ -8,7 +10,7 @@ module Instructions
     end
 
     def action
-      defcon.degrade(1)
+      change_defcon { defcon.degrade(1) }
 
       CheckDefcon.new
     end

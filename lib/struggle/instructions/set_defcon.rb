@@ -1,6 +1,8 @@
 module Instructions
   class SetDefcon < Instruction
 
+    include ChangesDefcon
+
     fancy_accessor :amount
 
     needs :defcon
@@ -16,7 +18,7 @@ module Instructions
     end
 
     def action
-      defcon.set(amount)
+      change_defcon { defcon.set(amount) }
 
       CheckDefcon.new
     end

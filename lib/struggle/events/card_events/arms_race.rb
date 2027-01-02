@@ -10,7 +10,11 @@ module Events
       def action
         instructions = []
 
-        unless vp_award.zero?
+        if vp_award.zero?
+          log "The %s doesn't have more military ops than the %s." % [
+            player, player.opponent
+          ]
+        else
           instructions << Instructions::AwardVictoryPoints.new(
             player: player,
             amount: vp_award

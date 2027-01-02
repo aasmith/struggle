@@ -15,6 +15,8 @@ module Events
             player: player,
             amount: 2
           )
+        else
+          log "The %s isn't behind in the space race." % player
         end
 
         instructions << Instructions::Discard.new(

@@ -30,6 +30,8 @@ module Events
             player: USSR,
             amount: vp
           )
+        else
+          log "The USSR doesn't control any of the OPEC countries."
         end
 
         instructions << Instructions::Discard.new(

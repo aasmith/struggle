@@ -25,6 +25,9 @@ module Events
             player: US,
             amount: 1
           )
+
+        else
+          log "Defectors only gives the US a point in a USSR action round."
         end
 
         instructions << Instructions::Discard.new(

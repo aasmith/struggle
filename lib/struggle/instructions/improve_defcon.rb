@@ -1,6 +1,8 @@
 module Instructions
   class ImproveDefcon < Instruction
 
+    include ChangesDefcon
+
     fancy_accessor :amount
 
     needs :defcon
@@ -16,7 +18,7 @@ module Instructions
     end
 
     def action
-      defcon.improve(amount)
+      change_defcon { defcon.improve(amount) }
     end
   end
 end

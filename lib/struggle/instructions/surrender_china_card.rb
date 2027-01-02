@@ -6,8 +6,7 @@ module Instructions
     needs :china_card
 
     def action
-      china_card.holder = china_card.holder.opponent
-      china_card.playable = false
+      ClaimChinaCard.new(player: china_card.holder.opponent, playable: false)
     end
   end
 end

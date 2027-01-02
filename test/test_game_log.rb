@@ -13,7 +13,8 @@ class GameLogTest < Struggle::Test
     game.hint
 
     assert_equal(
-      ["  US is awarded 1 Victory Point.",
+      ["DEFCON goes from 5 to 4.",
+       "  US is awarded 1 Victory Point.",
        "Adding card Duck and Cover to the 'discards' pile."],
       game.game_log.lines
     )

@@ -12,6 +12,10 @@ module Instructions
     end
 
     def action
+      unless china_card.holder == player
+        log "%4s takes The China Card, face %s." % [player, playable ? "up" : "down"]
+      end
+
       china_card.holder = player
       china_card.playable = playable
     end

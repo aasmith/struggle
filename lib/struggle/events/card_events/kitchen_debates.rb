@@ -22,6 +22,8 @@ module Events
           )
 
         else
+          log "The US doesn't control more battlegrounds than the USSR."
+
           instructions << Instructions::Discard.new(
             card_ref: "KitchenDebates"
           )

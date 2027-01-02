@@ -15,6 +15,18 @@ module CommandLine
     LEAVE = "\e[?1049l"
     CLEAR = "\e[H\e[2J"
 
+    # What a player can type instead of answering a question, for "?" to list.
+    COMMANDS = {
+      "hand"      => "your hand, with what is written on each card",
+      "card nato" => "any card, by the start of its name",
+      "card 3"    => "the third card in your hand",
+      "log"       => "everything that has happened",
+      "effects"   => "everything in effect, and what it does",
+      "map"       => "the map by itself",
+      "undo"      => "take back the latest move",
+      "quit"      => "stop playing, and continue another time"
+    }
+
     attr_reader :record, :question
 
     # The +window+ is asked for its size before every screen, as it can change.
@@ -105,6 +117,7 @@ module CommandLine
       when "log"     then show_log
       when "map"     then show_map
       when "effects" then show_effects
+      when "?"       then show_commands
       when "hand"    then show_hand
       when /\Acard\b(.*)/ then show_card(question.find_card($1.strip))
       else return question.answer(text)
@@ -138,6 +151,16 @@ module CommandLine
         join("\n")
 
       read
+    end
+
+    def show_commands
+      width = COMMANDS.keys.map(&:size).max + 3
+
+      lines = COMMANDS.map do |command, meaning|
+        Text.pad(@style.apply(:bold, command), width) + meaning
+      end
+
+      show_in_pages "What you can type instead of an answer", lines
     end
 
     # What each event in effect does.

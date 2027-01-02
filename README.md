@@ -57,7 +57,7 @@ The question is always at the bottom:
  * Choose a country by typing the start of its name, such as `west g`.
  * Place influence in several countries at once with `italy 2, poland`.
 
-These can be typed at any time:
+These can be typed instead of an answer. `?` lists them:
 
  * `hand` shows your hand, with what is written on each card.
  * `card nato` shows any card, by the start of its name. `card 3` is the third one in

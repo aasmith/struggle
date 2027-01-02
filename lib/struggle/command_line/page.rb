@@ -17,11 +17,11 @@ module CommandLine
     # window and not on what's in it, so that countries don't move around.
     TIGHT = 38
 
-    # How much to leave for typing, when that's on the same line as the question.
-    TYPING = 20
+    # How much to leave for the prompt and for typing, when they are on the same line as the
+    # question.
+    TYPING = 33
 
-    GAP    = "   "
-    PROMPT = "> "
+    GAP = "   "
 
     # Use +message+ to tell the player what was wrong with their last answer.
 
@@ -47,8 +47,8 @@ module CommandLine
     end
 
     def beside
-      bottom = ["", *question, PROMPT]
-      left   = [*screen.to_s.split("\n"), "", *hands(Screen::WIDTH)]
+      bottom = ["", *question, prompt]
+      left  = [*screen.to_s.split("\n"), "", *hands(Screen::WIDTH)]
       height = [left.size, @window.height - bottom.size].max
       width  = @window.width - Screen::WIDTH - GAP.size
       right  = [heading("LATEST".ljust(width)), *log(width, height - 1)]
@@ -71,7 +71,7 @@ module CommandLine
       hands  = hands(@window.width)
       events = screen.in_play.lines
       short  = screen.in_play.short_lines
-      bottom = [*question, PROMPT]
+      bottom = [*question, prompt]
 
       about_card = [[short, with_prompt(question), 0], [[], with_prompt(question), 0]]
 
@@ -86,7 +86,14 @@ module CommandLine
         return [*screen.map, *top, *latest(spare), *bottom] if spare >= minimum
       end
 
-      [*events, *hands, *question, %(Type "map" to see the map), PROMPT]
+      [*events, *hands, *question, %(Type "map" to see the map), prompt]
+    end
+
+    # The commands aren't on the screen, so this is a reminder of how to find them. Looks
+    # the same as one of the choices.
+
+    def prompt
+      "#{@style.apply(:bold, "?")} for help > "
     end
 
     # The question and the choices, next to each other.
@@ -106,7 +113,7 @@ module CommandLine
     def with_prompt(lines)
       *lines, last = lines
 
-      [*lines, "#{last} #{PROMPT}"]
+      [*lines, last + GAP + prompt]
     end
 
     def latest(height)

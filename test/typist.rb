@@ -11,7 +11,8 @@ class Typist
   MAX_ANSWERS = 20_000
 
   NONSENSE = ["", "junk 7", "0", "-1", "99", "x9", ",", "1 2 3", "3z", "italy to", "b",
-              "log", "map", "effects", "hand", "card", "card 1", "card nato", "undo", "undo"]
+              "log", "map", "effects", "hand", "card", "card 1", "card nato", "undo", "undo",
+              "?"]
 
   attr_accessor :session
   attr_reader   :output

@@ -184,7 +184,7 @@ class PageTest < Struggle::Test
     game = Game.new
     start_action_round game, US, holding: %w(Fidel)
 
-    assert_equal ["US: Play a card   Type the number of a card", "> "],
+    assert_equal ["US: Play a card   Type the number of a card", "? for help > "],
       page(game).split("\n").last(2)
 
     question = CommandLine::Question.for(game).answer("1")
@@ -193,7 +193,7 @@ class PageTest < Struggle::Test
       "US: Use Fidel for what?   2 ops. The USSR event happens as well",
       *CommandLine::Text.wrap(question.about.description, 148, indent: 0),
       "i influence   s the space race   e the event   b go back",
-      "> "
+      "? for help > "
     ], page(game, question: question).split("\n").drop_while { |line| line !~ /^US: / }
   end
 
@@ -248,7 +248,7 @@ class PageTest < Struggle::Test
 
     assert_equal 4, text.size
     assert text.all? { |line| line.start_with?(/\S/) }, "Should all line up"
-    assert choices.end_with?("b go back > ")
+    assert choices.end_with?("b go back   ? for help > ")
   end
 
   # However long it is, it's always there in a window that the game is meant for.
@@ -290,8 +290,10 @@ class PageTest < Struggle::Test
 
     question = CommandLine::Question.for(game).answer("1")
 
-    assert_includes page(game, colour: true, question: question),
-      "\e[1mi\e[0m influence   \e[1ms\e[0m the space race"
+    choosing = page(game, colour: true, question: question)
+
+    assert_includes choosing, "\e[1mi\e[0m influence   \e[1ms\e[0m the space race"
+    assert choosing.end_with?("\e[1m?\e[0m for help > ")
   end
 
   ## Different windows
@@ -314,7 +316,7 @@ class PageTest < Struggle::Test
       "           line 60",
       "",
       "US: Play a card   Type the number of a card",
-      "> "
+      "? for help > "
     ], below_map(busy_game, size: [140, 44])
   end
 
@@ -331,14 +333,14 @@ class PageTest < Struggle::Test
       "           line 59",
       "           line 60",
       "US: Play a card   Type the number of a card",
-      "> "
+      "? for help > "
     ], below_map(busy_game, size: [140, 42])
 
     # Without any of the log, if that's what it takes.
     assert_equal [
       "US HAND    1 Fidel* (USSR 2→3)   2 Duck and Cover (US 3→4)",
       "US: Play a card   Type the number of a card",
-      "> "
+      "? for help > "
     ], below_map(busy_game, size: [140, 36]).last(3)
   end
 
@@ -349,11 +351,11 @@ class PageTest < Struggle::Test
         "France, Warsaw Pact Formed, Willy Brandt, Flower Power,",
       "The Reformer   THIS TURN US: Containment",
       "US HAND    1 Fidel* (USSR 2→3)   2 Duck and Cover (US 3→4)",
-      "US: Play a card   Type the number of a card > "
+      "US: Play a card   Type the number of a card   ? for help > "
     ], below_map(busy_game, size: [140, 34])
 
     assert_equal(
-      "i influence   s the space race   e the event   b go back > ",
+      "i influence   s the space race   e the event   b go back   ? for help > ",
       below_map(busy_game, "1", size: [140, 35]).last
     )
   end
@@ -365,15 +367,16 @@ class PageTest < Struggle::Test
     move = Move.new(player: US, instruction: add_influence(US, "Italy"))
 
     question = CommandLine::ConfirmQuestion.new(
-      game, [move], title: "Add 1 influence to #{"Somewhere " * 15}?"
+      game, [move], title: "Add 1 influence to #{"Somewhere " * 12}?"
     )
 
     *, first, second = page(game, question: question, size: [140, 35]).split("\n")
 
     assert first.start_with?("US: Add 1 influence to Somewhere")
-    assert_equal 120, CommandLine::Text.size(first).ceil(-1)
+    assert_equal 110, CommandLine::Text.size(first).ceil(-1)
     assert_match(
-      /\A  (Somewhere )+\?   Press return for yes   y yes   b go back > \z/, second
+      /\A  (Somewhere )+\?   Press return for yes   y yes   b go back   \? for help > \z/,
+      second
     )
   end
 
@@ -389,7 +392,7 @@ class PageTest < Struggle::Test
       "US HAND    1 Fidel* (USSR 2→3)   2 Duck and Cover (US 3→4)",
       "US: Play a card   Type the number of a card",
       'Type "map" to see the map',
-      "> "
+      "? for help > "
     ], lines
   end
 
@@ -409,7 +412,7 @@ class PageTest < Struggle::Test
       "US HAND    1 Fidel* (USSR 2→3)   2 Duck and Cover (US 3→4)",
       "", "", "", "", "", "",
       "US: Play a card   Type the number of a card",
-      ">"
+      "? for help >"
     ], left
 
     assert_equal [*50.upto(60).map { |number| "line #{number}" }, "", "", ""], right

@@ -132,6 +132,40 @@ class SessionTest < Struggle::Test
     assert_includes question, "USSR: Add influence (6 left)"
   end
 
+  def test_commands
+    *, asking, commands, question = screens("", "?", "")
+
+    assert_includes asking.lines.last, "? for help > "
+
+    # Both players can look at this, so it doesn't have a frame.
+    assert_equal [
+      "What you can type instead of an answer".ljust(148),
+      "",
+      "hand        your hand, with what is written on each card",
+      "card nato   any card, by the start of its name",
+      "card 3      the third card in your hand",
+      "log         everything that has happened",
+      "effects     everything in effect, and what it does",
+      "map         the map by itself",
+      "undo        take back the latest move",
+      "quit        stop playing, and continue another time",
+      "",
+      "Press return to go back > "
+    ], commands.split("\n")
+
+    assert_includes question, "USSR: Add influence (6 left)"
+  end
+
+  # Each of them does something, instead of being an answer that doesn't make sense.
+  def test_every_command_works
+    (CommandLine::Session::COMMANDS.keys - %w(undo quit)).each do |command|
+      *, shown, question = screens("", command, "b")
+
+      refute_includes shown, "USSR: Add influence", command
+      assert_includes question, 'USSR: Add influence (6 left)   Type countries', command
+    end
+  end
+
   # Anything typed afterwards isn't for the game. It works wherever there's something to
   # type.
   def test_quit

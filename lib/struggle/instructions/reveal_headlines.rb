@@ -12,7 +12,7 @@ module Instructions
 
     def action
       headlines.reveal.each do |player, card|
-        log "%4s headlines %s" % [player, card.inspect]
+        reveal "%4s headlines %s" % [player, card.inspect]
       end
     end
 

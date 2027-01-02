@@ -27,5 +27,14 @@ class WorkItem
 
     nil
   end
+
+  # The same, but for something that was a secret until now, or that was left to chance. A
+  # player might want to take back their move once they know it.
+
+  def reveal(*lines)
+    game_log.reveal(*lines)
+
+    nil
+  end
 end
 

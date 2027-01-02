@@ -133,7 +133,7 @@ module Events
           hands.remove(player, card)
           hands.add(player, missile_envy)
 
-          log "%4s exchanges %s for Missile Envy." % [player, card.name]
+          reveal "%4s exchanges %s for Missile Envy." % [player, card.name]
         end
 
         # Either for operations if it has the opponent's event, or for the event.

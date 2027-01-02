@@ -13,13 +13,15 @@ module Events
         opponent = player.opponent
         qty = double_effect? ? 2 : 1
 
-        log "%s %s will be chosen randomly from %s hand and discarded" % [
+        cards = hands.get(opponent).sample(qty, random: rng)
+
+        line = "%s %s will be chosen randomly from %s hand and discarded" % [
           qty,
           qty > 1 ? "cards" : "card",
           opponent
         ]
 
-        cards = hands.get(opponent).sample(qty, random: rng)
+        cards.empty? ? log(line) : reveal(line)
 
         cards.each do |card|
           instructions << Instructions::DiscardFromHand.new(

@@ -11,7 +11,7 @@ module Events
         card = hands.get(USSR).sample(random: rng)
 
         if card
-          log "Card '%s' has been randomly picked from the USSR hand." % [
+          reveal "Card '%s' has been randomly picked from the USSR hand." % [
             card.name
           ]
 

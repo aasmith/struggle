@@ -1,12 +1,17 @@
 class Deck
+  # How many cards have been drawn, over the whole game.
+  attr_reader :drawn
+
   def initialize(rng = Random.new)
     @rng = rng
     @cards = []
+    @drawn = 0
   end
 
   def draw
     raise EmptyDeckError if @cards.empty?
 
+    @drawn += 1
     @cards.pop
   end
 

@@ -24,7 +24,7 @@ module Instructions
       if hand.empty?
         log "%4s has no cards to reveal." % player
       else
-        log "%4s reveals their hand: %s" % [player, hand.map(&:name).join(", ")]
+        reveal "%4s reveals their hand: %s" % [player, hand.map(&:name).join(", ")]
       end
     end
 

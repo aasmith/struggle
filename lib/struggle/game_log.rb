@@ -5,12 +5,24 @@
 
 class GameLog
 
+  # How many times something has become known that was a secret until then, such as a card
+  # in a player's hand. That can't be undone, unlike most moves. See Die for the rolls.
+
+  attr_reader :reveals
+
   def initialize
-    @lines = []
+    @lines   = []
+    @reveals = 0
   end
 
   def write(*lines)
     @lines.concat(lines)
+  end
+
+  def reveal(*lines)
+    @reveals += 1
+
+    write(*lines)
   end
 
   # A copy of the lines so far, which can't be changed.

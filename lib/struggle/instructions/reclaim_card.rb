@@ -27,6 +27,7 @@ module Instructions
       hands.add(player, card)
 
       log "%4s takes %s from the discards" % [player, card.name]
+      show card
     end
 
   end

@@ -13,6 +13,7 @@ module Instructions
     def action
       headlines.reveal.each do |player, card|
         reveal "%4s headlines %s" % [player, card.inspect]
+        show card
       end
     end
 

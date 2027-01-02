@@ -35,6 +35,8 @@ module Instructions
     end
 
     def action
+      show card
+
       remove_from_hand = RemoveCardFromHand.new(
           player: player,
         card_ref: card_ref

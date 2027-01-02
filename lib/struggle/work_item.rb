@@ -36,5 +36,14 @@ class WorkItem
 
     nil
   end
+
+  # Use this after a line that is about a card, once both players have seen it. See
+  # GameLog#show.
+
+  def show(card)
+    game_log.show(card)
+
+    nil
+  end
 end
 

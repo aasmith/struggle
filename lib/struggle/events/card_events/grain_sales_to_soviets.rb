@@ -19,6 +19,8 @@ module Events
             card.name
           ]
 
+          show card
+
           instructions << DrawnCardPlay.new(
               player: US,
             card_ref: card.ref,

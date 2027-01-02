@@ -10,9 +10,15 @@ class GameLog
 
   attr_reader :reveals
 
+  # The cards that both players have seen, in order. Each has the number of the line that
+  # says so, where the first line is 1.
+
+  attr_reader :shown
+
   def initialize
     @lines   = []
     @reveals = 0
+    @shown   = []
   end
 
   def write(*lines)
@@ -23,6 +29,13 @@ class GameLog
     @reveals += 1
 
     write(*lines)
+  end
+
+  # Remembers which card the latest line is about. It only has the name, and a player might
+  # want to know more.
+
+  def show(card)
+    @shown << [@lines.size, card]
   end
 
   # A copy of the lines so far, which can't be changed.

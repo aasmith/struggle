@@ -15,6 +15,8 @@ module Events
             card.name
           ]
 
+          show card
+
           instructions << Instructions::RemoveCardFromHand.new(
               player: USSR,
             card_ref: card.ref

@@ -53,6 +53,22 @@ class SessionTest < Struggle::Test
     refute_includes question, "USSR HAND"
   end
 
+  # See NewsTest.
+  def test_cards_are_explained_when_passing_the_keyboard
+    record = GameRecord.new(StringIO.new, seed: 1)
+    record.game.hint
+    start_action_round record.game, US, holding: %w(Containment)
+
+    card   = record.game.cards.find_by_ref("Containment")
+    number = record.game.hand(US).count
+
+    *, news = screens("", "#{number}e", record: record, size: [1000, 60])
+
+    assert_includes news, "It's the USSR's turn to decide"
+    assert_match(/^US: Play Containment for the event\nContainment \(US event, 3 ops\): /, news)
+    assert_includes news, card.description
+  end
+
   # Only what is new since the same player last decided something.
   def test_news_does_not_start_from_the_beginning
     *, news = screens("", "poland 6", "", "", "italy 7", "")

@@ -21,6 +21,7 @@ module Instructions
 
     def action
       log "%4s discards a card from their hand" % player
+      show cards.find_by_ref(card_ref)
 
       [
         RemoveCardFromHand.new(player: player, card_ref: card_ref),

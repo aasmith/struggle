@@ -224,7 +224,7 @@ module CommandLine
     end
 
     # Shows what happened since the player last decided something, which both of them can
-    # see. Their hand comes after this.
+    # see. Their hand comes after this. See News.
     #
     # Returns false if the other player took back their move instead, as it's often the last
     # point of influence that ends their turn.
@@ -234,7 +234,10 @@ module CommandLine
 
       @player = game.hint.player
 
-      news = game.game_log.lines.drop(@read[@player])
+      news = News.new(
+        game.game_log, from: @read[@player], window: @window.call, style: @style
+      ).lines
+
       news = ["The latest move was taken back."] if news.empty?
 
       show_to_both(

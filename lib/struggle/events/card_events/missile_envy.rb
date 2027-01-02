@@ -134,6 +134,7 @@ module Events
           hands.add(player, missile_envy)
 
           reveal "%4s exchanges %s for Missile Envy." % [player, card.name]
+          show card
         end
 
         # Either for operations if it has the opponent's event, or for the event.

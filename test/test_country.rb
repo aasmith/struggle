@@ -14,14 +14,6 @@ class TestCountry < Struggle::Test
     refute @country.in?("c")
   end
 
-  def test_neighbor_as_country
-    fake_neighbor = Struct.new(:name).new("x")
-    fake_country  = Struct.new(:name).new("z")
-
-    assert @country.neighbor?(fake_neighbor)
-    refute @country.neighbor?(fake_country)
-  end
-
   def test_influence
     assert_equal 0, @country.influence(US)
     assert_equal 0, @country.influence(USSR)

@@ -31,7 +31,7 @@ class TestCountries < Struggle::Test
   def test_neighbors_work_both_ways
     missing = @countries.flat_map do |country|
       one_way = country.neighbors.reject do |name|
-        @countries.find(name).neighbor?(country)
+        @countries.find(name).neighbors.include?(country.name)
       end
 
       one_way.map { |name| "#{name} should have #{country.name}" }

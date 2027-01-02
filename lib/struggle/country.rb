@@ -25,10 +25,6 @@ class Country
     regions.include? region
   end
 
-  def neighbor?(country)
-    neighbors.include? country.name
-  end
-
   def influence(player)
     @influence.fetch(player)
   end
